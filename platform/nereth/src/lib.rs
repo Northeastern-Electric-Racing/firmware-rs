@@ -321,7 +321,7 @@ fn write_lan8670_vendor_reg(sm: &mut impl StationManagement, reg: u16, val: u16)
 #[macro_export]
 macro_rules! publishers {
     ($($name:ident => $key:literal, $unit:literal;)*) => {
-        #[derive(Clone, Copy)]
+        #[derive(Clone, Copy, Debug, defmt::Format)]
         pub enum PubTopic {
             $($name,)*
         }
@@ -372,7 +372,7 @@ macro_rules! publishers {
 #[macro_export]
 macro_rules! subscribers {
     ($($name:ident => $key:literal;)*) => {
-        #[derive(Clone, Copy)]
+        #[derive(Clone, Copy, Debug, defmt::Format)]
         pub enum SubTopic {
             $($name,)*
         }
