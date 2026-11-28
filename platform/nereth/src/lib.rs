@@ -268,7 +268,7 @@ impl ZSessionConfig for ZenohConfig {
     type GetCallbacks<'res> = FixedCapacityGetCallbacks<'res, 8, RawOrBox<1>, RawOrBox<32>>;
 
     type QueryableCallbacks<'res> =
-    FixedCapacityQueryableCallbacks<'res, Self, 8, RawOrBox<32>, RawOrBox<952>>;
+        FixedCapacityQueryableCallbacks<'res, Self, 8, RawOrBox<32>, RawOrBox<952>>;
 
     fn transports(&self) -> &TransportLinkManager<Self::LinkManager> {
         &self.transports
