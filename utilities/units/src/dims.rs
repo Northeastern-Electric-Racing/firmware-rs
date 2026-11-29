@@ -33,9 +33,17 @@ pub(crate) const fn div<Lhs: Quantity, Rhs: Quantity>(l: Lhs, r: Rhs) -> DivOutp
     from_f32(to_f32(l) / to_f32(r)) 
 }
 
+// Make it so f32 is a basic "unitless" quantity that can be multiplied/divided with the actual unit quantities.
+/// SAFETY: [f32] satisfis "Implementor must use #[repr(transparent)] with an inner of type SiUnit<Self::Dim>" because [f32] is the base type for everything.
+unsafe impl Quantity for f32 { type Dim = ScalarDim; }
+impl<D> MulDim<ScalarDim> for D { type Output = D; }
+impl<D> DivDim<ScalarDim> for D { type Output = D; }
+impl Dimension for ScalarDim { type Quantity = f32; }
+
 pub trait MulDim<Rhs> { type Output; }
 pub trait DivDim<Rhs> { type Output; }
 
+pub struct ScalarDim;
 pub struct VoltageDim;
 pub struct CurrentDim;
 pub struct PowerDim;

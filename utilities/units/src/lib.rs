@@ -15,7 +15,7 @@ pub use resistance::*;
 const V: Voltage = Voltage::from_volts(0.294);
 const R: Resistance = Resistance::from_microohms(1924.2);
 const I: Current = V.div(R);
-const I2: Current = I.add(19.35);
+const I2: Current = I.add(Current::from_amps(19.35));
 
 pub fn main() {
     let r = Resistance::from_microohms(12.324);
