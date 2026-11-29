@@ -1,3 +1,7 @@
+use core::marker::PhantomData;
+use core::ops::{Mul, Div, Add, Sub, Rem, Neg};
+use crate::dims::{MulDim, DivDim};
+
 /// Scalers for SI prefixes.
 #[allow(unused)]
 mod scalers {
@@ -21,10 +25,10 @@ mod scalers {
 }
 
 /// Struct representing a generic base SI unit.
-pub struct SiUnit { base: f32 }
+pub struct SiUnit<Dim> { base: f32, dimension: PhantomData<Dim> }
 
 /// Constructors.
-impl SiUnit {
+impl<Dim> SiUnit<Dim> {
     pub const fn from_exa(q: f32) -> Self { Self::from_base(q * scalers::EXA) }
     pub const fn from_peta(q: f32) -> Self { Self::from_base(q * scalers::PETA) }
     pub const fn from_tera(q: f32) -> Self { Self::from_base(q * scalers::TERA) }
@@ -33,7 +37,7 @@ impl SiUnit {
     pub const fn from_kilo(q: f32) -> Self { Self::from_base(q * scalers::KILO) }
     pub const fn from_hecto(q: f32) -> Self { Self::from_base(q * scalers::HECTO) }
     pub const fn from_deca(q: f32) -> Self { Self::from_base(q * scalers::DECA) }
-    pub const fn from_base(q: f32) -> Self { Self { base: q * scalers::BASE } }
+    pub const fn from_base(q: f32) -> Self { Self { base: q * scalers::BASE, dimension: PhantomData } }
     pub const fn from_deci(q: f32) -> Self { Self::from_base(q * scalers::DECI) }
     pub const fn from_centi(q: f32) -> Self { Self::from_base(q * scalers::CENTI) }
     pub const fn from_milli(q: f32) -> Self { Self::from_base(q * scalers::MILLI) }
@@ -45,7 +49,7 @@ impl SiUnit {
 }
 
 /// Non-consuming scalers.
-impl SiUnit {
+impl<Dim> SiUnit<Dim> {
     pub const fn as_exa(&self) -> f32 { self.as_base() / scalers::EXA }
     pub const fn as_peta(&self) -> f32 { self.as_base() / scalers::PETA }
     pub const fn as_tera(&self) -> f32 { self.as_base() / scalers::TERA }
@@ -66,7 +70,7 @@ impl SiUnit {
 }
 
 /// Consuming scalers.
-impl SiUnit {
+impl<Dim> SiUnit<Dim> {
     pub const fn into_exa(self) -> f32 { self.into_base() / scalers::EXA }
     pub const fn into_peta(self) -> f32 { self.into_base() / scalers::PETA }
     pub const fn into_tera(self) -> f32 { self.into_base() / scalers::TERA }
@@ -84,4 +88,86 @@ impl SiUnit {
     pub const fn into_pico(self) -> f32 { self.into_base() / scalers::PICO }
     pub const fn into_femto(self) -> f32 { self.into_base() / scalers::FEMTO }
     pub const fn into_atto(self) -> f32 { self.into_base() / scalers::ATTO }
+}
+
+impl<Dim> From<SiUnit<Dim>> for f32 {
+    /// Converts the `SiUnit` into a `f32` in base units.
+    fn from(u: SiUnit<Dim>) -> Self {
+        u.into_base()
+    }
+}
+
+/// Scaling impls.
+impl<Dim> SiUnit<Dim> {
+    pub const fn scale(self, rhs: f32) -> Self { Self::from_base(self.base * rhs) }
+    pub const fn unscale(self, rhs: f32) -> Self { Self::from_base(self.base / rhs) }
+}
+
+/// Const arithmetic impls.
+impl<Dim> SiUnit<Dim> {
+    pub const fn add(self, rhs: Self) -> Self { Self::from_base(self.as_base() + rhs.as_base()) }
+    pub const fn sub(self, rhs: Self) -> Self { Self::from_base(self.as_base() - rhs.as_base()) }
+    pub const fn rem(self, rhs: Self) -> Self { Self::from_base(self.as_base() % rhs.as_base()) }
+    pub const fn neg(self) -> Self { Self::from_base(-self.as_base()) }
+}
+
+impl<Dim> Add for SiUnit<Dim> {
+    type Output = Self;
+    fn add(self, rhs: Self) -> Self::Output { SiUnit::add(self, rhs) }
+}
+
+impl<Dim> Sub for SiUnit<Dim> {
+    type Output = Self;
+    fn sub(self, rhs: Self) -> Self::Output { SiUnit::sub(self, rhs) }
+}
+
+impl<Dim> Rem for SiUnit<Dim> {
+    type Output = Self;
+    fn rem(self, rhs: Self) -> Self::Output { SiUnit::rem(self, rhs) }
+}
+
+impl<Dim> Neg for SiUnit<Dim> {
+    type Output = Self;
+    fn neg(self) -> Self::Output { SiUnit::neg(self) }
+}
+
+/// Special const arithmetic impls for `mul()` and `div()`. 
+/// They are special to handle special-case unit type changes when different units are multiplied/divided together (i.e., Current * Resistance should output a Voltage).
+impl<Dim> SiUnit<Dim> {
+    pub const fn mul<RhsDim>(self, rhs: SiUnit<RhsDim>) -> SiUnit<<Dim as MulDim<RhsDim>>::Output> 
+    where 
+        Dim: MulDim<RhsDim>,
+    { 
+        SiUnit::from_base(self.as_base() * rhs.as_base()) 
+    }
+
+
+    pub const fn div<RhsDim>(self, rhs: SiUnit<RhsDim>) -> SiUnit<<Dim as DivDim<RhsDim>>::Output> 
+    where 
+        Dim: DivDim<RhsDim>,
+    { 
+        SiUnit::from_base(self.as_base() / rhs.as_base()) 
+    }
+}
+
+impl<Dim, RhsDim> Mul<SiUnit<RhsDim>> for SiUnit<Dim>
+where
+    Dim: MulDim<RhsDim>,
+{
+    type Output = SiUnit<<Dim as MulDim<RhsDim>>::Output>;
+
+    fn mul(self, rhs: SiUnit<RhsDim>) -> Self::Output {
+        SiUnit::mul(self, rhs)
+    }
+}
+
+impl<Dim, RhsDim> Div<SiUnit<RhsDim>> for SiUnit<Dim>
+where
+    Dim: DivDim<RhsDim>,
+{
+    type Output = SiUnit<<Dim as DivDim<RhsDim>>::Output>;
+
+    fn div(self, rhs: SiUnit<RhsDim>) -> Self::Output {
+        SiUnit::div(self, rhs)
+    }
 }
