@@ -1,3 +1,38 @@
+use core::mem::ManuallyDrop;
+
+/// SAFETY: Implementor must use `#[repr(transparent)]` with an inner of type `SiUnit<Self::Dim>`.
+pub unsafe trait Quantity { type Dim: Dimension<Quantity = Self>; }
+pub trait Dimension { type Quantity: Quantity<Dim = Self>; }
+
+pub type MulOutput<Lhs, Rhs> =  <<<Lhs as Quantity>::Dim as MulDim<<Rhs as Quantity>::Dim>>::Output as Dimension>::Quantity;
+pub type DivOutput<Lhs, Rhs> =  <<<Lhs as Quantity>::Dim as DivDim<<Rhs as Quantity>::Dim>>::Output as Dimension>::Quantity;
+
+union AnyF32<Q> { q: ManuallyDrop<Q>, f: f32 }
+
+const fn to_f32<Q: Quantity>(q: Q) -> f32 {
+    const { assert!(size_of::<Q>() == size_of::<f32>()) };
+    // SAFETY: Quantity guarantees Q is transparent over f32.
+    unsafe { AnyF32 { q: ManuallyDrop::new(q) }.f }
+}
+
+const fn from_f32<Q: Quantity>(f: f32) -> Q {
+    const { assert!(size_of::<Q>() == size_of::<f32>()) };
+    // SAFETY: Quantity guarantees Q is transparent over f32.
+    ManuallyDrop::into_inner(unsafe { AnyF32::<Q> { f }.q })
+}
+
+pub(crate) const fn mul<Lhs: Quantity, Rhs: Quantity>(l: Lhs, r: Rhs) -> MulOutput<Lhs, Rhs>
+    where Lhs::Dim: MulDim<Rhs::Dim>, <Lhs::Dim as MulDim<Rhs::Dim>>::Output: Dimension,
+{ 
+    from_f32(to_f32(l) * to_f32(r)) 
+}
+
+pub(crate) const fn div<Lhs: Quantity, Rhs: Quantity>(l: Lhs, r: Rhs) -> DivOutput<Lhs, Rhs>
+    where Lhs::Dim: DivDim<Rhs::Dim>, <Lhs::Dim as DivDim<Rhs::Dim>>::Output: Dimension,
+{ 
+    from_f32(to_f32(l) / to_f32(r)) 
+}
+
 pub trait MulDim<Rhs> { type Output; }
 pub trait DivDim<Rhs> { type Output; }
 
