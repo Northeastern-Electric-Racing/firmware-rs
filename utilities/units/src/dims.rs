@@ -41,10 +41,20 @@ pub struct CurrentDim;
 pub struct PowerDim;
 pub struct ResistanceDim;
 
+/// R * I = V
+impl MulDim<CurrentDim> for ResistanceDim { type Output = VoltageDim; }
+
+/// I * R = V
+impl MulDim<ResistanceDim> for CurrentDim { type Output = VoltageDim; }
+
+/// P = V * I
 impl MulDim<CurrentDim> for VoltageDim { type Output = PowerDim; }
 
+/// P = I * V
 impl MulDim<VoltageDim> for CurrentDim { type Output = PowerDim; }
 
+/// R = V/I
 impl DivDim<CurrentDim> for VoltageDim { type Output = ResistanceDim; }
 
+/// I = V/R
 impl DivDim<ResistanceDim> for VoltageDim { type Output = CurrentDim; }
