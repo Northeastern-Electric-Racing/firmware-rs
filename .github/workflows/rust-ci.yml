@@ -26,10 +26,14 @@ jobs:
           rustflags: ""
           build-warnings: warn
       - name: Build
-        run: cargo build --verbose --workspace --all --all-features
+        run: cargo build --verbose --workspace --all
+      - name: Build STM32H523
+        run: cargo build --verbose -p boot-control -p can-handler --no-default-features --features boot-control/stm32h523ce
       #  - name: Test
       #    run: cargo test --verbose
       - name: Clippy
-        run: cargo clippy --all-features --all --workspace -- -D warnings
+        run: cargo clippy --all --workspace -- -D warnings
+      - name: Clippy STM32H523
+        run: cargo clippy -p boot-control -p can-handler --no-default-features --features boot-control/stm32h523ce -- -D warnings
       - name: Format
         run: cargo fmt --verbose --all --check
