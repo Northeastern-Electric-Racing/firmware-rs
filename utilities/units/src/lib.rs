@@ -12,6 +12,9 @@ pub use current::*;
 mod resistance;
 pub use resistance::*;
 
+mod power;
+pub use power::*;
+
 const V: Voltage = Voltage::from_volts(0.294);
 const R: Resistance = Resistance::from_microohms(1924.2);
 const I: Current = V.div(R);
