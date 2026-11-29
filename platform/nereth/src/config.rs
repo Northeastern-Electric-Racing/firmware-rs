@@ -15,22 +15,31 @@ pub static MAX_TORQ: IntData = IntData::new(0);
 pub static MAX_TEMP: FloatData = FloatData::new(0.0);
 pub static SHUTDOWN_ENABLED: BoolData = BoolData::new(true);
 
-/// Zenoh key -> param, built at compile time, lookups are constant time
-/// Adding a param: declare the static above + add one line here
-static PARAMS: phf::Map<&'static str, &'static (dyn Param + Sync)> = phf_map! {
-    "NERData/max_torq" => &MAX_TORQ,
-    "NERData/max_temp" => &MAX_TEMP,
-    "NERData/shutdown_enabled" => &SHUTDOWN_ENABLED,
+static PARAMS: phf::Map<&'static str, Param> = phf_map! {
+    "NERData/max_torq" => Param::Int(&MAX_TORQ),
+    "NERData/max_temp" => Param::Float(&MAX_TEMP),
+    "NERData/shutdown_enabled" => Param::Bool(&SHUTDOWN_ENABLED),
 };
+
+/// Shared behavior for all data types
+enum Param {
+    Int(&'static IntData),
+    Float(&'static FloatData),
+    Bool(&'static BoolData),
+}
+impl Param {
+    /// Parse the payload and store it, returns false if the payload couldn't be parsed
+    fn update(&self, payload: &[u8]) -> bool {
+        match self {
+            Param::Int(p) => p.update(payload),
+            Param::Float(p) => p.update(payload),
+            Param::Bool(p) => p.update(payload),
+        }
+    }
+}
 
 /// Every param key must live under this prefix so one query + one subscriber covers them all
 pub const PATH: &str = "NERData/**";
-
-/// Shared behaviour so query replies and subscriber samples can update any param type
-trait Param {
-    /// Parse the payload and store it, returns false if the payload couldn't be parsed
-    fn update(&self, payload: &[u8]) -> bool;
-}
 
 fn payload_str(payload: &[u8]) -> Option<&str> {
     from_utf8(payload).ok().map(str::trim)
@@ -48,8 +57,6 @@ impl IntData {
     pub fn get(&self) -> i32 {
         self.value.load(Ordering::Relaxed)
     }
-}
-impl Param for IntData {
     fn update(&self, payload: &[u8]) -> bool {
         match payload_str(payload).and_then(|s| s.parse::<i32>().ok()) {
             Some(v) => {
@@ -73,8 +80,6 @@ impl FloatData {
     pub fn get(&self) -> f32 {
         self.value.load(Ordering::Relaxed)
     }
-}
-impl Param for FloatData {
     fn update(&self, payload: &[u8]) -> bool {
         match payload_str(payload).and_then(|s| s.parse::<f32>().ok()) {
             Some(v) => {
@@ -98,8 +103,6 @@ impl BoolData {
     pub fn get(&self) -> bool {
         self.value.load(Ordering::Relaxed)
     }
-}
-impl Param for BoolData {
     fn update(&self, payload: &[u8]) -> bool {
         let parsed = match payload_str(payload) {
             Some("true") | Some("1") => Some(true),
