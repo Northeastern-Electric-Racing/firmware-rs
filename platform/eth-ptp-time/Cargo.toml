@@ -5,7 +5,7 @@ edition = "2024"
 
 [dependencies]
 # right now this requires this exact version stm as it is register based
-embassy-stm32.workspace = true
+embassy-stm32 = { workspace = true, features = ["stm32h563zi"] }
 
 
 [lints]
