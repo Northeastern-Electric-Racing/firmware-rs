@@ -1,24 +1,24 @@
 #![no_std]
 
-mod si;
-mod dims;
+pub(crate) mod si;
+pub(crate) mod dims;
 
-mod voltage;
+pub(crate) mod voltage;
 pub use voltage::*;
 
-mod current;
+pub(crate) mod current;
 pub use current::*;
 
-mod resistance;
+pub(crate) mod resistance;
 pub use resistance::*;
 
-mod temperature;
+pub(crate) mod temperature;
 pub use temperature::*;
 
-mod temperature_change;
+pub(crate) mod temperature_change;
 pub use temperature_change::*;
 
-mod power;
+pub(crate) mod power;
 pub use power::*;
 
 // u_TODO make a tests module or something that runs at compile time to make sure certain things don't compile/get rejected
