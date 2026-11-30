@@ -72,6 +72,15 @@ impl Scaler {
 /// Struct representing a generic base SI unit.
 pub struct SiUnit<Dim> { base: f32, dimension: PhantomData<Dim> }
 
+// These are manually implemented so the Dim ZSTs don't need these derives.
+impl<Dim> Clone for SiUnit<Dim> { fn clone(&self) -> Self { *self } }
+impl<Dim> Copy for SiUnit<Dim> {}
+impl<Dim> core::fmt::Debug for SiUnit<Dim> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("SiUnit").field("base", &self.base).finish()
+    }
+}
+
 /// Constructors.
 impl<Dim> SiUnit<Dim> {
     pub const fn from_exa(q: f32) -> Self { Self::from_base(q * const {Scaler::Exa.value()} ) }

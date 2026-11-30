@@ -30,6 +30,8 @@ pub fn main() {
     let r = Resistance::from_microohms(12.324);
     let i = Current::from_amps(0.012);
     let v = i * r;
+
+    let c = Temperature::from_celsius(30.0) - Temperature::from_celsius(20.0);
 }
 
 // u_TODO make a tests module or something that runs at compile time to make sure certain things don't compile/get rejected
