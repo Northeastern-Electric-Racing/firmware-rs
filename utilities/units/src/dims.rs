@@ -94,7 +94,13 @@ impl AddDim<TemperatureDim> for TemperatureChangeDim { type Output = Temperature
 /// Temperature - TemperatureChange = Temperature
 impl SubDim<TemperatureChangeDim> for TemperatureDim { type Output = TemperatureDim; }
 
-/// Temperature - Temperature = Temperature
+/// Temperature - Temperature = TemperatureChange
 impl SubDim<TemperatureDim> for TemperatureDim { type Output = TemperatureChangeDim; }
 
 // NO Temperature + Temperature = Temperature! On purpose!
+
+/// TemperatureChange + TemperatureChange = TemperatureChange
+impl AddDim<TemperatureChangeDim> for TemperatureChangeDim { type Output = TemperatureChangeDim; }
+
+/// TemperatureChange - TemperatureChange = TemperatureChange
+impl SubDim<TemperatureChangeDim> for TemperatureChangeDim { type Output = TemperatureChangeDim; }
