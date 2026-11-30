@@ -5,7 +5,7 @@ use std::{
     io::{self, BufRead, BufReader, IsTerminal, Read, Write},
     path::PathBuf,
     process::ExitCode,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use anyhow::{Context, Result, bail, ensure};
@@ -285,6 +285,9 @@ fn describe_server_error(status: StatusCode, body: &str) -> String {
 fn display_progress(response: impl Read, elf: &std::path::Path) -> Result<()> {
     let mut reader = BufReader::new(response);
     let terminal = io::stdout().is_terminal();
+    let started = Instant::now();
+    // Time and bytes written at the first programming event, for the flash rate.
+    let mut programming: Option<(Instant, u64)> = None;
     loop {
         // Read the next progress event.
         let mut line = String::new();
@@ -325,15 +328,34 @@ fn display_progress(response: impl Read, elf: &std::path::Path) -> Result<()> {
                     "invalid progress percentage"
                 );
                 let stage = event["stage"].as_str().context("missing progress stage")?;
-                let detail = event["detail"].as_str().unwrap_or("");
+                let mut detail = event["detail"].as_str().unwrap_or("").to_owned();
+                if let Some((written, total)) = programming_bytes(&detail) {
+                    detail = format!(
+                        "{:.1}/{:.1} KiB",
+                        written as f32 / 1024.0,
+                        total as f32 / 1024.0
+                    );
+                    match programming {
+                        None => programming = Some((Instant::now(), written)),
+                        Some((start, first)) => {
+                            let seconds = start.elapsed().as_secs_f32();
+                            let rate = written.saturating_sub(first) as f32 / seconds;
+                            if rate > 0.0 {
+                                let eta = total.saturating_sub(written) as f32 / rate;
+                                let rate = rate / 1024.0;
+                                detail = format!("{detail}  {rate:.1} KiB/s  ETA {eta:.0} s");
+                            }
+                        }
+                    }
+                }
                 // Print the progress bar.
                 let filled = (percent / 100.0 * 24.0).round() as usize;
                 let bar = format!("{}{}", "#".repeat(filled), "-".repeat(24 - filled));
                 if terminal {
-                    print!("\r\x1b[2K[{bar}] {percent:5.1}%  {stage:<20} {detail}");
+                    print!("\r\x1b[2K[{bar}] {percent:5.1}%  {stage}  {detail}");
                     io::stdout().flush()?;
                 } else {
-                    println!("[{bar}] {percent:5.1}%  {stage} {detail}");
+                    println!("[{bar}] {percent:5.1}%  {stage}  {detail}");
                 }
             }
             Some("complete") => {
@@ -344,6 +366,7 @@ fn display_progress(response: impl Read, elf: &std::path::Path) -> Result<()> {
                     println!();
                 }
                 println!("{message}");
+                println!("Total time: {:.1} s", started.elapsed().as_secs_f32());
                 return Ok(());
             }
             Some("error") => bail!(
@@ -353,6 +376,12 @@ fn display_progress(response: impl Read, elf: &std::path::Path) -> Result<()> {
             _ => bail!("unknown server progress event"),
         }
     }
+}
+
+/// Reads the bytes written and total from a programming detail.
+fn programming_bytes(detail: &str) -> Option<(u64, u64)> {
+    let (written, total) = detail.strip_suffix(" bytes")?.split_once('/')?;
+    Some((written.parse().ok()?, total.parse().ok()?))
 }
 
 /// Turns an error into a short message for the user; server messages pass through.
