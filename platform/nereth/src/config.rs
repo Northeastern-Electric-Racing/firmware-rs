@@ -1,12 +1,12 @@
+use crate::ZenohConfig;
 use crate::config::configdata::configdata_::v1_::ConfigData_::Values;
-use crate::{ZenohConfig};
 use atomic_float::AtomicF32;
-use micropb::{MessageDecode, PbDecoder};
 use core::str::from_utf8;
 use core::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use core::time::Duration;
 use embassy_sync::blocking_mutex::raw::NoopRawMutex;
 use embassy_sync::channel::Channel;
+use micropb::{MessageDecode, PbDecoder};
 use phf::phf_map;
 use static_cell::StaticCell;
 use zenoh_nostd::session::zenoh::{error, info, keyexpr};
