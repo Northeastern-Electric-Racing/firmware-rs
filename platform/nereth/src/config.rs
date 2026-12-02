@@ -1,5 +1,7 @@
-use crate::ZenohConfig;
+use crate::config::configdata::configdata_::v1_::ConfigData_::Values;
+use crate::{ZenohConfig};
 use atomic_float::AtomicF32;
+use micropb::{MessageDecode, PbDecoder};
 use core::str::from_utf8;
 use core::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use core::time::Duration;
@@ -10,39 +12,55 @@ use static_cell::StaticCell;
 use zenoh_nostd::session::zenoh::{error, info, keyexpr};
 use zenoh_nostd::session::*;
 
+mod configdata {
+    #![allow(clippy::all)]
+    #![allow(nonstandard_style, unused, irrefutable_let_patterns)]
+    // Let's assume that Example is the only message define in the .proto file that has been
+    // converted into a Rust struct
+    include!(concat!(env!("OUT_DIR"), "/configdata.rs"));
+}
+
+pub type ConfigData = configdata::configdata_::v1_::ConfigData;
+
+/// Every param key must live under this prefix so one query + one subscriber covers them all
+pub const PATH: &str = "NER_CONF/SEND/*";
+
 // Each param starts at its default and is overwritten when zenoh sends a value
 pub static MAX_TORQ: IntData = IntData::new(0);
 pub static MAX_TEMP: FloatData = FloatData::new(0.0);
 pub static SHUTDOWN_ENABLED: BoolData = BoolData::new(true);
 
 static PARAMS: phf::Map<&'static str, Param> = phf_map! {
-    "NERData/max_torq" => Param::Int(&MAX_TORQ),
-    "NERData/max_temp" => Param::Float(&MAX_TEMP),
-    "NERData/shutdown_enabled" => Param::Bool(&SHUTDOWN_ENABLED),
+    "NER_CONF/SEND/max_torq" => Param::Int(&MAX_TORQ),
+    "NER_CONF/SEND/max_temp" => Param::Float(&MAX_TEMP),
+    "NER_CONF/SEND/shutdown_enabled" => Param::Bool(&SHUTDOWN_ENABLED),
 };
 
-/// Shared behavior for all data types
+/// Typed handle to a param static
 enum Param {
     Int(&'static IntData),
     Float(&'static FloatData),
     Bool(&'static BoolData),
 }
 impl Param {
-    /// Parse the payload and store it, returns false if the payload couldn't be parsed
-    fn update(&self, payload: &[u8]) -> bool {
-        match self {
-            Param::Int(p) => p.update(payload),
-            Param::Float(p) => p.update(payload),
-            Param::Bool(p) => p.update(payload),
+    /// Store the decoded value, returns false if its type doesn't match this param
+    fn update(&self, value: &Values) -> bool {
+        match (self, value) {
+            (Param::Int(p), Values::ValueI(v)) => {
+                p.set(*v);
+                true
+            }
+            (Param::Float(p), Values::ValueF(v)) => {
+                p.set(*v);
+                true
+            }
+            (Param::Bool(p), Values::ValueB(v)) => {
+                p.set(*v);
+                true
+            }
+            _ => false,
         }
     }
-}
-
-/// Every param key must live under this prefix so one query + one subscriber covers them all
-pub const PATH: &str = "NERData/**";
-
-fn payload_str(payload: &[u8]) -> Option<&str> {
-    from_utf8(payload).ok().map(str::trim)
 }
 
 pub struct IntData {
@@ -57,14 +75,8 @@ impl IntData {
     pub fn get(&self) -> i32 {
         self.value.load(Ordering::Relaxed)
     }
-    fn update(&self, payload: &[u8]) -> bool {
-        match payload_str(payload).and_then(|s| s.parse::<i32>().ok()) {
-            Some(v) => {
-                self.value.store(v, Ordering::Relaxed);
-                true
-            }
-            None => false,
-        }
+    fn set(&self, v: i32) {
+        self.value.store(v, Ordering::Relaxed);
     }
 }
 
@@ -80,14 +92,8 @@ impl FloatData {
     pub fn get(&self) -> f32 {
         self.value.load(Ordering::Relaxed)
     }
-    fn update(&self, payload: &[u8]) -> bool {
-        match payload_str(payload).and_then(|s| s.parse::<f32>().ok()) {
-            Some(v) => {
-                self.value.store(v, Ordering::Relaxed);
-                true
-            }
-            None => false,
-        }
+    fn set(&self, v: f32) {
+        self.value.store(v, Ordering::Relaxed);
     }
 }
 
@@ -103,35 +109,33 @@ impl BoolData {
     pub fn get(&self) -> bool {
         self.value.load(Ordering::Relaxed)
     }
-    fn update(&self, payload: &[u8]) -> bool {
-        let parsed = match payload_str(payload) {
-            Some("true") | Some("1") => Some(true),
-            Some("false") | Some("0") => Some(false),
-            _ => None,
-        };
-        match parsed {
-            Some(v) => {
-                self.value.store(v, Ordering::Relaxed);
-                true
-            }
-            None => false,
-        }
+    fn set(&self, v: bool) {
+        self.value.store(v, Ordering::Relaxed);
     }
 }
 
-/// Route a key and payload pair from zenoh to the matching param
+/// Route a key and protobuf payload from zenoh to the matching param
 fn handle_update(key: &str, payload: &[u8]) {
-    match PARAMS.get(key) {
-        Some(p) => {
-            if !p.update(payload) {
-                error!(
-                    "[Config] Couldn't parse value for '{}': {:?}",
-                    key,
-                    from_utf8(payload)
-                );
+    // Look up first so unknown keys skip the decode
+    let Some(param) = PARAMS.get(key) else {
+        info!("[Config] Ignoring unknown key '{}'", key);
+        return;
+    };
+
+    let mut msg = ConfigData::default();
+    let mut decoder = PbDecoder::new(payload);
+    if msg.decode(&mut decoder, payload.len()).is_err() {
+        error!("[Config] Couldn't decode ConfigData for '{}'", key);
+        return;
+    }
+
+    match &msg.values {
+        Some(v) => {
+            if !param.update(v) {
+                error!("[Config] Wrong value type sent for '{}'", key);
             }
         }
-        None => info!("[Config] Ignoring unknown key '{}'", key),
+        None => error!("[Config] No value set for '{}'", key),
     }
 }
 
