@@ -54,6 +54,11 @@ pub enum State {
     /// started communicating again.
     Failed { at: usize },
 }
+impl State {
+    pub const fn is_splitting(&self) -> bool { matches!(self, State::Splitting { .. }) }
+    pub const fn is_verifying(&self) -> bool { matches!(self, State::Verifying { .. }) }
+    pub const fn is_failed(&self) -> bool { matches!(self, State::Failed { .. }) }
+}
 
 /// result of an `.update()` call. Basically just here to
 /// instruct the caller if they need to do anything.
@@ -214,6 +219,8 @@ impl<const N: usize> Accumulator<N> {
             updates_while_masked_count: 0,
         }
     }
+
+    pub(crate) const fn state(&self) -> State { self.state }
 
     /// PRIVATE! Helper that zeroes this window's tallies for each chip.
     fn reset_chips(&mut self) {
