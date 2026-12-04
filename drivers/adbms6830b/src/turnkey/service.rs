@@ -15,7 +15,7 @@ use super::{
         Api, OnLineA,
     },
     diagnostics::{ChipStateDiagnostics, TimingDiagnostics},
-    accumulator::{Accumulator, State, UpdateResult},
+    accumulator::{Accumulator, UpdateResult},
 };
 
 /// Configuration parameters for the Service. This also includes constant defaults.
@@ -371,10 +371,6 @@ impl<SPI: SpiDevice, const N: usize> Service<SPI, N> {
 
     /// Provides exclusive access to the inner `Api`.
     pub const fn api(&mut self) -> &mut Api<SPI, N> { &mut self.api }
-
-    /// Current isoSPI recovery state. `Splitting`, `Verifying` and `Failed` mean
-    /// comms with part of the chain are broken.
-    pub const fn isospi_recovery_state(&self) -> State { self.accumulator.state() }
 }
 
 /// Private! Contains the results for a `handle_sleep_detection()` call.

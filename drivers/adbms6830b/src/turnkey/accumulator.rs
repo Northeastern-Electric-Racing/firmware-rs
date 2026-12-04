@@ -220,8 +220,6 @@ impl<const N: usize> Accumulator<N> {
         }
     }
 
-    pub(crate) const fn state(&self) -> State { self.state }
-
     /// PRIVATE! Helper that zeroes this window's tallies for each chip.
     fn reset_chips(&mut self) {
         self.failed = [0; N];
