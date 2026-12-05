@@ -13,10 +13,6 @@ use zenoh_nostd::session::zenoh::{error, info, keyexpr};
 use zenoh_nostd::session::*;
 
 mod configdata {
-    #![allow(clippy::all)]
-    #![allow(nonstandard_style, unused, irrefutable_let_patterns)]
-    // Let's assume that Example is the only message define in the .proto file that has been
-    // converted into a Rust struct
     include!(concat!(env!("OUT_DIR"), "/configdata.rs"));
 }
 
