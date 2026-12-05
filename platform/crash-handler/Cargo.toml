@@ -1,0 +1,24 @@
+[package]
+name = "crash-handler"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+can-handler = { path = "../can-handler" }
+cortex-m.workspace = true
+cortex-m-rt.workspace = true
+defmt.workspace = true
+embassy-executor.workspace = true
+embassy-stm32.workspace = true
+embassy-sync.workspace = true
+embassy-time.workspace = true
+
+[features]
+# Crashes (panics and HardFaults) hang instead of resetting, so a debugger can be attached to the
+# crashed board with `probe-rs attach`. Bench debugging only, never on the car.
+# Projects forward it: `halt-on-crash = ["crash-handler/halt-on-crash"]`.
+halt-on-crash = []
+
+[lints]
+workspace = true
