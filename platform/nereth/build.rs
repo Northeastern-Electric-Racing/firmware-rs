@@ -31,4 +31,22 @@ fn main() {
     generator
         .compile_fdset_file(&fds_path, out_dir.join("serverdata.rs"))
         .unwrap();
+
+    // ConfigurationData
+    let config_fds = protox::Compiler::new(["proto"])
+        .unwrap()
+        .include_imports(true)
+        .open_files(["configdata.proto"])
+        .unwrap()
+        .encode_file_descriptor_set();
+
+    let config_fds_path = out_dir.join("configdata.fds");
+    std::fs::write(&config_fds_path, config_fds).unwrap();
+
+    let mut config_gen = micropb_gen::Generator::new();
+    config_gen.use_container_heapless();
+
+    config_gen
+        .compile_fdset_file(&config_fds_path, out_dir.join("configdata.rs"))
+        .unwrap();
 }
