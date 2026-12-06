@@ -12,11 +12,19 @@ use static_cell::StaticCell;
 use zenoh_nostd::session::zenoh::{error, info, keyexpr};
 use zenoh_nostd::session::*;
 
+#[allow(
+    clippy::all,
+    non_camel_case_types,
+    non_snake_case,
+    unused_imports,
+    unused_variables,
+    unused_parens
+)]
 mod configdata {
     include!(concat!(env!("OUT_DIR"), "/configdata.rs"));
 }
 
-pub type config_data = configdata::configdata_::v1_::ConfigData;
+pub type ConfigData = configdata::configdata_::v1_::ConfigData;
 
 //VCU
 pub static VCU_INT: IntData = IntData::new(0);
@@ -148,10 +156,10 @@ fn handle_update(key: &str, payload: &[u8], params: &'static phf::Map<&'static s
         return;
     };
 
-    let mut msg = config_data::default();
+    let mut msg = ConfigData::default();
     let mut decoder = PbDecoder::new(payload);
     if msg.decode(&mut decoder, payload.len()).is_err() {
-        error!("[Config] Couldn't decode config_data for '{}'", key);
+        error!("[Config] Couldn't decode ConfigData for '{}'", key);
         return;
     }
 
