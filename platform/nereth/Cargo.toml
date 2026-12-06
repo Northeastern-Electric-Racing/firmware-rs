@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-embassy-stm32.workspace = true
+embassy-stm32 = { workspace = true, features = ["stm32h563zi"] }
 embassy-net.workspace = true
 embassy-executor.workspace = true
 embassy-sync.workspace = true
