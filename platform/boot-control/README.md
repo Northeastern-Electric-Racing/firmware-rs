@@ -11,8 +11,11 @@ Add `boot-control` as a workspace dependency:
 ```toml
 # Workspace Cargo.toml
 [workspace.dependencies]
-boot-control = { git = "https://github.com/Northeastern-Electric-Racing/firmware-rs.git", rev = "<rev>" }
+boot-control = { git = "https://github.com/Northeastern-Electric-Racing/firmware-rs.git", branch = "develop", default-features = false, features = ["<chip>"] }
 ```
+
+Replace `<chip>` with the application's chip feature from `boot-control`'s
+`Cargo.toml`. The feature selects the memory layout, which must match the bootloader.
 
 ```toml
 # Project Cargo.toml
@@ -51,12 +54,14 @@ match Msg::decode(&frame) {
 ```
 
 Replace `<Ecu>BootRequest` with the cangen-generated boot-request message for the
-application's ECU. Requests with invalid data are ignored. `enter_bootloader()`
-saves the boot-entry request and resets.
+application's ECU. Requests with invalid data are ignored. The valid request data comes
+from `application_boot_request_data` in Odyssey-Definitions' `can-bootloader/ecus.json`.
+`enter_bootloader()` saves the boot-entry request and resets.
 
 ## Memory layout
 
-`boot-control`'s `memory.x` divides flash into these regions:
+`boot-control` has a layout for each supported chip in `memory/<chip>/memory.x`,
+selected by the chip feature. Each layout divides flash into these regions:
 
 - `BOOTLOADER`: the bootloader.
 - `FLASH`: the running application.

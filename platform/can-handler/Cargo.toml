@@ -19,6 +19,7 @@ embassy-stm32.workspace = true
 embassy-executor.workspace = true
 
 [features]
+default = ["embassy-stm32/stm32h563zi"]
 defmt-monitor = ["dep:defmt-monitor", "embassy-stm32/unstable-pac"]
 
 
