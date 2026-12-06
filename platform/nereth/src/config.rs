@@ -1,5 +1,3 @@
-#![allow(dead_code)]
-
 use crate::ZenohConfig;
 use crate::config::configdata::configdata_::v1_::ConfigData_::Values;
 use atomic_float::AtomicF32;
@@ -18,7 +16,7 @@ mod configdata {
     include!(concat!(env!("OUT_DIR"), "/configdata.rs"));
 }
 
-pub type ConfigData = configdata::configdata_::v1_::ConfigData;
+pub type config_data = configdata::configdata_::v1_::ConfigData;
 
 //VCU
 pub static VCU_INT: IntData = IntData::new(0);
@@ -150,10 +148,10 @@ fn handle_update(key: &str, payload: &[u8], params: &'static phf::Map<&'static s
         return;
     };
 
-    let mut msg = ConfigData::default();
+    let mut msg = config_data::default();
     let mut decoder = PbDecoder::new(payload);
     if msg.decode(&mut decoder, payload.len()).is_err() {
-        error!("[Config] Couldn't decode ConfigData for '{}'", key);
+        error!("[Config] Couldn't decode config_data for '{}'", key);
         return;
     }
 
