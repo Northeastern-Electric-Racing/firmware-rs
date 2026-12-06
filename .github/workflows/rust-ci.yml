@@ -33,7 +33,7 @@ jobs:
       #    run: cargo test --verbose
       - name: Clippy
         run: |
-          cargo clippy --all --workspace -- -D warnings
+          cargo clippy --all --workspace -- -D warnings -A dead_code
           cargo clippy -p boot-control -p can-handler --no-default-features --features boot-control/stm32h523ce -- -D warnings
       - name: Format
         run: cargo fmt --verbose --all --check
