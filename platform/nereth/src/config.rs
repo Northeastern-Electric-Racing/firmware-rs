@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use crate::ZenohConfig;
 use crate::config::configdata::configdata_::v1_::ConfigData_::Values;
 use atomic_float::AtomicF32;
@@ -18,18 +20,48 @@ mod configdata {
 
 pub type ConfigData = configdata::configdata_::v1_::ConfigData;
 
-/// Every param key must live under this prefix so one query + one subscriber covers them all
-pub const PATH: &str = "NER_CONF/SEND/*";
+//VCU
+pub static VCU_INT: IntData = IntData::new(0);
+pub static VCU_FLOAT: FloatData = FloatData::new(0.0);
+pub static VCU_BOOL: BoolData = BoolData::new(true);
 
-// Each param starts at its default and is overwritten when zenoh sends a value
-pub static MAX_TORQ: IntData = IntData::new(0);
-pub static MAX_TEMP: FloatData = FloatData::new(0.0);
-pub static SHUTDOWN_ENABLED: BoolData = BoolData::new(true);
+static VCU_PARAMS: phf::Map<&'static str, Param> = phf_map! {
+    "NER_CONF/SEND/VCU/vcu_int" => Param::Int(&VCU_INT),
+    "NER_CONF/SEND/VCU/vcu_float" => Param::Float(&VCU_FLOAT),
+    "NER_CONF/SEND/VCU/vcu_bool" => Param::Bool(&VCU_BOOL),
+};
 
-static PARAMS: phf::Map<&'static str, Param> = phf_map! {
-    "NER_CONF/SEND/max_torq" => Param::Int(&MAX_TORQ),
-    "NER_CONF/SEND/max_temp" => Param::Float(&MAX_TEMP),
-    "NER_CONF/SEND/shutdown_enabled" => Param::Bool(&SHUTDOWN_ENABLED),
+//MSB1
+pub static MSB1_INT: IntData = IntData::new(0);
+pub static MSB1_FLOAT: FloatData = FloatData::new(0.0);
+pub static MSB1_BOOL: BoolData = BoolData::new(true);
+
+static MSB1_PARAMS: phf::Map<&'static str, Param> = phf_map! {
+    "NER_CONF/SEND/MSB1/msb1_int" => Param::Int(&MSB1_INT),
+    "NER_CONF/SEND/MSB1/msb1_float" => Param::Float(&MSB1_FLOAT),
+    "NER_CONF/SEND/MSB1/msb1_bool" => Param::Bool(&MSB1_BOOL),
+};
+
+//MSB2
+pub static MSB2_INT: IntData = IntData::new(0);
+pub static MSB2_FLOAT: FloatData = FloatData::new(0.0);
+pub static MSB2_BOOL: BoolData = BoolData::new(true);
+
+static MSB2_PARAMS: phf::Map<&'static str, Param> = phf_map! {
+    "NER_CONF/SEND/MSB2/msb2_int" => Param::Int(&MSB2_INT),
+    "NER_CONF/SEND/MSB2/msb2_float" => Param::Float(&MSB2_FLOAT),
+    "NER_CONF/SEND/MSB2/msb2_bool" => Param::Bool(&MSB2_BOOL),
+};
+
+//Compute
+pub static COMPUTE_INT: IntData = IntData::new(0);
+pub static COMPUTE_FLOAT: FloatData = FloatData::new(0.0);
+pub static COMPUTE_BOOL: BoolData = BoolData::new(true);
+
+static COMPUTE_PARAMS: phf::Map<&'static str, Param> = phf_map! {
+    "NER_CONF/SEND/COMPUTE/compute_int" => Param::Int(&COMPUTE_INT),
+    "NER_CONF/SEND/COMPUTE/compute_float" => Param::Float(&COMPUTE_FLOAT),
+    "NER_CONF/SEND/COMPUTE/compute_bool" => Param::Bool(&COMPUTE_BOOL),
 };
 
 /// Typed handle to a param static
@@ -111,9 +143,9 @@ impl BoolData {
 }
 
 /// Route a key and protobuf payload from zenoh to the matching param
-fn handle_update(key: &str, payload: &[u8]) {
+fn handle_update(key: &str, payload: &[u8], params: &'static phf::Map<&'static str, Param>) {
     // Look up first so unknown keys skip the decode
-    let Some(param) = PARAMS.get(key) else {
+    let Some(param) = params.get(key) else {
         info!("[Config] Ignoring unknown key '{}'", key);
         return;
     };
@@ -136,9 +168,9 @@ fn handle_update(key: &str, payload: &[u8]) {
 }
 
 /// Callback for the startup query
-fn on_query_reply(resp: &GetResponse<'_>) {
+fn on_query_reply(resp: &GetResponse<'_>, params: &'static phf::Map<&'static str, Param>) {
     match resp {
-        GetResponse::Ok(reply) => handle_update(reply.keyexpr().as_str(), reply.payload()),
+        GetResponse::Ok(reply) => handle_update(reply.keyexpr().as_str(), reply.payload(), params),
         GetResponse::Err(reply) => error!(
             "[Config] Query error from '{}': {:?}",
             reply.keyexpr().as_str(),
@@ -149,15 +181,27 @@ fn on_query_reply(resp: &GetResponse<'_>) {
 
 /// Queries every param once, then keeps them updated from a subscriber
 #[embassy_executor::task]
-pub async fn config_task(session: &'static Session<'static, ZenohConfig>) {
+pub async fn config_task(session: &'static Session<'static, ZenohConfig>, id: u8) {
+    // Match board to the correct path and phf map
+    let (prefix, params) = match id {
+        0 => ("NER_CONF/SEND/VCU/*", &VCU_PARAMS),
+        1 => ("NER_CONF/SEND/MSB1/*", &MSB1_PARAMS),
+        2 => ("NER_CONF/SEND/MSB2/*", &MSB2_PARAMS),
+        3 => ("NER_CONF/SEND/COMPUTE/*", &COMPUTE_PARAMS),
+        _ => {
+            error!("[Config] Unknown board id {}", id);
+            return;
+        }
+    };
+
     static CHANNEL: StaticCell<Channel<NoopRawMutex, FixedCapacitySample<128, 128>, 8>> =
         StaticCell::new();
     let channel: &'static _ = CHANNEL.init(Channel::new());
 
-    let ke = match keyexpr::new(PATH) {
+    let ke = match keyexpr::new(prefix) {
         Ok(ke) => ke,
         Err(e) => {
-            error!("[Config] Invalid key expression '{}': {}", PATH, e);
+            error!("[Config] Invalid key expression '{}': {}", prefix, e);
             return;
         }
     };
@@ -184,7 +228,12 @@ pub async fn config_task(session: &'static Session<'static, ZenohConfig>) {
         .await
     {
         Ok(querier) => {
-            if let Err(e) = querier.get().callback_sync(on_query_reply).finish().await {
+            if let Err(e) = querier
+                .get()
+                .callback_sync(move |resp| on_query_reply(resp, params))
+                .finish()
+                .await
+            {
                 error!("[Params] Startup query failed, using defaults: {}", e);
             }
         }
@@ -193,6 +242,6 @@ pub async fn config_task(session: &'static Session<'static, ZenohConfig>) {
 
     // Live updates
     while let Some(sample) = subscriber.recv().await {
-        handle_update(sample.keyexpr().as_str(), sample.payload());
+        handle_update(sample.keyexpr().as_str(), sample.payload(), params);
     }
 }
