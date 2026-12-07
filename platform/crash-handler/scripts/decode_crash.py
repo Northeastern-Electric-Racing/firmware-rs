@@ -76,30 +76,60 @@ def match_file(file_hash, repo, project, extra_dirs):
     return matches
 
 
-def find_addr2line():
+ADDR2LINE_HINT = "For the full inlined call chain, install addr2line: cargo install addr2line --features bin"
+
+
+def find_tool(names):
+    """First of `names` found in the Rust toolchain's llvm-tools, then on PATH."""
     try:
         sysroot = subprocess.run(["rustc", "--print", "sysroot"], capture_output=True, text=True, check=True).stdout.strip()
-        found = glob.glob(os.path.join(sysroot, "lib", "rustlib", "*", "bin", "llvm-addr2line"))
-        if found:
-            return found[0]
+        for name in names:
+            found = glob.glob(os.path.join(sysroot, "lib", "rustlib", "*", "bin", name))
+            if found:
+                return found[0]
     except (OSError, subprocess.CalledProcessError):
         pass
-    for tool in ("arm-none-eabi-addr2line", "llvm-addr2line", "addr2line"):
-        if shutil.which(tool):
-            return tool
+    for name in names:
+        if shutil.which(name):
+            return name
     return None
 
 
-def lookup_pc(pc, elf):
-    tool = find_addr2line()
+def addr2line(pc, elf):
+    """The inlined call chain at `pc`, innermost frame first, or None if no addr2line worked."""
+    tool = find_tool(["addr2line", "llvm-addr2line", "arm-none-eabi-addr2line"])
     if not tool:
-        return "no addr2line found (install the llvm-tools rustup component or arm-none-eabi binutils)"
+        return None
     result = subprocess.run([tool, "-f", "-C", "-i", "-e", elf, hex(pc)], capture_output=True, text=True)
-    if result.returncode != 0:
-        return f"{tool} failed: {result.stderr.strip()}"
     lines = result.stdout.strip().splitlines()
-    # pairs of (function, file:line), innermost inlined frame first
+    if result.returncode != 0 or not lines or lines[-1].startswith("??"):
+        return None
+    # pairs of (function, file:line)
     return "\n".join(f"  {fn}\n      at {loc}" for fn, loc in zip(lines[0::2], lines[1::2]))
+
+
+def objdump(pc, elf):
+    """The function containing `pc` and the innermost source line, using llvm-objdump from the
+    llvm-tools rustup component (the firmware-rs and h5-projects-rs toolchain files install it)."""
+    tool = find_tool(["llvm-objdump", "arm-none-eabi-objdump"])
+    if not tool:
+        return None
+    args = ["-d", "-l", "-C", f"--start-address={hex(pc)}", f"--stop-address={hex(pc + 2)}", elf]
+    result = subprocess.run([tool, *args], capture_output=True, text=True)
+    function = location = None
+    for line in result.stdout.splitlines():
+        if line.endswith(">:") and "<" in line:
+            function = line[line.index("<") + 1 : -2]
+        elif line.startswith("; ") and not line.endswith("():"):
+            location = line[2:]
+    if result.returncode != 0 or not function:
+        return f"  0x{pc:08x} isn't in this ELF's code. Is it the exact build that was running?"
+    return f"  in {function}\n      at {location or '(no line info)'}\n{ADDR2LINE_HINT}"
+
+
+def lookup_pc(pc, elf):
+    found = addr2line(pc, elf) or objdump(pc, elf)
+    return found or f"Couldn't look up the PC: no addr2line or llvm-objdump found. {ADDR2LINE_HINT}"
 
 
 def main():

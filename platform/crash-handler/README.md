@@ -31,6 +31,9 @@ It doesn't touch the shutdown pin or any other output.
    halt-on-crash = ["crash-handler/halt-on-crash"]
    ```
 
+   The crate selects the STM32H563ZI by default. On another chip, add `default-features = false`
+   and select the chip through `boot-control`'s chip feature, as for `can-handler`.
+
 2. Remove what the crate replaces. Leaving either one in fails the build.
    - `panic-probe` from `Cargo.toml` and `use panic_probe as _;` (a program can only have one
      `#[panic_handler]`).
@@ -111,6 +114,10 @@ python3 scripts/decode_crash.py --fields 2 1 42 0x1c3e5f7a --repo ../h5-projects
 Without `--project`, every project in the repo is searched. A panic inside a dependency
 (can-handler, embassy, ...) is compiled from an absolute path on the machine that built it,
 so it only matches with `--extra-dir <that dependency's source folder>` on that machine.
+
+The PC lookup uses `addr2line` if it's installed (`cargo install addr2line --features bin`),
+which shows the full inlined call chain. Otherwise it falls back to `llvm-objdump` from the
+toolchain's `llvm-tools`, which only shows the function containing the PC and the innermost line.
 
 ## Limitations
 

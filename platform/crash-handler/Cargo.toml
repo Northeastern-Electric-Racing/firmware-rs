@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-can-handler = { path = "../can-handler" }
+can-handler = { path = "../can-handler", default-features = false }
 cortex-m.workspace = true
 cortex-m-rt.workspace = true
 defmt.workspace = true
@@ -15,6 +15,7 @@ embassy-sync.workspace = true
 embassy-time.workspace = true
 
 [features]
+default = ["embassy-stm32/stm32h563zi"]
 # Crashes (panics and HardFaults) hang instead of resetting, so a debugger can be attached to the
 # crashed board with `probe-rs attach`. Bench debugging only, never on the car.
 # Projects forward it: `halt-on-crash = ["crash-handler/halt-on-crash"]`.
