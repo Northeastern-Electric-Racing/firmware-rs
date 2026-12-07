@@ -1,6 +1,6 @@
 #![no_std]
 
-//! Application startup confirmation and CAN bootloader entry for STM32H563ZI.
+//! Application startup confirmation and CAN bootloader entry.
 //! CAN initialization, receive filters, and frame dispatch stay with the application.
 
 use core::cell::RefCell;
@@ -15,7 +15,8 @@ use embassy_sync::blocking_mutex::raw::NoopRawMutex;
 
 pub use embassy_boot::FirmwareUpdaterError;
 
-const BOOT_REQUEST_DATA: &[u8] = &[0xB0, 0x07, 0x10, 0xAD];
+// Defines `BOOT_REQUEST_DATA` from ecus.json.
+include!(concat!(env!("OUT_DIR"), "/boot_request.rs"));
 
 /// Returns whether boot-request frame data is a valid bootloader entry request.
 /// The caller must match the request ID and reject remote frames first.

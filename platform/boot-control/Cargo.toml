@@ -11,5 +11,13 @@ embassy-boot.workspace = true
 embassy-stm32 = { workspace = true, features = ["dual-bank"] }
 embassy-sync.workspace = true
 
+[build-dependencies]
+can-bootloader-config = { path = "../../utilities/can-bootloader-config" }
+
+[features]
+default = ["stm32h563zi"]
+stm32h563zi = ["embassy-stm32/stm32h563zi"]
+stm32h523ce = ["embassy-stm32/stm32h523ce"]
+
 [lints]
 workspace = true
