@@ -110,7 +110,7 @@ mod serverdata {
 }
 
 pub type ServerData = serverdata::serverdata_::v2_::ServerData;
-pub type LiteralData = serverdata::serverdata_::v2_::LiteralData;
+pub type LiteralData = serverdata::literaldata_::v1_::LiteralData;
 
 const CAPACITY: usize = max_encoded_size::<ServerData>().next_power_of_two();
 
@@ -143,7 +143,7 @@ impl IntoNerMessage for &str {
 
     fn into_msg(self, _unit: &str) -> Option<LiteralData> {
         Some(LiteralData {
-            value: Some(serverdata::serverdata_::v2_::LiteralData_::Value::S(
+            value: Some(serverdata::literaldata_::v1_::LiteralData_::Value::S(
                 heapless::String::from_str(self).ok()?,
             )),
         })
@@ -155,7 +155,7 @@ impl IntoNerMessage for &[u8] {
 
     fn into_msg(self, _unit: &str) -> Option<LiteralData> {
         Some(LiteralData {
-            value: Some(serverdata::serverdata_::v2_::LiteralData_::Value::B(
+            value: Some(serverdata::literaldata_::v1_::LiteralData_::Value::B(
                 heapless::Vec::from_slice(self).ok()?,
             )),
         })
