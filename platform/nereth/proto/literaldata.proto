@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package literaldata.v1;
+
+message LiteralData {
+    oneof value {
+       string s = 1;
+       bytes b = 2;
+    }
+}

@@ -81,6 +81,7 @@
 //! }
 //! ```
 
+use core::str::Bytes;
 use core::{cell::RefCell, str::FromStr};
 
 use defmt::{error, warn};
@@ -109,6 +110,7 @@ mod serverdata {
 }
 
 pub type ServerData = serverdata::serverdata_::v2_::ServerData;
+pub type LiteralData = serverdata::serverdata_::v2_::LiteralData;
 
 const CAPACITY: usize = max_encoded_size::<ServerData>().next_power_of_two();
 
@@ -116,6 +118,49 @@ type Device = Ethernet<'static, peripherals::ETH, GenericPhy<Sma<'static, periph
 
 // max PLCA nodes (coordinator MUST set this number)
 const MAX_NODES: u8 = 8;
+pub trait IntoNerMessage {
+    type Msg: MessageEncode;
+
+    /// Builds the message. `unit` is the publisher's unit, used only by
+    fn into_msg(self, unit: &str) -> Option<Self::Msg>;
+}
+
+impl<const N: usize> IntoNerMessage for [f32; N] {
+    type Msg = ServerData;
+
+    fn into_msg(self, unit: &str) -> Option<ServerData> {
+        Some(ServerData {
+            unit: heapless::String::from_str(unit).ok()?,
+            time_us: 0, // TODO ptp
+            // compile time error if N exceeds the `values` capacity
+            values: heapless::Vec::from_array(self),
+        })
+    }
+}
+
+impl IntoNerMessage for &str {
+    type Msg = LiteralData;
+
+    fn into_msg(self, _unit: &str) -> Option<LiteralData> {
+        Some(LiteralData {
+            value: Some(serverdata::serverdata_::v2_::LiteralData_::Value::S(
+                heapless::String::from_str(self).ok()?,
+            )),
+        })
+    }
+}
+
+impl IntoNerMessage for &[u8] {
+    type Msg = LiteralData;
+
+    fn into_msg(self, _unit: &str) -> Option<LiteralData> {
+        Some(LiteralData {
+            value: Some(serverdata::serverdata_::v2_::LiteralData_::Value::B(
+                heapless::Vec::from_slice(self).ok()?,
+            )),
+        })
+    }
+}
 
 bind_interrupts!(struct IrqsEth {
     ETH => eth::InterruptHandler<peripherals::ETH>;
@@ -155,8 +200,8 @@ impl<'a> NerPublisher<'a> {
 
     /// Publishes data, taking in a ServerData object.  Returns true if failure
     /// Only required if you need to override time or unit behavior
-    pub async fn send(&mut self, payload: ServerData) -> bool {
-        if let Err(e) = payload.encode(&mut self.enc) {
+    pub async fn send<M: micropb::MessageEncode>(&mut self, msg: M) -> bool {
+        if let Err(e) = msg.encode(&mut self.enc) {
             warn!("Could not serialize protobuf, error {}", e);
             return true;
         }
@@ -165,13 +210,12 @@ impl<'a> NerPublisher<'a> {
 
     /// Publishes data, taking in a single point.  Returns true if failure
     // note: heapless will compile time error if size too big
-    pub async fn send_values<const N: usize>(&mut self, value: [f32; N]) -> bool {
-        let payload = ServerData {
-            unit: heapless::String::from_str(self.unit).expect("Critical parse failure"),
-            time_us: 0, // TODO ptp
-            values: heapless::Vec::from_array(value),
+    pub async fn send_values<V: IntoNerMessage>(&mut self, value: V) -> bool {
+        let Some(msg) = value.into_msg(self.unit) else {
+            warn!("Value does not fit in protobuf at key {}", self.publ.keyexpr());
+            return true;
         };
-        self.send(payload).await
+        self.send(msg).await
     }
 
     async fn release_and_clear(&mut self) -> bool {
@@ -272,9 +316,15 @@ macro_rules! topics {
             }
         }
 
-        pub struct Packet<const SIZE: usize> {
+        pub enum Values {
+            Floats([f32; 3]),
+            Bytes(& 'static [u8]),
+            Str(&'static str),
+        }
+
+        pub struct Packet {
             pub topic: Topic,
-            pub values: [f32; SIZE],
+            pub values: Values,
         }
     };
 }
