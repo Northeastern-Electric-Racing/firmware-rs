@@ -47,7 +47,7 @@ where
     }
 }
 
-/// Dispatch one request frame; data packets are consumed inside WRITE_MEMORY.
+/// Dispatch one request or data frame.
 /// Returns an action only when the command ends the bootloader session.
 async fn dispatch<T, DFU, STATE>(
     frame: &Frame,
@@ -61,6 +61,11 @@ where
     DFU: NorFlash,
     STATE: NorFlash,
 {
+    if frame.id() == link.ids.data {
+        handlers.write_data(frame, link, updater, context).await;
+        return None;
+    }
+
     let Some(&command) = frame.data().first() else {
         return None;
     };
@@ -71,8 +76,12 @@ where
     match command {
         GET_INFO => handlers.get_info(link).await,
         GET_STATUS => handlers.get_status(link, context).await,
-        START_UPDATE => handlers.start_update(frame, link, context).await,
-        WRITE_MEMORY => handlers.write_memory(frame, link, updater, context).await,
+        START_UPDATE => handlers.start_update(frame, link, updater, context).await,
+        WRITE_MEMORY => {
+            handlers
+                .write_memory(frame, link, context, DFU::WRITE_SIZE as u32)
+                .await
+        }
         COMPUTE_CRC => handlers.compute_crc(link, updater, context).await,
         ACTIVATE => return handlers.activate(link, updater, context).await,
         START_APP => return handlers.start_app(link).await,

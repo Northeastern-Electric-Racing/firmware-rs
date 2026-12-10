@@ -1,7 +1,7 @@
 //! Write and validate staged firmware without modifying the active application.
 
 use crc::{CRC_32_MPEG_2, Crc};
-use embassy_boot::BlockingFirmwareUpdater;
+use embassy_boot::{BlockingFirmwareUpdater, State};
 use embedded_storage::nor_flash::NorFlash;
 
 use crate::image::{self, active_size};
@@ -14,6 +14,24 @@ const MAX_WRITE_SIZE: usize = 32;
 fn write_size<DFU: NorFlash>() -> usize {
     const { assert!(DFU::WRITE_SIZE <= MAX_WRITE_SIZE && MAX_WRITE.is_multiple_of(DFU::WRITE_SIZE)) };
     DFU::WRITE_SIZE
+}
+
+/// Erase the DFU sectors an image of this size will use.
+pub fn erase<DFU, STATE>(
+    updater: &mut BlockingFirmwareUpdater<'_, DFU, STATE>,
+    image_size: u32,
+) -> bool
+where
+    DFU: NorFlash,
+    STATE: NorFlash,
+{
+    // Match write_firmware's check so a pending swap's DFU contents are kept.
+    let booted = matches!(
+        updater.get_state(),
+        Ok(State::Boot | State::DfuDetach | State::Revert)
+    );
+    let end = image_size.next_multiple_of(DFU::ERASE_SIZE as u32);
+    booted && updater.erase_dfu(0, end).is_ok()
 }
 
 /// Stage a validated block of at most MAX_WRITE bytes at a DFU-relative offset.
@@ -35,10 +53,8 @@ where
     let mut padded = [0xFFu8; MAX_WRITE + MAX_WRITE_SIZE]; // Match the erased flash value.
     padded[..data.len()].copy_from_slice(data);
 
-    // Embassy erases DFU sectors as needed and enforces the persisted boot state.
-    updater
-        .write_firmware(offset as usize, &padded[..padded_len])
-        .is_ok()
+    // START_UPDATE already erased the image's sectors.
+    updater.write_dfu(offset, &padded[..padded_len]).is_ok()
 }
 
 /// Compute CRC-32/MPEG-2 over exactly the declared image length.

@@ -14,34 +14,35 @@ use crate::types::{BootAction, Context, UpdateState};
 const WRITE_REQUEST_LEN: usize = 7;
 const START_UPDATE_LEN: usize = 8;
 
-// Remember the last committed block so a lost final ACK does not cause a rewrite.
-#[derive(Clone, Copy)]
-struct CompletedWrite {
-    valid: bool,
+// A WRITE_MEMORY block's DFU offset and byte count.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Block {
     offset: u32,
     count: u32,
 }
 
-impl CompletedWrite {
-    const fn new() -> Self {
-        Self {
-            valid: false,
-            offset: 0,
-            count: 0,
-        }
-    }
+// A block still receiving data frames.
+struct PendingWrite {
+    block: Block,
+    buffer: [u8; MAX_WRITE], // Stage the whole block before touching flash.
+    received: usize,
+    next_sequence: u8,
 }
 
 /// Keep retry bookkeeping across commands within one bootloader session.
 pub struct Handlers {
-    completed: CompletedWrite,
+    // Remember the last committed block so a lost final ACK does not cause a rewrite.
+    completed: Option<Block>,
+    // Kept across requests so a repeated request resumes the block.
+    pending: Option<PendingWrite>,
 }
 
 impl Handlers {
     /// Start with no completed block available for duplicate detection.
     pub const fn new() -> Self {
         Self {
-            completed: CompletedWrite::new(),
+            completed: None,
+            pending: None,
         }
     }
 
@@ -54,11 +55,11 @@ impl Handlers {
             COMMAND_COUNT,
             GET_INFO,
             GET_STATUS,
-            START_APP,
+            START_UPDATE,
             WRITE_MEMORY,
-            ACTIVATE,
+            COMPUTE_CRC,
         ];
-        let second = [GET_INFO, COMPUTE_CRC, START_UPDATE];
+        let second = [GET_INFO, ACTIVATE, START_APP];
 
         if link.ack(GET_INFO).await {
             let _ = link.send(&first).await;
@@ -74,13 +75,18 @@ impl Handlers {
         }
     }
 
-    /// Accept image metadata before any DFU blocks are written.
-    pub async fn start_update<T: Transport>(
+    /// Accept image metadata and erase the DFU sectors before any blocks are written.
+    pub async fn start_update<T, DFU, STATE>(
         &mut self,
         frame: &Frame,
         link: &mut Link<'_, T>,
+        updater: &mut BlockingFirmwareUpdater<'_, DFU, STATE>,
         context: &mut Context,
-    ) {
+    ) where
+        T: Transport,
+        DFU: NorFlash,
+        STATE: NorFlash,
+    {
         let data = frame.data();
         if data.len() != START_UPDATE_LEN {
             let _ = link.nack(START_UPDATE).await;
@@ -96,13 +102,76 @@ impl Handlers {
             return;
         }
 
+        self.completed = None;
+        self.pending = None;
+
+        // A failed erase leaves no transfer to write into.
+        if !flash::erase(updater, image_size) {
+            *context = Context::new();
+            let _ = link.nack(START_UPDATE).await;
+            return;
+        }
+
         context.start(image_size, expected_crc); // A new transfer invalidates verification.
-        self.completed = CompletedWrite::new();
         let _ = link.ack(START_UPDATE).await;
     }
 
-    /// Receive sequenced packets, commit one DFU block, then ACK completion.
-    pub async fn write_memory<T, DFU, STATE>(
+    /// Start or resume a block, or confirm one that is already written.
+    pub async fn write_memory<T: Transport>(
+        &mut self,
+        frame: &Frame,
+        link: &mut Link<'_, T>,
+        context: &Context,
+        write_size: u32,
+    ) {
+        let data = frame.data();
+        if data.len() != WRITE_REQUEST_LEN {
+            let _ = link.write_nack(NACK_INVALID_REQUEST).await;
+            return;
+        }
+        if context.state == UpdateState::Idle {
+            let _ = link.write_nack(NACK_NOT_STARTED).await;
+            return;
+        }
+
+        // Payload: opcode, 32-bit DFU offset, then 16-bit byte count.
+        let block = Block {
+            offset: u32be(&data[1..5]),
+            count: u16be(&data[5..7]) as u32,
+        };
+
+        // A repeated completed request needs an ACK, not another flash write.
+        if self.completed == Some(block) {
+            let _ = link.write_done().await;
+            return;
+        }
+
+        // A repeated pending request resumes from the next missing frame.
+        if let Some(pending) = &self.pending
+            && pending.block == block
+        {
+            let _ = link.write_ready(pending.next_sequence).await;
+            return;
+        }
+
+        if let Err(reason) = check_write(context, block.offset, block.count, write_size) {
+            let _ = link.write_nack(reason).await;
+            return;
+        }
+
+        self.completed = None; // Retain retry state for only one block.
+        // Sequence numbers restart at zero for each block.
+        self.pending = Some(PendingWrite {
+            block,
+            buffer: [0; MAX_WRITE],
+            received: 0,
+            next_sequence: 0,
+        });
+        let _ = link.write_ready(0).await;
+    }
+
+    /// Store the next frame of the pending block, then commit the block once complete.
+    pub async fn write_data<T, DFU, STATE>(
         &mut self,
         frame: &Frame,
         link: &mut Link<'_, T>,
@@ -113,105 +182,50 @@ impl Handlers {
         DFU: NorFlash,
         STATE: NorFlash,
     {
-        let data = frame.data();
-        if data.len() != WRITE_REQUEST_LEN || context.state == UpdateState::Idle {
-            let _ = link.nack(WRITE_MEMORY).await;
+        let Some(pending) = &mut self.pending else {
             return;
-        }
-
-        // Payload: opcode, 32-bit DFU offset, then 16-bit byte count.
-        let offset = u32be(&data[1..5]);
-        let count = u16be(&data[5..7]) as u32;
-
-        // A repeated completed request needs an ACK, not another flash write.
-        if self.completed.valid && self.completed.offset == offset && self.completed.count == count
-        {
-            let _ = link.ack(WRITE_MEMORY).await;
-            return;
-        }
-
-        if !write_valid(context, offset, count, DFU::WRITE_SIZE as u32) {
-            let _ = link.nack(WRITE_MEMORY).await;
-            return;
-        }
-
-        self.completed = CompletedWrite::new(); // Retain retry state for only one block.
-        if !link.ack(WRITE_MEMORY).await {
-            return;
-        }
-
-        let mut buffer = [0u8; MAX_WRITE]; // Stage the whole block before touching flash.
-        let mut received = 0usize;
-        let mut expected_sequence = 0u8;
-
-        // Sequence numbers restart at zero for each block; each packet gets an ACK.
-        while received < count as usize {
-            let Some(frame) = link.receive_timeout(WRITE_TIMEOUT_MS).await else {
-                let _ = link.nack(WRITE_MEMORY).await;
-                return;
-            };
-
-            let id = frame.id();
-            let payload = frame.data();
-
-            if id == link.ids.data && payload.len() >= 2 {
-                // Data frames carry one sequence byte and up to seven image bytes.
-                let sequence = payload[0];
-                let available = payload.len() - 1;
-                let remaining = count as usize - received; // Reject packets past this block.
-
-                if sequence == expected_sequence && available <= remaining {
-                    buffer[received..received + available].copy_from_slice(&payload[1..]);
-                    received += available; // Duplicate packets must not advance this count.
-                    expected_sequence = expected_sequence.wrapping_add(1);
-
-                    if !link.data_ack(sequence).await {
-                        return;
-                    }
-                } else if received > 0 && sequence == expected_sequence.wrapping_sub(1) {
-                    // Re-ACK a frame whose previous ACK was lost.
-                    if !link.data_ack(sequence).await {
-                        return;
-                    }
-                } else {
-                    // Out-of-order or oversized packets invalidate this block transfer.
-                    let _ = link.nack(WRITE_MEMORY).await;
-                    return;
-                }
-            } else if received == 0
-                && id == link.ids.request
-                && payload.len() == WRITE_REQUEST_LEN
-                && payload[0] == WRITE_MEMORY
-            {
-                let retry_offset = u32be(&payload[1..5]);
-                let retry_count = u16be(&payload[5..7]) as u32;
-
-                if retry_offset == offset && retry_count == count {
-                    // Re-ACK WRITE_MEMORY if the first ACK was lost.
-                    if !link.ack(WRITE_MEMORY).await {
-                        return;
-                    }
-                } else {
-                    let _ = link.nack(WRITE_MEMORY).await;
-                    return;
-                }
-            }
-        }
-
-        // Packet ACKs confirm receipt; the final command ACK confirms persistence.
-        if !flash::write(updater, offset, &buffer[..count as usize]) {
-            let _ = link.nack(WRITE_MEMORY).await;
-            return;
-        }
-
-        context.next_offset += count; // Advance only after the flash write succeeds.
-        context.state = UpdateState::Updating;
-        self.completed = CompletedWrite {
-            valid: true,
-            offset,
-            count,
         };
-        let _ = link.ack(WRITE_MEMORY).await;
+
+        // Data frames carry one sequence byte and up to seven image bytes.
+        let Some((&sequence, bytes)) = frame.data().split_first() else {
+            return;
+        };
+
+        // Ignore stale or out-of-order frames; the host resumes from Ready.
+        if bytes.is_empty() || sequence != pending.next_sequence {
+            return;
+        }
+
+        let count = pending.block.count as usize;
+        if bytes.len() > count - pending.received {
+            // Reject packets past this block.
+            self.pending = None;
+            let _ = link.write_nack(NACK_FRAME_TOO_LONG).await;
+            return;
+        }
+
+        pending.buffer[pending.received..pending.received + bytes.len()].copy_from_slice(bytes);
+        pending.received += bytes.len();
+        pending.next_sequence = pending.next_sequence.wrapping_add(1);
+        let _ = link.frame_stored(sequence).await;
+
+        if pending.received < count {
+            return;
+        }
+
+        // Frame ACKs confirm receipt; Written confirms persistence.
+        let block = pending.block;
+        let written = flash::write(updater, block.offset, &pending.buffer[..count]);
+        self.pending = None;
+        if !written {
+            let _ = link.write_nack(NACK_FLASH_FAILED).await;
+            return;
+        }
+
+        context.next_offset += block.count; // Advance only after the flash write succeeds.
+        context.state = UpdateState::Updating;
+        self.completed = Some(block);
+        let _ = link.write_done().await;
     }
 
     /// Verify the complete staged image before allowing activation.
@@ -298,18 +312,27 @@ impl Handlers {
 }
 
 // Accept sequential, bounded blocks with aligned starts and final-block padding.
-fn write_valid(context: &Context, offset: u32, count: u32, write_size: u32) -> bool {
+// A rejected block returns its NACK reason.
+fn check_write(context: &Context, offset: u32, count: u32, write_size: u32) -> Result<(), u8> {
     // Disallow holes and rewrites; the duplicate-block path handles lost ACKs.
-    if count == 0 || count as usize > MAX_WRITE || offset != context.next_offset {
-        return false;
+    if offset != context.next_offset {
+        return Err(NACK_BAD_OFFSET);
     }
 
-    if !offset.is_multiple_of(write_size) || offset + count > context.image_size {
-        return false;
+    if count == 0
+        || count as usize > MAX_WRITE
+        || !offset.is_multiple_of(write_size)
+        || offset + count > context.image_size
+    {
+        return Err(NACK_OUT_OF_RANGE);
     }
 
     // Only the final block may need padding to the flash write size.
-    offset + count == context.image_size || count.is_multiple_of(write_size)
+    if offset + count == context.image_size || count.is_multiple_of(write_size) {
+        Ok(())
+    } else {
+        Err(NACK_OUT_OF_RANGE)
+    }
 }
 
 // Callers validate request lengths before decoding these big-endian fields.
