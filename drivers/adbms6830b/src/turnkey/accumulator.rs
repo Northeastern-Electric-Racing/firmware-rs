@@ -54,6 +54,11 @@ pub enum State {
     /// started communicating again.
     Failed { at: usize },
 }
+impl State {
+    pub const fn is_splitting(&self) -> bool { matches!(self, State::Splitting { .. }) }
+    pub const fn is_verifying(&self) -> bool { matches!(self, State::Verifying { .. }) }
+    pub const fn is_failed(&self) -> bool { matches!(self, State::Failed { .. }) }
+}
 
 /// result of an `.update()` call. Basically just here to
 /// instruct the caller if they need to do anything.
