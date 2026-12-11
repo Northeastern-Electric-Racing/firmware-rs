@@ -7,4 +7,6 @@ message LiteralData {
        string s = 1;
        bytes b = 2;
     }
+    // time since unix epoch in MICROSECONDS
+    uint64 time_us = 3;
 }

@@ -146,6 +146,7 @@ impl IntoNerMessage for &str {
             value: Some(serverdata::literaldata_::v1_::LiteralData_::Value::S(
                 heapless::String::from_str(self).ok()?,
             )),
+            time_us: 0, 
         })
     }
 }
@@ -158,6 +159,7 @@ impl IntoNerMessage for &[u8] {
             value: Some(serverdata::literaldata_::v1_::LiteralData_::Value::B(
                 heapless::Vec::from_slice(self).ok()?,
             )),
+            time_us: 0, 
         })
     }
 }
