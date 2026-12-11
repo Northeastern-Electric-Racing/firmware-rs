@@ -40,13 +40,14 @@
 //! topics! {
 //!     Acceleration => "VCU_Ethernet/A/Acceleration", "mg";
 //!     Gyro         => "VCU_Ethernet/A/Gyro",         "mdps";
+//!     Fault        => "VCU_Ethernet/A/Fault";
 //! }
 //!
 //! // Other tasks drop packets in here. `try_send` never blocks, so a dead or
 //! // missing Ethernet link can't stall them; packets are just dropped.
-//! pub static OUTGOING: Channel<CriticalSectionRawMutex, Packet<3>, 8> = Channel::new();
+//! pub static OUTGOING: Channel<CriticalSectionRawMutex, Packet, 8> = Channel::new();
 //!
-//! pub fn try_publish(topic: Topic, values: [f32; 3]) -> bool {
+//! pub fn try_publish(topic: Topic, values: Values) -> bool {
 //!     OUTGOING.try_send(Packet { topic, values }).is_ok()
 //! }
 //!
@@ -69,19 +70,24 @@
 //!     };
 //!
 //!     // One publisher per topic, in declaration order.
-//!     let mut publishers = Topic::publishers(&eth).await;
+//!     let Some(mut publishers) = Topic::publishers(&eth).await else {
+//!         defmt::error!("Could not create publishers");
+//!         return;
+//!     };
 //!
 //!     loop {
 //!         let packet = OUTGOING.receive().await;
+//!         let publisher = &mut publishers[packet.topic as usize];
 //!         // Failures are logged inside `send_values`.
-//!         let _ = publishers[packet.topic as usize]
-//!             .send_values(packet.values)
-//!             .await;
+//!         let _ = match packet.values {
+//!             Values::Floats(v) => publisher.send_values(v).await,
+//!             Values::Bytes(b) => publisher.send_values(b).await,
+//!             Values::Str(s) => publisher.send_values(s).await,
+//!         };
 //!     }
 //! }
 //! ```
 
-use core::str::Bytes;
 use core::{cell::RefCell, str::FromStr};
 
 use defmt::{error, warn};
@@ -112,7 +118,9 @@ mod serverdata {
 pub type ServerData = serverdata::serverdata_::v2_::ServerData;
 pub type LiteralData = serverdata::literaldata_::v1_::LiteralData;
 
-const CAPACITY: usize = max_encoded_size::<ServerData>().next_power_of_two();
+const fn max(a: usize, b: usize) -> usize { if a > b { a } else { b } }
+const CAPACITY: usize =
+    max(max_encoded_size::<ServerData>(), max_encoded_size::<LiteralData>());
 
 type Device = Ethernet<'static, peripherals::ETH, GenericPhy<Sma<'static, peripherals::ETH_SMA>>>;
 
@@ -299,9 +307,16 @@ fn write_lan8670_vendor_reg(sm: &mut impl StationManagement, reg: u16, val: u16)
 
 /// Defines every Ethernet topic in one place.
 /// Generates the `Topic` enum and a matching (key, unit) table, in the same order.
+///
+/// The unit is optional: leave it out for topics that carry `LiteralData`
+/// (strings or bytes), e.g. `Fault => "VCU_Ethernet/A/Fault";`.
 #[macro_export]
 macro_rules! topics {
-    ($($name:ident => $key:literal, $unit:literal;)*) => {
+    // Internal: turns an optional unit literal into `Option<&'static str>`.
+    (@unit) => { None };
+    (@unit $unit:literal) => { Some($unit) };
+
+    ($($name:ident => $key:literal $(, $unit:literal)?;)*) => {
         #[derive(Clone, Copy)]
         pub enum Topic {
             $($name,)*
@@ -313,7 +328,7 @@ macro_rules! topics {
             async fn publishers<const ID: u8>(eth: &$crate::NerEth<ID>)
                 -> Option<[$crate::NerPublisher<'static>; Self::COUNT]> {
                 Some([$(
-                    eth.get_publisher($key, Some($unit)).await?,
+                    eth.get_publisher($key, $crate::topics!(@unit $($unit)?)).await?,
                 )*])
             }
         }
