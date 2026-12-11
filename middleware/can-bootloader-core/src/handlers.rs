@@ -27,6 +27,8 @@ struct PendingWrite {
     buffer: [u8; MAX_WRITE], // Stage the whole block before touching flash.
     received: usize,
     next_sequence: u8,
+    // Set once a gap is reported, so later out-of-order frames stay silent.
+    gap_reported: bool,
 }
 
 /// Keep retry bookkeeping across commands within one bootloader session.
@@ -89,7 +91,7 @@ impl Handlers {
     {
         let data = frame.data();
         if data.len() != START_UPDATE_LEN {
-            let _ = link.nack(START_UPDATE).await;
+            let _ = link.nack(START_UPDATE, NackReason::InvalidRequest).await;
             return;
         }
 
@@ -98,7 +100,7 @@ impl Handlers {
         let expected_crc = u32be(&data[4..8]);
 
         if image_size == 0 || image_size > active_size() {
-            let _ = link.nack(START_UPDATE).await;
+            let _ = link.nack(START_UPDATE, NackReason::OutOfRange).await;
             return;
         }
 
@@ -108,7 +110,7 @@ impl Handlers {
         // A failed erase leaves no transfer to write into.
         if !flash::erase(updater, image_size) {
             *context = Context::new();
-            let _ = link.nack(START_UPDATE).await;
+            let _ = link.nack(START_UPDATE, NackReason::EraseFailed).await;
             return;
         }
 
@@ -126,11 +128,11 @@ impl Handlers {
     ) {
         let data = frame.data();
         if data.len() != WRITE_REQUEST_LEN {
-            let _ = link.write_nack(NACK_INVALID_REQUEST).await;
+            let _ = link.nack(WRITE_MEMORY, NackReason::InvalidRequest).await;
             return;
         }
         if context.state == UpdateState::Idle {
-            let _ = link.write_nack(NACK_NOT_STARTED).await;
+            let _ = link.nack(WRITE_MEMORY, NackReason::NotStarted).await;
             return;
         }
 
@@ -147,15 +149,16 @@ impl Handlers {
         }
 
         // A repeated pending request resumes from the next missing frame.
-        if let Some(pending) = &self.pending
+        if let Some(pending) = &mut self.pending
             && pending.block == block
         {
+            pending.gap_reported = false;
             let _ = link.write_ready(pending.next_sequence).await;
             return;
         }
 
         if let Err(reason) = check_write(context, block.offset, block.count, write_size) {
-            let _ = link.write_nack(reason).await;
+            let _ = link.nack(WRITE_MEMORY, reason).await;
             return;
         }
 
@@ -166,6 +169,7 @@ impl Handlers {
             buffer: [0; MAX_WRITE],
             received: 0,
             next_sequence: 0,
+            gap_reported: false,
         });
         let _ = link.write_ready(0).await;
     }
@@ -191,34 +195,42 @@ impl Handlers {
             return;
         };
 
-        // Ignore stale or out-of-order frames; the host resumes from Ready.
+        // Report the first frame after a gap so the host resends from the missing one.
         if bytes.is_empty() || sequence != pending.next_sequence {
+            if !pending.gap_reported {
+                pending.gap_reported = true;
+                let _ = link.write_ready(pending.next_sequence).await;
+            }
             return;
         }
+        pending.gap_reported = false;
 
         let count = pending.block.count as usize;
         if bytes.len() > count - pending.received {
             // Reject packets past this block.
             self.pending = None;
-            let _ = link.write_nack(NACK_FRAME_TOO_LONG).await;
+            let _ = link.nack(WRITE_MEMORY, NackReason::FrameTooLong).await;
             return;
         }
 
         pending.buffer[pending.received..pending.received + bytes.len()].copy_from_slice(bytes);
         pending.received += bytes.len();
         pending.next_sequence = pending.next_sequence.wrapping_add(1);
-        let _ = link.frame_stored(sequence).await;
 
         if pending.received < count {
+            // Each full window gets one Ready so the host can send the next window.
+            if pending.next_sequence % WRITE_WINDOW == 0 {
+                let _ = link.write_ready(pending.next_sequence).await;
+            }
             return;
         }
 
-        // Frame ACKs confirm receipt; Written confirms persistence.
+        // The last window gets Written instead, once the block is in flash.
         let block = pending.block;
         let written = flash::write(updater, block.offset, &pending.buffer[..count]);
         self.pending = None;
         if !written {
-            let _ = link.write_nack(NACK_FLASH_FAILED).await;
+            let _ = link.nack(WRITE_MEMORY, NackReason::FlashFailed).await;
             return;
         }
 
@@ -240,19 +252,23 @@ impl Handlers {
         STATE: NorFlash,
     {
         // A CRC request cannot verify an unannounced or partially received image.
-        if context.state == UpdateState::Idle || context.next_offset != context.image_size {
-            let _ = link.nack(COMPUTE_CRC).await;
+        if context.state == UpdateState::Idle {
+            let _ = link.nack(COMPUTE_CRC, NackReason::NotStarted).await;
+            return;
+        }
+        if context.next_offset != context.image_size {
+            let _ = link.nack(COMPUTE_CRC, NackReason::ImageIncomplete).await;
             return;
         }
 
         let Some(value) = flash::crc(updater, context.image_size) else {
-            let _ = link.nack(COMPUTE_CRC).await;
+            let _ = link.nack(COMPUTE_CRC, NackReason::ReadFailed).await;
             return;
         };
 
         if value != context.expected_crc || !flash::image_valid(updater) {
             context.state = UpdateState::Updating; // Revoke any earlier verification.
-            let _ = link.nack(COMPUTE_CRC).await;
+            let _ = link.nack(COMPUTE_CRC, NackReason::CrcMismatch).await;
             return;
         }
 
@@ -278,13 +294,13 @@ impl Handlers {
         STATE: NorFlash,
     {
         if context.state != UpdateState::Verified {
-            let _ = link.nack(ACTIVATE).await;
+            let _ = link.nack(ACTIVATE, NackReason::NotVerified).await;
             return None;
         }
 
         // BootLoader::prepare performs the swap on the next boot.
         if updater.mark_updated().is_err() {
-            let _ = link.nack(ACTIVATE).await;
+            let _ = link.nack(ACTIVATE, NackReason::ActivateFailed).await;
             return None;
         }
 
@@ -299,7 +315,7 @@ impl Handlers {
     /// ACK and launch the current active image without activating staged firmware.
     pub async fn start_app<T: Transport>(&mut self, link: &mut Link<'_, T>) -> Option<BootAction> {
         if !image::active_valid() {
-            let _ = link.nack(START_APP).await;
+            let _ = link.nack(START_APP, NackReason::NoValidApp).await;
             return None;
         }
 
@@ -313,10 +329,15 @@ impl Handlers {
 
 // Accept sequential, bounded blocks with aligned starts and final-block padding.
 // A rejected block returns its NACK reason.
-fn check_write(context: &Context, offset: u32, count: u32, write_size: u32) -> Result<(), u8> {
+fn check_write(
+    context: &Context,
+    offset: u32,
+    count: u32,
+    write_size: u32,
+) -> Result<(), NackReason> {
     // Disallow holes and rewrites; the duplicate-block path handles lost ACKs.
     if offset != context.next_offset {
-        return Err(NACK_BAD_OFFSET);
+        return Err(NackReason::BadOffset);
     }
 
     if count == 0
@@ -324,14 +345,14 @@ fn check_write(context: &Context, offset: u32, count: u32, write_size: u32) -> R
         || !offset.is_multiple_of(write_size)
         || offset + count > context.image_size
     {
-        return Err(NACK_OUT_OF_RANGE);
+        return Err(NackReason::OutOfRange);
     }
 
     // Only the final block may need padding to the flash write size.
     if offset + count == context.image_size || count.is_multiple_of(write_size) {
         Ok(())
     } else {
-        Err(NACK_OUT_OF_RANGE)
+        Err(NackReason::OutOfRange)
     }
 }
 

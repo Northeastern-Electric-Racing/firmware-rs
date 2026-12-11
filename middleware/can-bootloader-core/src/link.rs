@@ -39,30 +39,20 @@ impl<'a, T: Transport> Link<'a, T> {
         self.send(&[ACK, command]).await
     }
 
-    /// Queue a rejection for the given command.
-    pub async fn nack(&mut self, command: u8) -> bool {
-        self.send(&[NACK, command]).await
+    /// Queue a rejection for the given command with a reason.
+    pub async fn nack(&mut self, command: u8, reason: NackReason) -> bool {
+        self.send(&[NACK, command, reason as u8]).await
     }
 
-    /// Tell the host which frame of the block to send next.
+    /// Tell the host which frame of the block to send next and how many to send.
     pub async fn write_ready(&mut self, next: u8) -> bool {
-        self.send(&[ACK, WRITE_MEMORY, WRITE_READY, next]).await
-    }
-
-    /// Confirm one data frame was stored.
-    pub async fn frame_stored(&mut self, sequence: u8) -> bool {
-        self.send(&[ACK, WRITE_MEMORY, WRITE_FRAME_STORED, sequence])
+        self.send(&[ACK, WRITE_MEMORY, WRITE_READY, next, WRITE_WINDOW])
             .await
     }
 
     /// Confirm the block is in flash.
     pub async fn write_done(&mut self) -> bool {
         self.send(&[ACK, WRITE_MEMORY, WRITE_DONE]).await
-    }
-
-    /// Reject WRITE_MEMORY with a reason.
-    pub async fn write_nack(&mut self, reason: u8) -> bool {
-        self.send(&[NACK, WRITE_MEMORY, reason]).await
     }
 
     /// Wait for pending transmissions to drain, with a bounded timeout.

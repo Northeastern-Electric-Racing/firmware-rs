@@ -21,18 +21,32 @@ pub const COMMAND_COUNT: u8 = 7;
 // Maximum host transfer block, in bytes.
 pub const MAX_WRITE: usize = 256;
 
-// Third byte of a WRITE_MEMORY ACK.
+// Progress states sent in WRITE_MEMORY ACK responses.
 pub const WRITE_READY: u8 = 0x01;
-pub const WRITE_FRAME_STORED: u8 = 0x02;
 pub const WRITE_DONE: u8 = 0x03;
 
-// Third byte of a WRITE_MEMORY NACK.
-pub const NACK_NOT_STARTED: u8 = 0x01;
-pub const NACK_BAD_OFFSET: u8 = 0x02;
-pub const NACK_OUT_OF_RANGE: u8 = 0x03;
-pub const NACK_FRAME_TOO_LONG: u8 = 0x04;
-pub const NACK_FLASH_FAILED: u8 = 0x05;
-pub const NACK_INVALID_REQUEST: u8 = 0x06;
+// Data frames the host may send per WRITE_READY; advertised in each WRITE_READY.
+pub const WRITE_WINDOW: u8 = 8;
+
+// Failure reasons sent as the third byte of every NACK response.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(u8)]
+pub enum NackReason {
+    NotStarted = 0x01,
+    BadOffset = 0x02,
+    OutOfRange = 0x03,
+    FrameTooLong = 0x04,
+    FlashFailed = 0x05,
+    InvalidRequest = 0x06,
+    EraseFailed = 0x07,
+    ImageIncomplete = 0x08,
+    CrcMismatch = 0x09,
+    ReadFailed = 0x0A,
+    NotVerified = 0x0B,
+    ActivateFailed = 0x0C,
+    NoValidApp = 0x0D,
+    UnknownCommand = 0x0E,
+}
 
 // Bound hardware transmit draining when the bus is unavailable.
 pub const TX_TIMEOUT_MS: u64 = 1000;

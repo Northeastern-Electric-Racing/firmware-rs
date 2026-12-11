@@ -86,7 +86,7 @@ where
         ACTIVATE => return handlers.activate(link, updater, context).await,
         START_APP => return handlers.start_app(link).await,
         command => {
-            let _ = link.nack(command).await;
+            let _ = link.nack(command, NackReason::UnknownCommand).await;
         }
     }
 

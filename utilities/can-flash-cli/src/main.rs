@@ -488,8 +488,8 @@ mod tests {
     #[test]
     fn server_errors_pass_through() {
         for message in [
-            "Flash failed: get-status failed after 3 attempts: timed out waiting for ACK to command 0xA2",
-            "Flash failed: bootloader rejected command 0xA5",
+            "Flash failed: get-status failed after 3 attempts: timed out waiting for ACK to GET_STATUS",
+            "Flash failed: compute-crc failed: COMPUTE_CRC failed: CRC mismatch or invalid image",
             "Flash failed: write block timed out",
             "Flash failed: bootloader returned CRC 0x12345678; expected 0x87654321",
             "firmware is larger than the application region",
