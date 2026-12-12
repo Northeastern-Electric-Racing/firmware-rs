@@ -394,19 +394,30 @@ macro_rules! publishers {
                 &mut self.0[topic as usize]
             }
 
+            pub enum Values {
+                Floats([f32; 3]),
+                Bytes(& 'static [u8]),
+                Str(&'static str),
+            }
+
             /// Publishes values on a topic. Returns true on failure.
-            pub async fn send_values<const N: usize>(
+            pub async fn send_values<V: Values>(
                 &mut self,
                 topic: PubTopic,
-                values: [f32; N],
+                value: V,
             ) -> bool {
-                self.get(topic).send_values(values).await
+                raw_value = match value {
+                    Floats(f) => { f },
+                    Bytes(b) => { b }
+                    Str(s) => { s }
+                }
+                self.get(topic).send_values(raw_value).await
             }
-        }
+        }   
 
         pub struct Packet<const SIZE: usize> {
             pub topic: PubTopic,
-            pub values: [f32; SIZE],
+            pub values: Values,
         }
     };
 }
