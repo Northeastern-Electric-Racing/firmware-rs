@@ -3,6 +3,8 @@ syntax = "proto3";
 package literaldata.v1;
 
 message LiteralData {
+
+    // max length for both string and bytes is 40 bytes
     oneof value {
        string s = 1;
        bytes b = 2;

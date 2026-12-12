@@ -38,7 +38,7 @@
 //!
 //! ```ignore
 //! use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, channel::Channel};
-//! use nereth::{NerEth, publishers, subscribers};
+//! use nereth::{NerEth, Values, publishers, subscribers};
 //!
 //! publishers! {
 //!     Acceleration => "VCU_Ethernet/A/Acceleration", "mg";
@@ -53,13 +53,14 @@
 //!
 //! // Other tasks drop packets in here. `try_send` never blocks, so a dead or
 //! // missing Ethernet link can't stall them; packets are just dropped.
-//! pub static OUTGOING: Channel<CriticalSectionRawMutex, Packet, 8> = Channel::new();
+//! // Every packet holds up to 3 floats; shorter float topics pad with zeros.
+//! pub static OUTGOING: Channel<CriticalSectionRawMutex, Packet<3>, 8> = Channel::new();
 //!
 //! // Received messages land here. If nobody drains it, new messages are
 //! // dropped (and logged) rather than stalling the Zenoh session.
 //! pub static INCOMING: Channel<CriticalSectionRawMutex, Incoming, 8> = Channel::new();
 //!
-//! pub fn try_publish(topic: PubTopic, values: [f32; 3]) -> bool {
+//! pub fn try_publish(topic: PubTopic, values: Values<3>) -> bool {
 //!     OUTGOING.try_send(Packet { topic, values }).is_ok()
 //! }
 //!
@@ -94,7 +95,6 @@
 //!
 //!     loop {
 //!         let packet = OUTGOING.receive().await;
-//!         let publisher = &mut publishers[packet.topic as usize];
 //!         // Failures are logged inside `send_values`.
 //!         let _ = publishers.send_values(packet.topic, packet.values).await;
 //!     }
@@ -125,7 +125,7 @@ use embassy_stm32::peripherals;
 use embassy_stm32::{Peri, bind_interrupts, rng};
 use embassy_sync::blocking_mutex::{Mutex as BlockingMutex, raw::ThreadModeRawMutex};
 use embassy_sync::channel::DynamicSender;
-use heapless::{String, Vec};
+use heapless::{Vec};
 use micropb::{MessageDecode, MessageEncode, PbDecoder, PbEncoder, size::max_encoded_size};
 use static_cell::StaticCell;
 use zenoh_embassy::EmbassyLinkManager;
@@ -160,6 +160,32 @@ pub trait IntoNerMessage {
 
     /// Builds the message. `unit` is the publisher's unit, used only by
     fn into_msg(self, unit: &str) -> Option<Self::Msg>;
+}
+
+/// A value for any topic: `N` floats (sent as `ServerData`), or bytes / a
+/// string (sent as `LiteralData`). `N` comes from the `Packet<N>` holding it.
+pub enum Values<const N: usize> {
+    Floats([f32; N]),
+    Bytes(&'static [u8]),
+    Str(&'static str),
+}
+
+impl<const N: usize> From<[f32; N]> for Values<N> {
+    fn from(v: [f32; N]) -> Self {
+        Values::Floats(v)
+    }
+}
+
+impl<const N: usize> From<&'static [u8]> for Values<N> {
+    fn from(b: &'static [u8]) -> Self {
+        Values::Bytes(b)
+    }
+}
+
+impl<const N: usize> From<&'static str> for Values<N> {
+    fn from(s: &'static str) -> Self {
+        Values::Str(s)
+    }
 }
 
 impl<const N: usize> IntoNerMessage for [f32; N] {
@@ -367,9 +393,16 @@ fn write_lan8670_vendor_reg(sm: &mut impl StationManagement, reg: u16, val: u16)
 /// - `Publishers`, which owns one publisher per topic. Create it with
 ///   `Publishers::topics(&eth)` and publish with `send_values`.
 /// - `Packet`, a topic plus values, for feeding the publishing task.
+///
+/// The unit is optional: leave it out for topics that carry `LiteralData`
+/// (strings or bytes), e.g. `Fault => "VCU_Ethernet/A/Fault";`.
 #[macro_export]
 macro_rules! publishers {
-    ($($name:ident => $key:literal, $unit:literal;)*) => {
+    // Internal: turns an optional unit literal into `Option<&'static str>`.
+    (@unit) => { None };
+    (@unit $unit:literal) => { Some($unit) };
+
+    ($($name:ident => $key:literal $(, $unit:literal)?;)*) => {
         #[derive(Clone, Copy, Debug, defmt::Format)]
         pub enum PubTopic {
             $($name,)*
@@ -385,7 +418,7 @@ macro_rules! publishers {
             /// Declares a publisher for every topic. Returns None if any fails.
             pub async fn topics<const ID: u8>(eth: &$crate::NerEth<ID>) -> Option<Self> {
                 Some(Publishers([$(
-                    eth.get_publisher($key, Some($unit)).await?,
+                    eth.get_publisher($key, $crate::publishers!(@unit $($unit)?)).await?,
                 )*]))
             }
 
@@ -394,30 +427,27 @@ macro_rules! publishers {
                 &mut self.0[topic as usize]
             }
 
-            pub enum Values {
-                Floats([f32; 3]),
-                Bytes(& 'static [u8]),
-                Str(&'static str),
-            }
-
             /// Publishes values on a topic. Returns true on failure.
-            pub async fn send_values<V: Values>(
+            pub async fn send_values<const N: usize>(
                 &mut self,
                 topic: PubTopic,
-                value: V,
+                values: $crate::Values<N>,
             ) -> bool {
-                raw_value = match value {
-                    Floats(f) => { f },
-                    Bytes(b) => { b }
-                    Str(s) => { s }
+                // Each arm is a different `IntoNerMessage` type, so each
+                // makes its own call rather than returning a shared value.
+                let publisher = self.get(topic);
+                match values {
+                    $crate::Values::Floats(f) => publisher.send_values(f).await,
+                    $crate::Values::Bytes(b) => publisher.send_values(b).await,
+                    $crate::Values::Str(s) => publisher.send_values(s).await,
                 }
-                self.get(topic).send_values(raw_value).await
             }
-        }   
+        }
 
-        pub struct Packet<const SIZE: usize> {
+        /// A topic plus up to `N` floats (or bytes / a string).
+        pub struct Packet<const N: usize> {
             pub topic: PubTopic,
-            pub values: Values,
+            pub values: $crate::Values<N>,
         }
     };
 }
