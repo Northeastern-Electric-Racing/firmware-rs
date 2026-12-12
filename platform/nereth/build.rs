@@ -27,8 +27,14 @@ fn main() {
             ".serverdata.v2.ServerData.unit",
             micropb_gen::Config::new().max_bytes(18),
         )
-        .configure(".literaldata.v1.LiteralData.s", micropb_gen::Config::new().max_bytes(40))
-        .configure(".literaldata.v1.LiteralData.b", micropb_gen::Config::new().max_bytes(40));
+        .configure(
+            ".literaldata.v1.LiteralData.s",
+            micropb_gen::Config::new().max_bytes(40),
+        )
+        .configure(
+            ".literaldata.v1.LiteralData.b",
+            micropb_gen::Config::new().max_bytes(40),
+        );
 
     generator
         .compile_fdset_file(&fds_path, out_dir.join("serverdata.rs"))

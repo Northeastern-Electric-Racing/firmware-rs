@@ -125,7 +125,7 @@ use embassy_stm32::peripherals;
 use embassy_stm32::{Peri, bind_interrupts, rng};
 use embassy_sync::blocking_mutex::{Mutex as BlockingMutex, raw::ThreadModeRawMutex};
 use embassy_sync::channel::DynamicSender;
-use heapless::{Vec};
+use heapless::Vec;
 use micropb::{MessageDecode, MessageEncode, PbDecoder, PbEncoder, size::max_encoded_size};
 use static_cell::StaticCell;
 use zenoh_embassy::EmbassyLinkManager;
@@ -147,9 +147,13 @@ mod serverdata {
 pub type ServerData = serverdata::serverdata_::v2_::ServerData;
 pub type LiteralData = serverdata::literaldata_::v1_::LiteralData;
 
-const fn max(a: usize, b: usize) -> usize { if a > b { a } else { b } }
-const CAPACITY: usize =
-    max(max_encoded_size::<ServerData>(), max_encoded_size::<LiteralData>());
+const fn max(a: usize, b: usize) -> usize {
+    if a > b { a } else { b }
+}
+const CAPACITY: usize = max(
+    max_encoded_size::<ServerData>(),
+    max_encoded_size::<LiteralData>(),
+);
 
 type Device = Ethernet<'static, peripherals::ETH, GenericPhy<Sma<'static, peripherals::ETH_SMA>>>;
 
@@ -209,7 +213,7 @@ impl IntoNerMessage for &str {
             value: Some(serverdata::literaldata_::v1_::LiteralData_::Value::S(
                 heapless::String::from_str(self).ok()?,
             )),
-            time_us: 0, 
+            time_us: 0,
         })
     }
 }
@@ -222,7 +226,7 @@ impl IntoNerMessage for &[u8] {
             value: Some(serverdata::literaldata_::v1_::LiteralData_::Value::B(
                 heapless::Vec::from_slice(self).ok()?,
             )),
-            time_us: 0, 
+            time_us: 0,
         })
     }
 }
@@ -278,7 +282,10 @@ impl<'a> NerPublisher<'a> {
     // note: heapless will compile time error if size too big
     pub async fn send_values<V: IntoNerMessage>(&mut self, value: V) -> bool {
         let Some(msg) = value.into_msg(self.unit) else {
-            warn!("Value does not fit in protobuf at key {}", self.publ.keyexpr());
+            warn!(
+                "Value does not fit in protobuf at key {}",
+                self.publ.keyexpr()
+            );
             return true;
         };
         self.send(msg).await
