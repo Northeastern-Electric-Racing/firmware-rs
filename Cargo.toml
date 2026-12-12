@@ -8,6 +8,9 @@ exclude = ["utilities/cangen/cangen-macro", "utilities/can-flash-cli", "utilitie
 [workspace.dependencies]
 defmt = "1"
 
+cortex-m = "0.7"
+cortex-m-rt = "0.7"
+
 embedded-hal = { version = "1" }
 embedded-hal-async = { version = "1" }
 embedded-can = "0.4.1"

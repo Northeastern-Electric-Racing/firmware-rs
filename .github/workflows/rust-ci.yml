@@ -28,12 +28,12 @@ jobs:
       - name: Build
         run: |
           cargo build --verbose --workspace --all
-          cargo build --verbose -p boot-control -p can-handler --no-default-features --features boot-control/stm32h523ce
+          cargo build --verbose -p boot-control -p can-handler -p crash-handler --no-default-features --features boot-control/stm32h523ce
       #  - name: Test
       #    run: cargo test --verbose
       - name: Clippy
         run: |
           cargo clippy --all --workspace -- -D warnings
-          cargo clippy -p boot-control -p can-handler --no-default-features --features boot-control/stm32h523ce -- -D warnings
+          cargo clippy -p boot-control -p can-handler -p crash-handler --no-default-features --features boot-control/stm32h523ce -- -D warnings
       - name: Format
         run: cargo fmt --verbose --all --check
