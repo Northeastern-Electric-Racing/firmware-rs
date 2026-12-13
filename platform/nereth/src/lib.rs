@@ -38,11 +38,12 @@
 //!
 //! ```ignore
 //! use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, channel::Channel};
-//! use nereth::{NerEth, publishers, subscribers};
+//! use nereth::{NerEth, Values, publishers, subscribers};
 //!
 //! publishers! {
 //!     Acceleration => "VCU_Ethernet/A/Acceleration", "mg";
 //!     Gyro         => "VCU_Ethernet/A/Gyro",         "mdps";
+//!     Fault        => "VCU_Ethernet/A/Fault";
 //! }
 //!
 //! subscribers! {
@@ -52,13 +53,14 @@
 //!
 //! // Other tasks drop packets in here. `try_send` never blocks, so a dead or
 //! // missing Ethernet link can't stall them; packets are just dropped.
+//! // Every packet holds up to 3 floats; shorter float topics pad with zeros.
 //! pub static OUTGOING: Channel<CriticalSectionRawMutex, Packet<3>, 8> = Channel::new();
 //!
 //! // Received messages land here. If nobody drains it, new messages are
 //! // dropped (and logged) rather than stalling the Zenoh session.
 //! pub static INCOMING: Channel<CriticalSectionRawMutex, Incoming, 8> = Channel::new();
 //!
-//! pub fn try_publish(topic: PubTopic, values: [f32; 3]) -> bool {
+//! pub fn try_publish(topic: PubTopic, values: Values<3>) -> bool {
 //!     OUTGOING.try_send(Packet { topic, values }).is_ok()
 //! }
 //!
@@ -123,7 +125,7 @@ use embassy_stm32::peripherals;
 use embassy_stm32::{Peri, bind_interrupts, rng};
 use embassy_sync::blocking_mutex::{Mutex as BlockingMutex, raw::ThreadModeRawMutex};
 use embassy_sync::channel::DynamicSender;
-use heapless::{String, Vec};
+use heapless::Vec;
 use micropb::{MessageDecode, MessageEncode, PbDecoder, PbEncoder, size::max_encoded_size};
 use static_cell::StaticCell;
 use zenoh_embassy::EmbassyLinkManager;
@@ -143,13 +145,91 @@ mod serverdata {
 }
 
 pub type ServerData = serverdata::serverdata_::v2_::ServerData;
+pub type LiteralData = serverdata::literaldata_::v1_::LiteralData;
 
-const CAPACITY: usize = max_encoded_size::<ServerData>().next_power_of_two();
+const fn max(a: usize, b: usize) -> usize {
+    if a > b { a } else { b }
+}
+const CAPACITY: usize = max(
+    max_encoded_size::<ServerData>(),
+    max_encoded_size::<LiteralData>(),
+);
 
 type Device = Ethernet<'static, peripherals::ETH, GenericPhy<Sma<'static, peripherals::ETH_SMA>>>;
 
 // max PLCA nodes (coordinator MUST set this number)
 const MAX_NODES: u8 = 8;
+pub trait IntoNerMessage {
+    type Msg: MessageEncode;
+
+    /// Builds the message. `unit` is the publisher's unit, used only by
+    fn into_msg(self, unit: &str) -> Option<Self::Msg>;
+}
+
+/// A value for any topic: `N` floats (sent as `ServerData`), or bytes / a
+/// string (sent as `LiteralData`). `N` comes from the `Packet<N>` holding it.
+pub enum Values<const N: usize> {
+    Floats([f32; N]),
+    Bytes(&'static [u8]),
+    Str(&'static str),
+}
+
+impl<const N: usize> From<[f32; N]> for Values<N> {
+    fn from(v: [f32; N]) -> Self {
+        Values::Floats(v)
+    }
+}
+
+impl<const N: usize> From<&'static [u8]> for Values<N> {
+    fn from(b: &'static [u8]) -> Self {
+        Values::Bytes(b)
+    }
+}
+
+impl<const N: usize> From<&'static str> for Values<N> {
+    fn from(s: &'static str) -> Self {
+        Values::Str(s)
+    }
+}
+
+impl<const N: usize> IntoNerMessage for [f32; N] {
+    type Msg = ServerData;
+
+    fn into_msg(self, unit: &str) -> Option<ServerData> {
+        Some(ServerData {
+            unit: heapless::String::from_str(unit).ok()?,
+            time_us: 0, // TODO ptp
+            // compile time error if N exceeds the `values` capacity
+            values: heapless::Vec::from_array(self),
+        })
+    }
+}
+
+impl IntoNerMessage for &str {
+    type Msg = LiteralData;
+
+    fn into_msg(self, _unit: &str) -> Option<LiteralData> {
+        Some(LiteralData {
+            value: Some(serverdata::literaldata_::v1_::LiteralData_::Value::S(
+                heapless::String::from_str(self).ok()?,
+            )),
+            time_us: 0,
+        })
+    }
+}
+
+impl IntoNerMessage for &[u8] {
+    type Msg = LiteralData;
+
+    fn into_msg(self, _unit: &str) -> Option<LiteralData> {
+        Some(LiteralData {
+            value: Some(serverdata::literaldata_::v1_::LiteralData_::Value::B(
+                heapless::Vec::from_slice(self).ok()?,
+            )),
+            time_us: 0,
+        })
+    }
+}
 
 bind_interrupts!(struct IrqsEth {
     ETH => eth::InterruptHandler<peripherals::ETH>;
@@ -188,10 +268,10 @@ impl<'a> NerPublisher<'a> {
         }
     }
 
-    /// Publishes data, taking in a ServerData object. Returns true on failure.
-    /// Only required if you need to override time or unit behavior.
-    pub async fn send(&mut self, payload: ServerData) -> bool {
-        if let Err(e) = payload.encode(&mut self.enc) {
+    /// Publishes data, taking in a ServerData object.  Returns true if failure
+    /// Only required if you need to override time or unit behavior
+    pub async fn send<M: micropb::MessageEncode>(&mut self, msg: M) -> bool {
+        if let Err(e) = msg.encode(&mut self.enc) {
             warn!("Could not serialize protobuf, error {}", e);
             return true;
         }
@@ -200,13 +280,15 @@ impl<'a> NerPublisher<'a> {
 
     /// Publishes data, taking in a single point. Returns true on failure.
     // note: heapless will compile time error if size too big
-    pub async fn send_values<const N: usize>(&mut self, value: [f32; N]) -> bool {
-        let payload = ServerData {
-            unit: String::from_str(self.unit).expect("Critical parse failure"),
-            time_us: 0, // TODO ptp
-            values: Vec::from_array(value),
+    pub async fn send_values<V: IntoNerMessage>(&mut self, value: V) -> bool {
+        let Some(msg) = value.into_msg(self.unit) else {
+            warn!(
+                "Value does not fit in protobuf at key {}",
+                self.publ.keyexpr()
+            );
+            return true;
         };
-        self.send(payload).await
+        self.send(msg).await
     }
 
     async fn release_and_clear(&mut self) -> bool {
@@ -318,9 +400,16 @@ fn write_lan8670_vendor_reg(sm: &mut impl StationManagement, reg: u16, val: u16)
 /// - `Publishers`, which owns one publisher per topic. Create it with
 ///   `Publishers::topics(&eth)` and publish with `send_values`.
 /// - `Packet`, a topic plus values, for feeding the publishing task.
+///
+/// The unit is optional: leave it out for topics that carry `LiteralData`
+/// (strings or bytes), e.g. `Fault => "VCU_Ethernet/A/Fault";`.
 #[macro_export]
 macro_rules! publishers {
-    ($($name:ident => $key:literal, $unit:literal;)*) => {
+    // Internal: turns an optional unit literal into `Option<&'static str>`.
+    (@unit) => { None };
+    (@unit $unit:literal) => { Some($unit) };
+
+    ($($name:ident => $key:literal $(, $unit:literal)?;)*) => {
         #[derive(Clone, Copy, Debug, defmt::Format)]
         pub enum PubTopic {
             $($name,)*
@@ -336,7 +425,7 @@ macro_rules! publishers {
             /// Declares a publisher for every topic. Returns None if any fails.
             pub async fn topics<const ID: u8>(eth: &$crate::NerEth<ID>) -> Option<Self> {
                 Some(Publishers([$(
-                    eth.get_publisher($key, Some($unit)).await?,
+                    eth.get_publisher($key, $crate::publishers!(@unit $($unit)?)).await?,
                 )*]))
             }
 
@@ -349,15 +438,23 @@ macro_rules! publishers {
             pub async fn send_values<const N: usize>(
                 &mut self,
                 topic: PubTopic,
-                values: [f32; N],
+                values: $crate::Values<N>,
             ) -> bool {
-                self.get(topic).send_values(values).await
+                // Each arm is a different `IntoNerMessage` type, so each
+                // makes its own call rather than returning a shared value.
+                let publisher = self.get(topic);
+                match values {
+                    $crate::Values::Floats(f) => publisher.send_values(f).await,
+                    $crate::Values::Bytes(b) => publisher.send_values(b).await,
+                    $crate::Values::Str(s) => publisher.send_values(s).await,
+                }
             }
         }
 
-        pub struct Packet<const SIZE: usize> {
+        /// A topic plus up to `N` floats (or bytes / a string).
+        pub struct Packet<const N: usize> {
             pub topic: PubTopic,
-            pub values: [f32; SIZE],
+            pub values: $crate::Values<N>,
         }
     };
 }
