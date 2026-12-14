@@ -1,0 +1,14 @@
+[package]
+name = "defmt-uart"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "defmt global logger that writes the encoded frame stream to any blocking embedded-io writer (e.g. a UART)"
+
+[dependencies]
+critical-section = "1.2"
+defmt.workspace = true
+embedded-io = "0.7"
+
+[lints]
+workspace = true
