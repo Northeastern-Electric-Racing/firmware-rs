@@ -4,9 +4,20 @@ use std::{env, error::Error, fs, path::PathBuf};
 const ECUS_JSON: &str =
     include_str!("../../cangen/cangen-macro/Odyssey-Definitions/can-bootloader/ecus.json");
 
-/// Generate typed CAN IDs for the selected ECU in OUT_DIR.
-pub fn generate(ecu: &str) -> Result<(), Box<dyn Error>> {
+/// Check that `ecu` is listed for `platform` in ecus.json, then generate its CAN IDs in OUT_DIR.
+pub fn generate(platform: &str, ecu: &str) -> Result<(), Box<dyn Error>> {
     let config: Value = serde_json::from_str(ECUS_JSON)?;
+    validate_platform(&config, platform)?;
+    let ecus = ecus_for_platform(&config, platform)?;
+    let ecu = ecu.to_ascii_lowercase();
+    if !ecus.contains(&ecu) {
+        return Err(format!(
+            "Unknown ECU {ecu:?} for {platform}; select one of: {}",
+            ecus.join(", ")
+        )
+        .into());
+    }
+    let ecu = ecu.as_str();
     let can = config["ecus"][ecu]["can"]
         .as_object()
         .ok_or_else(|| format!("Missing CAN configuration for {ecu} in ecus.json"))?;
@@ -57,6 +68,37 @@ pub fn generate_boot_request() -> Result<(), Box<dyn Error>> {
     )
 }
 
+/// Check that `platform` is a platform key in ecus.json.
+fn validate_platform(config: &Value, platform: &str) -> Result<(), Box<dyn Error>> {
+    let platforms = config["platforms"]
+        .as_object()
+        .ok_or("Missing platforms in ecus.json")?;
+    if !platforms.contains_key(platform) {
+        let known: Vec<&str> = platforms.keys().map(String::as_str).collect();
+        return Err(format!(
+            "Unknown platform {platform:?}; ecus.json defines: {}",
+            known.join(", ")
+        )
+        .into());
+    }
+    Ok(())
+}
+
+/// List the ECU names in ecus.json that use `platform`.
+fn ecus_for_platform(config: &Value, platform: &str) -> Result<Vec<String>, Box<dyn Error>> {
+    let ecus: Vec<String> = config["ecus"]
+        .as_object()
+        .ok_or("Missing ecus in ecus.json")?
+        .iter()
+        .filter(|(_, ecu)| ecu["platform"].as_str() == Some(platform))
+        .map(|(name, _)| name.clone())
+        .collect();
+    if ecus.is_empty() {
+        return Err(format!("No ECUs in ecus.json use platform {platform}").into());
+    }
+    Ok(ecus)
+}
+
 /// Decimal JSON numbers or quoted hexadecimal values with a 0x prefix.
 fn unsigned(value: &Value) -> Option<u64> {
     match value {
@@ -69,6 +111,7 @@ fn unsigned(value: &Value) -> Option<u64> {
     }
 }
 
+/// Write `contents` to `name` in OUT_DIR.
 fn write_out(name: &str, contents: &str) -> Result<(), Box<dyn Error>> {
     let out = PathBuf::from(env::var_os("OUT_DIR").ok_or("Missing OUT_DIR; call from build.rs")?);
     fs::write(out.join(name), contents)?;
