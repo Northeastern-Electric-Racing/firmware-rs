@@ -231,7 +231,7 @@ impl<'a> NerPublisher<'a> {
 // SUBSCRIBING ----------------------------------------------------------------
 
 /// Keeps a Zenoh subscription alive. Received messages are delivered through
-/// the channel passed to [`NerEth::get_subscriber`], not through this handle.
+/// the channel passed to `Subscribers::topics`, not through this handle.
 pub struct NerSubscriber<'a> {
     #[allow(dead_code)]
     sub: Subscriber<'a, 'static, ZenohConfig>,
@@ -311,7 +311,8 @@ fn write_lan8670_vendor_reg(sm: &mut impl StationManagement, reg: u16, val: u16)
 
 // MACROS ---------------------------------------------------------------------
 
-/// Defines every outgoing Ethernet topic in one place.
+/// Defines every outgoing Ethernet topic in one place. Keys are written
+/// without the `NER_DATA/` prefix; the macro adds it.
 ///
 /// Generates:
 /// - `PubTopic`, an enum with one variant per topic, in declaration order.
@@ -336,7 +337,7 @@ macro_rules! publishers {
             /// Declares a publisher for every topic. Returns None if any fails.
             pub async fn topics<const ID: u8>(eth: &$crate::NerEth<ID>) -> Option<Self> {
                 Some(Publishers([$(
-                    eth.get_publisher($key, Some($unit)).await?,
+                    eth.get_publisher(concat!("NER_DATA/", $key), Some($unit)).await?,
                 )*]))
             }
 
@@ -362,7 +363,8 @@ macro_rules! publishers {
     };
 }
 
-/// Defines every incoming Ethernet topic in one place.
+/// Defines every incoming Ethernet topic in one place. Keys are written
+/// without the `NER_DATA/` prefix; the macro adds it.
 ///
 /// Generates:
 /// - `SubTopic`, an enum with one variant per topic, in declaration order.
@@ -395,7 +397,7 @@ macro_rules! subscribers {
                 sender: $crate::embassy_sync::channel::DynamicSender<'static, Incoming>,
             ) -> Option<Self> {
                 Some(Subscribers([$(
-                    eth.get_subscriber($key, SubTopic::$name, sender).await?,
+                    eth.get_subscriber(concat!("NER_DATA/", $key), SubTopic::$name, sender).await?,
                 )*]))
             }
         }
@@ -544,7 +546,7 @@ impl<const ID: u8> NerEth<ID> {
     }
 
     /// Retrieves a publisher to send data over a topic.
-    pub async fn get_publisher<'a>(
+    pub(crate) async fn get_publisher<'a>(
         &self,
         key: &'a str,
         unit: Option<&'static str>,
@@ -573,7 +575,7 @@ impl<const ID: u8> NerEth<ID> {
     ///
     /// The returned [`NerSubscriber`] must be kept alive for as long as the
     /// subscription should stay active.
-    pub async fn get_subscriber<T: Copy + 'static>(
+    pub(crate) async fn get_subscriber<T: Copy + 'static>(
         &self,
         key: &'static str,
         topic: T,
