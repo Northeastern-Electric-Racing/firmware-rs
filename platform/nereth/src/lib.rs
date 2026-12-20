@@ -546,7 +546,11 @@ impl<const ID: u8> NerEth<ID> {
     }
 
     /// Retrieves a publisher to send data over a topic.
-    pub(crate) async fn get_publisher<'a>(
+    ///
+    /// Internal: only for use by the `publishers!` macro. Do not call directly;
+    /// the macro adds the required `NER_DATA/` key prefix.
+    #[doc(hidden)]
+    pub async fn get_publisher<'a>(
         &self,
         key: &'a str,
         unit: Option<&'static str>,
@@ -575,7 +579,11 @@ impl<const ID: u8> NerEth<ID> {
     ///
     /// The returned [`NerSubscriber`] must be kept alive for as long as the
     /// subscription should stay active.
-    pub(crate) async fn get_subscriber<T: Copy + 'static>(
+    ///
+    /// Internal: only for use by the `subscribers!` macro. Do not call directly;
+    /// the macro adds the required `NER_DATA/` key prefix.
+    #[doc(hidden)]
+    pub async fn get_subscriber<T: Copy + 'static>(
         &self,
         key: &'static str,
         topic: T,
