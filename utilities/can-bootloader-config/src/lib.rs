@@ -4,9 +4,23 @@ use std::{env, error::Error, fs, path::PathBuf};
 const ECUS_JSON: &str =
     include_str!("../../cangen/cangen-macro/Odyssey-Definitions/can-bootloader/ecus.json");
 
-/// Generate typed CAN IDs for the selected ECU in OUT_DIR.
-pub fn generate(ecu: &str) -> Result<(), Box<dyn Error>> {
+/// Check that `ecu` is listed for `mcu` in ecus.json, then generate its CAN IDs in OUT_DIR.
+pub fn generate(mcu: &str, ecu: &str) -> Result<(), Box<dyn Error>> {
     let config: Value = serde_json::from_str(ECUS_JSON)?;
+    validate_mcu(&config, mcu)?;
+    let ecus = ecus_for_mcu(&config, mcu)?;
+    let ecu = ecu.to_ascii_lowercase();
+    if !ecus.contains(&ecu) {
+        if let Some(other) = config["ecus"][ecu.as_str()]["mcu"].as_str() {
+            return Err(format!("ECU {ecu:?} uses MCU {other}, not {mcu}").into());
+        }
+        return Err(format!(
+            "Unknown ECU {ecu:?} for {mcu}; select one of: {}",
+            ecus.join(", ")
+        )
+        .into());
+    }
+    let ecu = ecu.as_str();
     let can = config["ecus"][ecu]["can"]
         .as_object()
         .ok_or_else(|| format!("Missing CAN configuration for {ecu} in ecus.json"))?;
@@ -57,6 +71,37 @@ pub fn generate_boot_request() -> Result<(), Box<dyn Error>> {
     )
 }
 
+/// Check that `mcu` is an MCU key in ecus.json.
+fn validate_mcu(config: &Value, mcu: &str) -> Result<(), Box<dyn Error>> {
+    let mcus = config["mcus"]
+        .as_object()
+        .ok_or("Missing mcus in ecus.json")?;
+    if !mcus.contains_key(mcu) {
+        let known: Vec<&str> = mcus.keys().map(String::as_str).collect();
+        return Err(format!(
+            "Unknown MCU {mcu:?}; ecus.json defines: {}",
+            known.join(", ")
+        )
+        .into());
+    }
+    Ok(())
+}
+
+/// List the ECU names in ecus.json that use `mcu`.
+fn ecus_for_mcu(config: &Value, mcu: &str) -> Result<Vec<String>, Box<dyn Error>> {
+    let ecus: Vec<String> = config["ecus"]
+        .as_object()
+        .ok_or("Missing ecus in ecus.json")?
+        .iter()
+        .filter(|(_, ecu)| ecu["mcu"].as_str() == Some(mcu))
+        .map(|(name, _)| name.clone())
+        .collect();
+    if ecus.is_empty() {
+        return Err(format!("No ECUs in ecus.json use MCU {mcu}").into());
+    }
+    Ok(ecus)
+}
+
 /// Decimal JSON numbers or quoted hexadecimal values with a 0x prefix.
 fn unsigned(value: &Value) -> Option<u64> {
     match value {
@@ -69,6 +114,7 @@ fn unsigned(value: &Value) -> Option<u64> {
     }
 }
 
+/// Write `contents` to `name` in OUT_DIR.
 fn write_out(name: &str, contents: &str) -> Result<(), Box<dyn Error>> {
     let out = PathBuf::from(env::var_os("OUT_DIR").ok_or("Missing OUT_DIR; call from build.rs")?);
     fs::write(out.join(name), contents)?;
