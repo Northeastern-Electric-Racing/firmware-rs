@@ -16,6 +16,7 @@ use reqwest::{
     blocking::{Client, multipart},
     redirect::Policy,
 };
+use serde::Deserialize;
 
 #[derive(Parser)]
 #[command(name = "can", version, about = "Firmware tools")]
@@ -53,7 +54,6 @@ struct CanFlash {
 }
 
 // Maximum wait for the server to respond or send the next progress update.
-// Keep above the server's 60 s upload limit so its error is reported instead.
 const SERVER_TIMEOUT: Duration = Duration::from_secs(120);
 
 /// Reads project information from Cargo, such as package metadata, as JSON.
@@ -72,7 +72,7 @@ fn read_cargo_info(arguments: &[&str]) -> Result<serde_json::Value> {
 
 /// Finds the package to flash: `-p`, the current directory, or the only workspace member.
 fn find_package(package_name: Option<&str>) -> Result<serde_json::Value> {
-    // Load the workspace packages.
+    // Load the workspace packages; --no-deps leaves out all others.
     let metadata = read_cargo_info(&[
         "metadata",
         "--no-deps",
@@ -84,28 +84,19 @@ fn find_package(package_name: Option<&str>) -> Result<serde_json::Value> {
     let packages = metadata["packages"]
         .as_array()
         .context("Cargo returned no packages")?;
-    let members = metadata["workspace_members"]
-        .as_array()
-        .context("Cargo returned no workspace members")?;
-    let workspace_packages: Vec<_> = packages
-        .iter()
-        .filter(|p| members.contains(&p["id"]))
-        .collect();
     // Pick the package to flash.
     let package = if let Some(name) = package_name {
-        workspace_packages
+        packages
             .iter()
-            .copied()
             .find(|p| p["name"].as_str() == Some(name))
             .with_context(|| format!("package {name} is not in this workspace"))?
-    } else if let Some(package) = workspace_packages
+    } else if let Some(package) = packages
         .iter()
-        .copied()
         .find(|p| p["manifest_path"] == current["root"])
     {
         package
-    } else if workspace_packages.len() == 1 {
-        workspace_packages[0]
+    } else if packages.len() == 1 {
+        &packages[0]
     } else {
         bail!("select a project with -p <package>, or run from its directory");
     };
@@ -250,13 +241,8 @@ fn flash(args: CanFlash) -> Result<()> {
         "Server request failed; the ECU may still be flashing. Check server status before retrying",
     )?;
     let status = response.status();
-    // Show the server's progress or reply.
-    let streaming = response
-        .headers()
-        .get(reqwest::header::CONTENT_TYPE)
-        .and_then(|value| value.to_str().ok())
-        .is_some_and(|value| value.split(';').next() == Some("application/x-ndjson"));
-    if status == StatusCode::OK && streaming {
+    // Show the server's progress, or the reason it rejected the upload.
+    if status == StatusCode::OK {
         let result = display_progress(response, &elf);
         if result.is_err() && io::stdout().is_terminal() {
             println!();
@@ -272,18 +258,7 @@ fn flash(args: CanFlash) -> Result<()> {
                 "Server returned {status}, but its response body could not be read; check server status before retrying"
             )
         })?;
-    if status != StatusCode::OK {
-        bail!("{}", describe_server_error(status, &body));
-    }
-    println!(
-        "{}",
-        if body.trim().is_empty() {
-            "Flash completed"
-        } else {
-            body.trim()
-        }
-    );
-    Ok(())
+    bail!("{}", describe_server_error(status, &body));
 }
 
 /// Describes a rejected reply using the server's error text, or the HTTP status if it sent none.
@@ -294,6 +269,29 @@ fn describe_server_error(status: StatusCode, body: &str) -> String {
     } else {
         message.to_owned()
     }
+}
+
+/// A line of the server's reply while flashing.
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+enum ProgressEvent {
+    Firmware {
+        format: String,
+        address: u32,
+        size: u64,
+        crc32: u32,
+    },
+    Progress {
+        percent: f32,
+        stage: String,
+        detail: Option<String>,
+    },
+    Complete {
+        message: String,
+    },
+    Error {
+        message: String,
+    },
 }
 
 /// Prints progress events from the server until the flash completes or fails.
@@ -316,34 +314,29 @@ fn display_progress(response: impl Read, elf: &std::path::Path) -> Result<()> {
             "progress stream ended without a result; check server status before retrying"
         );
         ensure!(count <= 16 * 1024, "server progress event is too large");
-        let event: serde_json::Value =
-            serde_json::from_str(&line).context("invalid server progress event")?;
-        match event["type"].as_str() {
-            Some("firmware") => {
-                let format = event["format"]
-                    .as_str()
-                    .context("missing firmware format")?;
-                let address = event["address"]
-                    .as_u64()
-                    .context("missing firmware address")?;
-                let size = event["size"].as_u64().context("missing firmware size")?;
-                let crc32 = event["crc32"].as_u64().context("missing firmware CRC32")?;
+        match serde_json::from_str(&line).context("invalid server progress event")? {
+            ProgressEvent::Firmware {
+                format,
+                address,
+                size,
+                crc32,
+            } => {
                 println!("Firmware: {}", elf.display());
                 println!("Format:   {format}");
                 println!("Address:  0x{address:08X}");
                 println!("Size:     {size} bytes");
                 println!("CRC32:    0x{crc32:08X}");
             }
-            Some("progress") => {
-                let percent = event["percent"]
-                    .as_f64()
-                    .context("missing progress percentage")?;
+            ProgressEvent::Progress {
+                percent,
+                stage,
+                detail,
+            } => {
                 ensure!(
-                    percent.is_finite() && (0.0..=100.0).contains(&percent),
+                    (0.0..=100.0).contains(&percent),
                     "invalid progress percentage"
                 );
-                let stage = event["stage"].as_str().context("missing progress stage")?;
-                let mut detail = event["detail"].as_str().unwrap_or("").to_owned();
+                let mut detail = detail.unwrap_or_default();
                 if let Some((written, total)) = programming_bytes(&detail) {
                     detail = format!(
                         "{:.1}/{:.1} KiB",
@@ -373,10 +366,7 @@ fn display_progress(response: impl Read, elf: &std::path::Path) -> Result<()> {
                     println!("[{bar}] {percent:5.1}%  {stage}  {detail}");
                 }
             }
-            Some("complete") => {
-                let message = event["message"]
-                    .as_str()
-                    .context("missing completion message")?;
+            ProgressEvent::Complete { message } => {
                 if terminal {
                     println!();
                 }
@@ -384,11 +374,7 @@ fn display_progress(response: impl Read, elf: &std::path::Path) -> Result<()> {
                 println!("Total time: {:.1} s", started.elapsed().as_secs_f32());
                 return Ok(());
             }
-            Some("error") => bail!(
-                "{}",
-                event["message"].as_str().unwrap_or("server flash failed")
-            ),
-            _ => bail!("unknown server progress event"),
+            ProgressEvent::Error { message } => bail!("{message}"),
         }
     }
 }
@@ -407,7 +393,7 @@ fn format_error(error: &anyhow::Error) -> String {
         .find_map(|cause| cause.downcast_ref::<reqwest::Error>());
 
     // Map known errors to short messages.
-    if details.contains("can interface is busy") || details.contains("http 409") {
+    if details.contains("can interface is busy") {
         "Server is busy. Try again when the current operation finishes.".into()
     } else if details.contains("progress connection lost")
         || details.contains("progress stream ended without a result")
@@ -417,19 +403,11 @@ fn format_error(error: &anyhow::Error) -> String {
         error.to_string()
     } else if let Some(request) = request {
         request_error(request, &details).into()
-    } else if details.contains("can") && details.contains("network is down") {
-        "CAN interface is down.".into()
-    } else if details.contains("can transmit failed") {
-        "Could not send data over CAN.".into()
-    } else if details.contains("cannot open") && details.contains("failed to open can interface") {
+    } else if details.contains("failed to open can interface") {
         "Cannot open the CAN interface. Check the server's interface configuration.".into()
     } else if details.contains("upload timed out") {
         "Firmware upload timed out.".into()
-    } else if details.contains("server progress event")
-        || details.starts_with("missing firmware ")
-        || details.starts_with("missing progress ")
-        || details.starts_with("missing completion ")
-    {
+    } else if details.contains("server progress event") {
         "Flashing failed.".into()
     } else {
         error.to_string()
@@ -482,14 +460,6 @@ mod tests {
                 "Server is busy. Try again when the current operation finishes.",
             ),
             (
-                "Flash failed: CAN transmit failed: Network is down (os error 100)",
-                "CAN interface is down.",
-            ),
-            (
-                "Flash failed: CAN transmit failed: No buffer space available (os error 105)",
-                "Could not send data over CAN.",
-            ),
-            (
                 "progress stream ended without a result; check server status before retrying",
                 "Connection lost. Check ECU status before retrying.",
             ),
@@ -506,6 +476,7 @@ mod tests {
             "Flash failed: get-status failed after 3 attempts: timed out waiting for ACK to GET_STATUS",
             "Flash failed: compute-crc failed: COMPUTE_CRC failed: CRC mismatch or invalid image",
             "Flash failed: write block timed out",
+            "Flash failed: CAN transmit failed: No buffer space available (os error 105); old application started",
             "Flash failed: bootloader returned CRC 0x12345678; expected 0x87654321",
             "firmware is larger than the application region",
             "ELF is not ARM",
@@ -561,36 +532,36 @@ mod tests {
         }
     }
 
+    /// Builds an ELF whose only loadable section is `data`.
+    fn build_test_elf(data: Vec<u8>) -> Vec<u8> {
+        let mut builder = Builder::new(object::Endianness::Little, false);
+        let section = builder.sections.add();
+        section.name = ".text".into();
+        section.sh_type = object::elf::SHT_PROGBITS;
+        section.sh_flags = object::elf::SHF_ALLOC;
+        section.sh_addralign = 1;
+        section.data = SectionData::Data(data.into());
+        let section = builder.sections.add();
+        section.name = ".shstrtab".into();
+        section.sh_type = object::elf::SHT_STRTAB;
+        section.sh_addralign = 1;
+        section.data = SectionData::SectionString;
+        let mut elf = Vec::new();
+        builder.write(&mut elf).unwrap();
+        elf
+    }
+
     #[test]
     fn early_rejections() {
         let path =
             std::env::temp_dir().join(format!("can-flash-cli-early-test-{}", std::process::id()));
-        let mut file = File::create(&path).unwrap();
-        file.write_all(b"\x7fELF").unwrap();
-        file.set_len(8 * 1024 * 1024).unwrap();
-        drop(file);
+        fs::write(&path, build_test_elf(vec![0; 8 * 1024 * 1024])).unwrap();
 
-        for (status, message, expected) in [
-            (
-                "409 Conflict",
-                "CAN interface is busy",
-                "CAN interface is busy",
-            ),
-            (
-                "413 Payload Too Large",
-                "upload too large",
-                "upload too large",
-            ),
-            (
-                "401 Unauthorized",
-                "authentication required",
-                "authentication required",
-            ),
-            (
-                "500 Internal Server Error",
-                "server failed",
-                "server failed",
-            ),
+        for (status, message) in [
+            ("409 Conflict", "CAN interface is busy"),
+            ("413 Payload Too Large", "upload too large"),
+            ("401 Unauthorized", "authentication required"),
+            ("500 Internal Server Error", "server failed"),
         ] {
             let listener = TcpListener::bind(("localhost", 0)).unwrap();
             let host = Url::parse(&format!("http://{}", listener.local_addr().unwrap())).unwrap();
@@ -627,18 +598,15 @@ mod tests {
             })
             .unwrap_err();
             worker.join().unwrap();
-            let error = format!("{error:#}");
-            assert_eq!(error, expected);
-            assert!(error.contains(message), "{error}");
-            assert!(!error.contains("receiver is gone"), "{error}");
+            assert_eq!(format!("{error:#}"), message);
         }
-        std::fs::remove_file(path).unwrap();
+        fs::remove_file(path).unwrap();
     }
 
     #[test]
     fn multipart_upload_and_http_results() {
         let path = std::env::temp_dir().join(format!("can-flash-cli-test-{}", std::process::id()));
-        std::fs::write(&path, b"\x7fELFtest-payload").unwrap();
+        fs::write(&path, build_test_elf(b"test-payload".to_vec())).unwrap();
         for (status, succeeds) in [
             ("200 OK", true),
             ("409 Conflict", false),
@@ -671,9 +639,11 @@ mod tests {
                         }
                     }
                 }
+                let body = "{\"type\":\"complete\",\"message\":\"done\"}\n";
                 write!(
                     socket,
-                    "HTTP/1.1 {status}\r\nContent-Length: 6\r\nConnection: close\r\n\r\nresult"
+                    "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
                 )
                 .unwrap();
                 request
@@ -687,14 +657,15 @@ mod tests {
                 already_in_bootloader: true,
             });
             assert_eq!(result.is_ok(), succeeds, "{result:?}");
-            let request = String::from_utf8(worker.join().unwrap()).unwrap();
+            let request = worker.join().unwrap();
+            let request = String::from_utf8_lossy(&request);
             assert!(request.starts_with("POST /flash HTTP/1.1"));
             assert!(request.contains("multipart/form-data; boundary="));
             assert!(request.contains("name=\"ecu\"\r\n\r\nbms"));
             assert!(request.contains("name=\"already_in_bootloader\"\r\n\r\ntrue"));
             assert!(request.contains("name=\"file\""));
-            assert!(request.contains("\x7fELFtest-payload"));
+            assert!(request.contains("test-payload"));
         }
-        std::fs::remove_file(path).unwrap();
+        fs::remove_file(path).unwrap();
     }
 }
