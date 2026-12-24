@@ -1,7 +1,7 @@
 //! can-flash-cli: command-line tool for flashing application firmware onto an ECU over CAN.
 
 use std::{
-    fs::File,
+    fs,
     io::{self, BufRead, BufReader, IsTerminal, Read, Write},
     path::PathBuf,
     process::ExitCode,
@@ -10,6 +10,7 @@ use std::{
 
 use anyhow::{Context, Result, bail, ensure};
 use clap::{Args, Parser, Subcommand};
+use object::build::elf::{Builder, SectionData};
 use reqwest::{
     StatusCode, Url,
     blocking::{Client, multipart},
@@ -155,6 +156,21 @@ fn build_elf(package: &serde_json::Value, args: &CanFlash) -> Result<PathBuf> {
     }
 }
 
+/// Removes everything that is not flashed from an ELF, such as debug information and symbols.
+fn remove_debug_info(elf: &[u8]) -> Result<Vec<u8>> {
+    let mut builder = Builder::read32(elf)?;
+    for section in &mut builder.sections {
+        // The section name table is required for a valid ELF.
+        section.delete = !section.is_alloc() && !matches!(section.data, SectionData::SectionString);
+    }
+    for symbol in &mut builder.symbols {
+        symbol.delete = true;
+    }
+    let mut output = Vec::new();
+    builder.write(&mut output)?;
+    Ok(output)
+}
+
 /// Validates the server URL and returns its `/flash` endpoint.
 fn build_flash_url(mut base: Url) -> Result<Url> {
     ensure!(
@@ -198,14 +214,13 @@ fn flash(args: CanFlash) -> Result<()> {
             build_elf(package, &args)?
         }
     };
-    // Check the ELF and upload it.
+    // Read the ELF and upload it without its debug information.
     let url = build_flash_url(args.host)?;
-    let mut file = File::open(&elf).with_context(|| format!("cannot open {}", elf.display()))?;
-    ensure!(file.metadata()?.is_file(), "--elf must be a regular file");
-    let mut magic = [0; 4];
-    file.read_exact(&mut magic)
-        .context("cannot read ELF header")?;
-    ensure!(magic == *b"\x7fELF", "--elf must point to an ELF file");
+    let contents = fs::read(&elf).with_context(|| format!("cannot read {}", elf.display()))?;
+    let contents = remove_debug_info(&contents)
+        .with_context(|| format!("{} is not a valid ELF file", elf.display()))?;
+    let filename = elf.file_name().context("missing ELF file name")?;
+    let file = multipart::Part::bytes(contents).file_name(filename.to_string_lossy().into_owned());
 
     let form = multipart::Form::new()
         .text("ecu", ecu.to_owned())
@@ -213,7 +228,7 @@ fn flash(args: CanFlash) -> Result<()> {
             "already_in_bootloader",
             args.already_in_bootloader.to_string(),
         )
-        .file("file", &elf)?;
+        .part("file", file);
     let client = Client::builder()
         .connect_timeout(Duration::from_secs(10))
         .timeout(SERVER_TIMEOUT)

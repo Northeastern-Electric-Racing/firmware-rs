@@ -65,6 +65,8 @@ Run `can flash --help` for all options.
 
 ## Notes
 
+- Debug information and symbols are removed from the ELF before upload. The file on
+  disk is not changed.
 - By default, `can flash` has Ajax send a CAN boot-entry request to the
   running application, which must handle it with `boot-control`. Use
   `--already-in-bootloader` to skip this if the ECU has no valid application or is
