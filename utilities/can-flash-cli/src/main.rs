@@ -53,8 +53,14 @@ struct CanFlash {
     already_in_bootloader: bool,
 }
 
-// Maximum wait for the server to respond or send the next progress update.
+/// Maximum time to connect to the server.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+/// Maximum time for the upload, and between progress updates after it.
 const SERVER_TIMEOUT: Duration = Duration::from_secs(120);
+/// Most bytes to read for one progress update or error message.
+const MAX_REPLY_SIZE: u64 = 16 * 1024;
+/// Width of the progress bar in characters.
+const BAR_WIDTH: usize = 24;
 
 /// Reads project information from Cargo, such as package metadata, as JSON.
 fn read_cargo_info(arguments: &[&str]) -> Result<serde_json::Value> {
@@ -84,6 +90,7 @@ fn find_package(package_name: Option<&str>) -> Result<serde_json::Value> {
     let packages = metadata["packages"]
         .as_array()
         .context("Cargo returned no packages")?;
+
     // Pick the package to flash.
     let package = if let Some(name) = package_name {
         packages
@@ -118,6 +125,7 @@ fn build_elf(package: &serde_json::Value, args: &CanFlash) -> Result<PathBuf> {
     for features in &args.features {
         command.args(["--features", features]);
     }
+
     // Build progress and errors stay on stderr; stdout carries the artifact messages.
     let output = command
         .stderr(std::process::Stdio::inherit())
@@ -140,6 +148,7 @@ fn build_elf(package: &serde_json::Value, args: &CanFlash) -> Result<PathBuf> {
             binaries.push(PathBuf::from(path));
         }
     }
+
     match binaries.as_slice() {
         [path] => Ok(path.clone()),
         [] => bail!("package has no binary file to flash"),
@@ -157,6 +166,7 @@ fn remove_debug_info(elf: &[u8]) -> Result<Vec<u8>> {
     for symbol in &mut builder.symbols {
         symbol.delete = true;
     }
+
     let mut output = Vec::new();
     builder.write(&mut output)?;
     Ok(output)
@@ -175,6 +185,7 @@ fn build_flash_url(mut base: Url) -> Result<Url> {
             && base.fragment().is_none(),
         "--host must not contain credentials, a query, or a fragment"
     );
+
     let path = format!("{}/flash", base.path().trim_end_matches('/'));
     base.set_path(&path);
     Ok(base)
@@ -190,6 +201,7 @@ fn flash(args: CanFlash) -> Result<()> {
     } else {
         None
     };
+
     let ecu = match args.ecu.as_deref() {
         Some(ecu) => ecu,
         None => project
@@ -198,6 +210,7 @@ fn flash(args: CanFlash) -> Result<()> {
             .context("missing or invalid package.metadata.can-flash.ecu in Cargo.toml; pass --ecu explicitly")?,
     };
     ensure!(!ecu.trim().is_empty(), "ECU name must not be empty");
+
     let elf = match &args.elf {
         Some(path) => path.clone(),
         None => {
@@ -205,6 +218,7 @@ fn flash(args: CanFlash) -> Result<()> {
             build_elf(package, &args)?
         }
     };
+
     // Read the ELF and upload it without its debug information.
     let url = build_flash_url(args.host)?;
     let contents = fs::read(&elf).with_context(|| format!("cannot read {}", elf.display()))?;
@@ -220,27 +234,32 @@ fn flash(args: CanFlash) -> Result<()> {
             args.already_in_bootloader.to_string(),
         )
         .part("file", file);
+
     let client = Client::builder()
-        .connect_timeout(Duration::from_secs(10))
+        .connect_timeout(CONNECT_TIMEOUT)
         .timeout(SERVER_TIMEOUT)
         // A flash request must not be silently forwarded to another endpoint.
         .redirect(Policy::none())
         .build()?;
+
     println!(
         "Flashing {} via {url} using {}",
         ecu.to_ascii_uppercase(),
         elf.display()
     );
+
     let mut request = client.post(url).multipart(form).build()?;
     // Buffer the upload so an early HTTP rejection is not masked by a closed body channel.
     if let Some(body) = request.body_mut() {
         body.buffer().context("cannot prepare firmware upload")?;
     }
+
     // Do not retry: a lost response does not mean the flash operation failed.
     let response = client.execute(request).context(
         "Server request failed; the ECU may still be flashing. Check server status before retrying",
     )?;
     let status = response.status();
+
     // Show the server's progress, or the reason it rejected the upload.
     if status == StatusCode::OK {
         let result = display_progress(response, &elf);
@@ -249,9 +268,10 @@ fn flash(args: CanFlash) -> Result<()> {
         }
         return result;
     }
+
     let mut body = String::new();
     response
-        .take(16 * 1024)
+        .take(MAX_REPLY_SIZE)
         .read_to_string(&mut body)
         .with_context(|| {
             format!(
@@ -301,19 +321,24 @@ fn display_progress(response: impl Read, elf: &std::path::Path) -> Result<()> {
     let started = Instant::now();
     // Time and bytes written at the first programming event, for the flash rate.
     let mut programming: Option<(Instant, u64)> = None;
+
     loop {
         // Read the next progress event.
         let mut line = String::new();
         let count = reader
             .by_ref()
-            .take(16 * 1024 + 1)
+            .take(MAX_REPLY_SIZE + 1)
             .read_line(&mut line)
             .context("progress connection lost; check server status before retrying")?;
         ensure!(
             count > 0,
             "progress stream ended without a result; check server status before retrying"
         );
-        ensure!(count <= 16 * 1024, "server progress event is too large");
+        ensure!(
+            count as u64 <= MAX_REPLY_SIZE,
+            "server progress event is too large"
+        );
+
         match serde_json::from_str(&line).context("invalid server progress event")? {
             ProgressEvent::Firmware {
                 format,
@@ -336,6 +361,7 @@ fn display_progress(response: impl Read, elf: &std::path::Path) -> Result<()> {
                     (0.0..=100.0).contains(&percent),
                     "invalid progress percentage"
                 );
+
                 let mut detail = detail.unwrap_or_default();
                 if let Some((written, total)) = programming_bytes(&detail) {
                     detail = format!(
@@ -356,9 +382,10 @@ fn display_progress(response: impl Read, elf: &std::path::Path) -> Result<()> {
                         }
                     }
                 }
+
                 // Print the progress bar.
-                let filled = (percent / 100.0 * 24.0).round() as usize;
-                let bar = format!("{}{}", "#".repeat(filled), "-".repeat(24 - filled));
+                let filled = (percent / 100.0 * BAR_WIDTH as f32).round() as usize;
+                let bar = format!("{}{}", "#".repeat(filled), "-".repeat(BAR_WIDTH - filled));
                 if terminal {
                     print!("\r\x1b[2K[{bar}] {percent:5.1}%  {stage}  {detail}");
                     io::stdout().flush()?;
