@@ -349,7 +349,7 @@ fn display_progress(response: impl Read, elf: &std::path::Path) -> Result<()> {
                 println!("Firmware: {}", elf.display());
                 println!("Format:   {format}");
                 println!("Address:  0x{address:08X}");
-                println!("Size:     {size} bytes");
+                println!("Size:     {:.1} KiB", size as f32 / 1024.0);
                 println!("CRC32:    0x{crc32:08X}");
             }
             ProgressEvent::Progress {
