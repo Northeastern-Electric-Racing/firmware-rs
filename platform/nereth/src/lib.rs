@@ -38,11 +38,13 @@
 //!
 //! ```ignore
 //! use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, channel::Channel};
-//! use nereth::{NerEth, publishers, subscribers};
+//! use nereth::{NerEth, ServerDataField, publishers, subscribers};
 //!
+//! // Each message carries one value, so multi-axis sensors get one topic per axis.
 //! publishers! {
-//!     Acceleration => "VCU_Ethernet/A/Acceleration", "mg";
-//!     Gyro         => "VCU_Ethernet/A/Gyro",         "mdps";
+//!     AccelX    => "VCU_Ethernet/A/Acceleration/X", "mg";
+//!     AccelY    => "VCU_Ethernet/A/Acceleration/Y", "mg";
+//!     FaultCode => "VCU_Ethernet/A/FaultCode",      "";
 //! }
 //!
 //! subscribers! {
@@ -52,14 +54,18 @@
 //!
 //! // Other tasks drop packets in here. `try_send` never blocks, so a dead or
 //! // missing Ethernet link can't stall them; packets are just dropped.
-//! pub static OUTGOING: Channel<CriticalSectionRawMutex, Packet<3>, 8> = Channel::new();
+//! pub static OUTGOING: Channel<CriticalSectionRawMutex, Packet, 8> = Channel::new();
 //!
 //! // Received messages land here. If nobody drains it, new messages are
 //! // dropped (and logged) rather than stalling the Zenoh session.
 //! pub static INCOMING: Channel<CriticalSectionRawMutex, Incoming, 8> = Channel::new();
 //!
-//! pub fn try_publish(topic: PubTopic, values: [f32; 3]) -> bool {
-//!     OUTGOING.try_send(Packet { topic, values }).is_ok()
+//! pub fn try_publish_float(topic: PubTopic, value: f32) -> bool {
+//!     OUTGOING.try_send(Packet { topic, value: ServerDataField::ValF(value) }).is_ok()
+//! }
+//!
+//! pub fn try_publish_int(topic: PubTopic, value: i32) -> bool {
+//!     OUTGOING.try_send(Packet { topic, value: ServerDataField::ValI(value) }).is_ok()
 //! }
 //!
 //! // `r` is the board's struct of Ethernet peripherals and pins.
@@ -92,9 +98,12 @@
 //!     };
 //!
 //!     loop {
-//!         let packet = OUTGOING.receive().await;
-//!         // Failures are logged inside `send_values`.
-//!         let _ = publishers.send_values(packet.topic, packet.values).await;
+//!         let Packet { topic, value } = OUTGOING.receive().await;
+//!         // Failures are logged inside `send_float` / `send_int`.
+//!         let _ = match value {
+//!             ServerDataField::ValF(v) => publishers.send_float(topic, v).await,
+//!             ServerDataField::ValI(v) => publishers.send_int(topic, v).await,
+//!         };
 //!     }
 //! }
 //!
@@ -102,9 +111,10 @@
 //! async fn incoming_task() {
 //!     loop {
 //!         let msg = INCOMING.receive().await;
-//!         match msg.topic {
-//!             SubTopic::Throttle => { /* use msg.data.values */ }
-//!             SubTopic::Mode => { /* ... */ }
+//!         match (msg.topic, msg.data.data) {
+//!             (SubTopic::Throttle, Some(ServerDataField::ValF(throttle))) => { /* ... */ }
+//!             (SubTopic::Mode, Some(ServerDataField::ValI(mode))) => { /* ... */ }
+//!             (topic, _) => defmt::warn!("Unexpected value type on {}", topic),
 //!         }
 //!     }
 //! }
@@ -143,6 +153,7 @@ mod serverdata {
 }
 
 pub type ServerData = serverdata::serverdata_::v2_::ServerData;
+pub type ServerDataField = serverdata::serverdata_::v2_::ServerData_::Data;
 
 const CAPACITY: usize = max_encoded_size::<ServerData>().next_power_of_two();
 
@@ -198,13 +209,22 @@ impl<'a> NerPublisher<'a> {
         self.release_and_clear().await
     }
 
-    /// Publishes data, taking in a single point. Returns true on failure.
-    // note: heapless will compile time error if size too big
-    pub async fn send_values<const N: usize>(&mut self, value: [f32; N]) -> bool {
+    /// Publishes float data, taking in a single point. Returns true on failure.
+    pub async fn send_float(&mut self, value: f32) -> bool {
         let payload = ServerData {
             unit: String::from_str(self.unit).expect("Critical parse failure"),
             time_us: 0, // TODO ptp
-            values: Vec::from_array(value),
+            data: Some(ServerDataField::ValF(value)),
+        };
+        self.send(payload).await
+    }
+
+    /// Publishes int data, taking in a single point. Returns true on failure.
+    pub async fn send_int(&mut self, value: i32) -> bool {
+        let payload = ServerData {
+            unit: String::from_str(self.unit).expect("Critical parse failure"),
+            time_us: 0, // TODO ptp
+            data: Some(ServerDataField::ValI(value)),
         };
         self.send(payload).await
     }
@@ -317,7 +337,7 @@ fn write_lan8670_vendor_reg(sm: &mut impl StationManagement, reg: u16, val: u16)
 /// Generates:
 /// - `PubTopic`, an enum with one variant per topic, in declaration order.
 /// - `Publishers`, which owns one publisher per topic. Create it with
-///   `Publishers::topics(&eth)` and publish with `send_values`.
+///   `Publishers::topics(&eth)` and publish with `send_*`.
 /// - `Packet`, a topic plus values, for feeding the publishing task.
 #[macro_export]
 macro_rules! publishers {
@@ -346,19 +366,28 @@ macro_rules! publishers {
                 &mut self.0[topic as usize]
             }
 
-            /// Publishes values on a topic. Returns true on failure.
-            pub async fn send_values<const N: usize>(
+            /// Publishes float on a topic. Returns true on failure.
+            pub async fn send_float(
                 &mut self,
                 topic: PubTopic,
-                values: [f32; N],
+                value: f32,
             ) -> bool {
-                self.get(topic).send_values(values).await
+                self.get(topic).send_float(value).await
+            }
+
+            /// Publishes int on a topic. Returns true on failure.
+            pub async fn send_int(
+                &mut self,
+                topic: PubTopic,
+                value: i32,
+            ) -> bool {
+                self.get(topic).send_int(value).await
             }
         }
 
-        pub struct Packet<const SIZE: usize> {
+        pub struct Packet {
             pub topic: PubTopic,
-            pub values: [f32; SIZE],
+            pub value: $crate::ServerDataField,
         }
     };
 }

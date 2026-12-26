@@ -17,16 +17,10 @@ fn main() {
     std::fs::write(&fds_path, fds).unwrap();
 
     let mut generator = micropb_gen::Generator::new();
-    generator
-        .use_container_heapless()
-        .configure(
-            ".serverdata.v2.ServerData.values",
-            micropb_gen::Config::new().max_len(4),
-        )
-        .configure(
-            ".serverdata.v2.ServerData.unit",
-            micropb_gen::Config::new().max_bytes(18),
-        );
+    generator.use_container_heapless().configure(
+        ".serverdata.v2.ServerData.unit",
+        micropb_gen::Config::new().max_bytes(18),
+    );
 
     generator
         .compile_fdset_file(&fds_path, out_dir.join("serverdata.rs"))

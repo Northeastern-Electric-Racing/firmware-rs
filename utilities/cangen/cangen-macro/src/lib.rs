@@ -193,9 +193,7 @@ fn doc_lines(lines: &[String]) -> proc_macro2::TokenStream {
 fn doc_map(msg: &CANMsg) -> HashMap<usize, &NetField> {
     let mut map = HashMap::new();
     for nf in &msg.fields {
-        for &v in &nf.values {
-            map.entry(v).or_insert(nf);
-        }
+        map.entry(nf.value).or_insert(nf);
     }
     map
 }
