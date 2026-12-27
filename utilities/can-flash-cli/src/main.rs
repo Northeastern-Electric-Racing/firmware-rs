@@ -449,10 +449,6 @@ fn format_error(error: &anyhow::Error) -> String {
         error.to_string()
     } else if let Some(request) = request {
         request_error(request, &details).into()
-    } else if details.contains("can") && details.contains("network is down") {
-        "CAN interface is down.".into()
-    } else if details.contains("can transmit failed") {
-        "Could not send data over CAN.".into()
     } else if details.contains("cannot open") && details.contains("failed to open can interface") {
         "Cannot open the CAN interface. Check the server's interface configuration.".into()
     } else if details.contains("upload timed out") {
@@ -514,14 +510,6 @@ mod tests {
                 "Server is busy. Try again when the current operation finishes.",
             ),
             (
-                "Flash failed: CAN transmit failed: Network is down (os error 100)",
-                "CAN interface is down.",
-            ),
-            (
-                "Flash failed: CAN transmit failed: No buffer space available (os error 105)",
-                "Could not send data over CAN.",
-            ),
-            (
                 "progress stream ended without a result; check server status before retrying",
                 "Connection lost. Check ECU status before retrying.",
             ),
@@ -538,6 +526,7 @@ mod tests {
             "Flash failed: get-status failed after 3 attempts: timed out waiting for ACK to GET_STATUS",
             "Flash failed: compute-crc failed: COMPUTE_CRC failed: CRC mismatch or invalid image",
             "Flash failed: write block timed out",
+            "Flash failed: CAN transmit failed: No buffer space available (os error 105); old application started",
             "Flash failed: bootloader returned CRC 0x12345678; expected 0x87654321",
             "firmware is larger than the application region",
             "ELF is not ARM",
