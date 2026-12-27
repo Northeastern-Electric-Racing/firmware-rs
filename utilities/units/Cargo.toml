@@ -8,3 +8,6 @@ defmt = { version = "1", optional = true }
 
 [features]
 defmt = ["dep:defmt"]
+
+[lints]
+workspace = true
