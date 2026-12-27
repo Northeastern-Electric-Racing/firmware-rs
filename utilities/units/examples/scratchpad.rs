@@ -1,9 +1,9 @@
 //! Random junk for testing.
-//! 
+//!
 //! ```text
 //! cargo run -p units --example tour --target x86_64-unknown-linux-gnu
 //! ```
-//! 
+//!
 
 #![allow(unused)]
 
@@ -35,7 +35,8 @@ fn main() {
 
     let v3 = (Microvolts::new(13.0) + Millivolts::new(124.3)).into_f32();
 
-    let v4: UnknownUnit<dim::Current, unknown::ops::Add<scale::ExpNeg<6>, scale::ExpNeg<3>>>= Microamps::new(13.0) + Milliamps::new(35.0);
+    let v4: UnknownUnit<dim::Current, unknown::ops::Add<scale::ExpNeg<6>, scale::ExpNeg<3>>> =
+        Microamps::new(13.0) + Milliamps::new(35.0);
 
     let v5 = Microvolts::new(1425.4) % Microvolts::new(13353.4);
 

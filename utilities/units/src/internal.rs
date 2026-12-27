@@ -1,8 +1,14 @@
 //! Internal type system machinery.
 
-use crate::{unknown::{ops::{Sub, Mul, Div, Rem, Add}, UnknownUnit}, unknown};
 use crate::exponents::{Difference, Exponents, IfSameDim, IfSameScale, Invalid, Node, Sum};
 use crate::quantities::nodes::{DimRoot, ScaleRoot};
+use crate::{
+    unknown,
+    unknown::{
+        UnknownUnit,
+        ops::{Add, Div, Mul, Rem, Sub},
+    },
+};
 
 pub(crate) mod sealed {
     /// Sealer for [`Dimension`](super::Dimension) and [`Scale`](super::Scale).
@@ -72,25 +78,39 @@ impl<D: Dimension, S: Scale> Operand for UnknownUnit<D, S> {
 // "LOOKUP TABLE" TRAITS
 
 /// Gets the type `T` of the quantity `Self` at a particular `Scale`. Ex. if `Self` is `Voltage` and `Scale` is `Exp<3>`, `T` will be `Kilovolts`.
-pub trait Named<S: Scale>: Dimension { type T: Raw; }
+pub trait Named<S: Scale>: Dimension {
+    type T: Raw;
+}
 /// Gets the output scale of `Self * Rhs`.
-pub trait MulScale<Rhs: Scale>: Scale { type Output: Scale; }
+pub trait MulScale<Rhs: Scale>: Scale {
+    type Output: Scale;
+}
 /// Gets the output scale of `Self / Rhs`.
-pub trait DivScale<Rhs: Scale>: Scale { type Output: Scale; }
+pub trait DivScale<Rhs: Scale>: Scale {
+    type Output: Scale;
+}
 /// Gets the output dimension of `Self * Rhs`.
-pub trait MulDimension<Rhs: Dimension>: Dimension { type Output: Dimension; }
+pub trait MulDimension<Rhs: Dimension>: Dimension {
+    type Output: Dimension;
+}
 /// Gets the output dimension of `Self / Rhs`.
-pub trait DivDimension<Rhs: Dimension>: Dimension { type Output: Dimension; }
+pub trait DivDimension<Rhs: Dimension>: Dimension {
+    type Output: Dimension;
+}
 /// Gets the output scale of `Self * Rhs`, where `Self` and `Rhs` are dimensions, and `A` and `B` are their respective scales.
 ///
 /// This will usually just forward to [`MulScale`]. The dimensions are only relevant for units that are defined as a product. For example, `Ohms * Millimeters`
 /// and `Milliohms * Meters` have the same scale, but they need to output different types (`OhmMillimeters` and `MilliohmMeters`).
-pub trait MulScaleOf<Rhs: Dimension, A: Scale, B: Scale>: Dimension { type Output: Scale; }
+pub trait MulScaleOf<Rhs: Dimension, A: Scale, B: Scale>: Dimension {
+    type Output: Scale;
+}
 /// Gets the output scale of `Self / Rhs`, where `Self` and `Rhs` are dimensions, and `A` and `B` are their respective scales.
 ///
 /// Usually, this just forwards to [`DivScale`]. The dimensions only matter for units that are defined as a quotient. For example, `Ohms / Millimeters`
 /// and `Kiloohms / Meters` have the same scale, but they need to output different types (`OhmsPerMillimeter` and `KiloohmsPerMeter`).
-pub trait DivScaleOf<Rhs: Dimension, A: Scale, B: Scale>: Dimension { type Output: Scale; }
+pub trait DivScaleOf<Rhs: Dimension, A: Scale, B: Scale>: Dimension {
+    type Output: Scale;
+}
 /// Trait for operators that combine stuff (aka. `+`, `-`, and `%`).
 pub trait CombineOp {
     type DimOf<A: Dimension, B: Dimension>: Dimension;
@@ -119,45 +139,68 @@ impl CombineOp for OpRem {
 }
 
 /// Gets the dimension of `Self Op Rhs`. If `Self` and `Rhs` have the same dimension, then `Output` will be that dim. Otherwise, it will be `Op::DimOf<Self, Rhs>`.
-pub trait CombineDim<Rhs: Dimension, Op: CombineOp>: Dimension { type Output: Dimension; }
+pub trait CombineDim<Rhs: Dimension, Op: CombineOp>: Dimension {
+    type Output: Dimension;
+}
 /// Gets the scale of `Self Op Rhs`. If `Self` and `Rhs` have the same scale, then `Output` will be that scale. Otherwise, it will be `Op::ScaleOf<Self, Rhs>`.
-pub trait CombineScale<Rhs: Scale, Op: CombineOp>: Scale { type Output: Scale; }
+pub trait CombineScale<Rhs: Scale, Op: CombineOp>: Scale {
+    type Output: Scale;
+}
 
 /// Gets the full output type (quantity + scale + unittype) of `Self * Rhs`.
-pub trait MulBy<Rhs: Operand>: Operand { type Output: Raw; }
+pub trait MulBy<Rhs: Operand>: Operand {
+    type Output: Raw;
+}
 impl<Lhs: UnitInternal, Rhs: UnitInternal> MulBy<Rhs> for Lhs
 where
     Lhs::Dim: MulDimension<Rhs::Dim>,
     Lhs::Dim: MulScaleOf<Rhs::Dim, Lhs::Scale, Rhs::Scale>,
-    <Lhs::Dim as MulDimension<Rhs::Dim>>::Output: Named<<Lhs::Dim as MulScaleOf<Rhs::Dim, Lhs::Scale, Rhs::Scale>>::Output>,
+    <Lhs::Dim as MulDimension<Rhs::Dim>>::Output:
+        Named<<Lhs::Dim as MulScaleOf<Rhs::Dim, Lhs::Scale, Rhs::Scale>>::Output>,
 {
-    type Output = <<Lhs::Dim as MulDimension<Rhs::Dim>>::Output as Named<<Lhs::Dim as MulScaleOf<Rhs::Dim, Lhs::Scale, Rhs::Scale>>::Output>>::T;
+    type Output = <<Lhs::Dim as MulDimension<Rhs::Dim>>::Output as Named<
+        <Lhs::Dim as MulScaleOf<Rhs::Dim, Lhs::Scale, Rhs::Scale>>::Output,
+    >>::T;
 }
 
 /// Gets the full output type (quantity + scale + unittype) of `Self / Rhs`.
-pub trait DivBy<Rhs: Operand>: Operand { type Output: Raw; }
+pub trait DivBy<Rhs: Operand>: Operand {
+    type Output: Raw;
+}
 impl<Lhs: UnitInternal, Rhs: UnitInternal> DivBy<Rhs> for Lhs
 where
     Lhs::Dim: DivDimension<Rhs::Dim>,
     Lhs::Dim: DivScaleOf<Rhs::Dim, Lhs::Scale, Rhs::Scale>,
-    <Lhs::Dim as DivDimension<Rhs::Dim>>::Output: Named<<Lhs::Dim as DivScaleOf<Rhs::Dim, Lhs::Scale, Rhs::Scale>>::Output>,
+    <Lhs::Dim as DivDimension<Rhs::Dim>>::Output:
+        Named<<Lhs::Dim as DivScaleOf<Rhs::Dim, Lhs::Scale, Rhs::Scale>>::Output>,
 {
-    type Output = <<Lhs::Dim as DivDimension<Rhs::Dim>>::Output as Named<<Lhs::Dim as DivScaleOf<Rhs::Dim, Lhs::Scale, Rhs::Scale>>::Output>>::T;
+    type Output = <<Lhs::Dim as DivDimension<Rhs::Dim>>::Output as Named<
+        <Lhs::Dim as DivScaleOf<Rhs::Dim, Lhs::Scale, Rhs::Scale>>::Output,
+    >>::T;
 }
 
 /// Gets the output type (dim + scale) of `Self Op Rhs`. This basically just forwards CombineDim and CombineScale.
-pub trait CombineBy<Rhs: Operand, Op: CombineOp>: Operand { type Output: Raw; }
+pub trait CombineBy<Rhs: Operand, Op: CombineOp>: Operand {
+    type Output: Raw;
+}
 
 impl<Lhs: UnitInternal, Rhs: UnitInternal, Op: CombineOp> CombineBy<Rhs, Op> for Lhs
 where
     Lhs::Dim: CombineDim<Rhs::Dim, Op>,
     Lhs::Scale: CombineScale<Rhs::Scale, Op>,
-    <Lhs::Dim as CombineDim<Rhs::Dim, Op>>::Output: Named<<Lhs::Scale as CombineScale<Rhs::Scale, Op>>::Output>,
+    <Lhs::Dim as CombineDim<Rhs::Dim, Op>>::Output:
+        Named<<Lhs::Scale as CombineScale<Rhs::Scale, Op>>::Output>,
 {
-    type Output = <<Lhs::Dim as CombineDim<Rhs::Dim, Op>>::Output as Named<<Lhs::Scale as CombineScale<Rhs::Scale, Op>>::Output>>::T;
+    type Output = <<Lhs::Dim as CombineDim<Rhs::Dim, Op>>::Output as Named<
+        <Lhs::Scale as CombineScale<Rhs::Scale, Op>>::Output,
+    >>::T;
 }
-impl<D: Dimension, Op: CombineOp> CombineDim<D, Op> for D { type Output = D; }
-impl<S: Scale, Op: CombineOp> CombineScale<S, Op> for S { type Output = S; }
+impl<D: Dimension, Op: CombineOp> CombineDim<D, Op> for D {
+    type Output = D;
+}
+impl<S: Scale, Op: CombineOp> CombineScale<S, Op> for S {
+    type Output = S;
+}
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // MATH WITH `UnknownUnit`
@@ -165,21 +208,43 @@ impl<S: Scale, Op: CombineOp> CombineScale<S, Op> for S { type Output = S; }
 // The traits above use lookup tables that only cover real units. If either side is an `UnknownUnit`, we add up the exponents instead (see `exponents`).
 
 /// Dimension of `L * R`. Multiplying by a `Scalar` doesn't change the dimension.
-type MulDim<L, R> = IfSameDim<Scalar, R, L, IfSameDim<Scalar, L, R,
-    <<Sum<<L as Dimension>::Exponents, <R as Dimension>::Exponents> as Exponents>::Find<DimRoot> as Node>::Dim<Mul<L, R>>,
->>;
+type MulDim<L, R> =
+    IfSameDim<
+        Scalar,
+        R,
+        L,
+        IfSameDim<
+            Scalar,
+            L,
+            R,
+            <<Sum<<L as Dimension>::Exponents, <R as Dimension>::Exponents> as Exponents>::Find<
+                DimRoot,
+            > as Node>::Dim<Mul<L, R>>,
+        >,
+    >;
 /// Dimension of `L / R`. Dividing by a `Scalar` doesn't change the dimension.
-type DivDim<L, R> = IfSameDim<Scalar, R, L,
-    <<Difference<<L as Dimension>::Exponents, <R as Dimension>::Exponents> as Exponents>::Find<DimRoot> as Node>::Dim<Div<L, R>>,
+type DivDim<L, R> = IfSameDim<
+    Scalar,
+    R,
+    L,
+    <<Difference<<L as Dimension>::Exponents, <R as Dimension>::Exponents> as Exponents>::Find<
+        DimRoot,
+    > as Node>::Dim<Div<L, R>>,
 >;
 /// Scale of `L * R`. Multiplying by `Exp<0>` doesn't change the scale.
 type MulScales<L, R> = IfSameScale<Exp<0>, R, L, IfSameScale<Exp<0>, L, R,
     <<Sum<<L as Scale>::Exponents, <R as Scale>::Exponents> as Exponents>::Find<ScaleRoot> as Node>::Scale<Mul<L, R>>,
 >>;
 /// Scale of `L / R`. Dividing by `Exp<0>` doesn't change the scale.
-type DivScales<L, R> = IfSameScale<Exp<0>, R, L,
-    <<Difference<<L as Scale>::Exponents, <R as Scale>::Exponents> as Exponents>::Find<ScaleRoot> as Node>::Scale<Div<L, R>>,
->;
+type DivScales<L, R> =
+    IfSameScale<
+        Exp<0>,
+        R,
+        L,
+        <<Difference<<L as Scale>::Exponents, <R as Scale>::Exponents> as Exponents>::Find<
+            ScaleRoot,
+        > as Node>::Scale<Div<L, R>>,
+    >;
 /// Dimension of `L Op R`. If they have the same dimension, this is just `L`.
 type CombineDims<L, R, Op> = IfSameDim<L, R, L, <Op as CombineOp>::DimOf<L, R>>;
 /// Scale of `L Op R`. If they have the same scale, this is just `L`.
@@ -226,11 +291,21 @@ impl UnitInternal for f32 {
     type Scale = Exp<0>;
     const SYMBOL: &'static str = "";
 }
-impl Named<Exp<0>> for Scalar { type T = f32; }
-impl<D: Dimension> MulDimension<Scalar> for D { type Output = D; }
-impl<D: Dimension> DivDimension<Scalar> for D { type Output = D; }
-impl<D: Dimension, A: MulScale<B>, B: Scale> MulScaleOf<Scalar, A, B> for D { type Output = A::Output; }
-impl<D: Dimension, A: DivScale<B>, B: Scale> DivScaleOf<Scalar, A, B> for D { type Output = A::Output; }
+impl Named<Exp<0>> for Scalar {
+    type T = f32;
+}
+impl<D: Dimension> MulDimension<Scalar> for D {
+    type Output = D;
+}
+impl<D: Dimension> DivDimension<Scalar> for D {
+    type Output = D;
+}
+impl<D: Dimension, A: MulScale<B>, B: Scale> MulScaleOf<Scalar, A, B> for D {
+    type Output = A::Output;
+}
+impl<D: Dimension, A: DivScale<B>, B: Scale> DivScaleOf<Scalar, A, B> for D {
+    type Output = A::Output;
+}
 
 // ---------------------------------------------------------------------------------------------------------------------------
 
@@ -252,11 +327,21 @@ op_markers!(
 );
 
 // Set up Named for the UnknownUnit ops. These ops will always be UnknownUnit because there is no real unit type no matter the scale.
-impl<A: Dimension, B: Dimension, S: Scale> Named<S> for unknown::ops::Mul<A, B> { type T = UnknownUnit<Self, S>; }
-impl<A: Dimension, B: Dimension, S: Scale> Named<S> for unknown::ops::Div<A, B> { type T = UnknownUnit<Self, S>; }
-impl<A: Dimension, B: Dimension, S: Scale> Named<S> for unknown::ops::Add<A, B> { type T = UnknownUnit<Self, S>; }
-impl<A: Dimension, B: Dimension, S: Scale> Named<S> for unknown::ops::Sub<A, B> { type T = UnknownUnit<Self, S>; }
-impl<A: Dimension, B: Dimension, S: Scale> Named<S> for unknown::ops::Rem<A, B> { type T = UnknownUnit<Self, S>; }
+impl<A: Dimension, B: Dimension, S: Scale> Named<S> for unknown::ops::Mul<A, B> {
+    type T = UnknownUnit<Self, S>;
+}
+impl<A: Dimension, B: Dimension, S: Scale> Named<S> for unknown::ops::Div<A, B> {
+    type T = UnknownUnit<Self, S>;
+}
+impl<A: Dimension, B: Dimension, S: Scale> Named<S> for unknown::ops::Add<A, B> {
+    type T = UnknownUnit<Self, S>;
+}
+impl<A: Dimension, B: Dimension, S: Scale> Named<S> for unknown::ops::Sub<A, B> {
+    type T = UnknownUnit<Self, S>;
+}
+impl<A: Dimension, B: Dimension, S: Scale> Named<S> for unknown::ops::Rem<A, B> {
+    type T = UnknownUnit<Self, S>;
+}
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // CONST OPS
@@ -284,12 +369,22 @@ pub const fn from_raw<T: Raw>(raw: f32) -> T {
 
 // OPERATION FUNCTIONS! These are literally just raw ops on the `f32`s. The output types are solved by the type system at compile-time.
 #[inline]
-pub const fn mul<Lhs: MulBy<Rhs>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -> Lhs::Output { from_raw(raw(lhs) * raw(rhs)) }
+pub const fn mul<Lhs: MulBy<Rhs>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -> Lhs::Output {
+    from_raw(raw(lhs) * raw(rhs))
+}
 #[inline]
-pub const fn div<Lhs: DivBy<Rhs>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -> Lhs::Output { from_raw(raw(lhs) / raw(rhs)) }
+pub const fn div<Lhs: DivBy<Rhs>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -> Lhs::Output {
+    from_raw(raw(lhs) / raw(rhs))
+}
 #[inline]
-pub const fn add<Lhs: CombineBy<Rhs, OpAdd>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -> Lhs::Output { from_raw(raw(lhs) + raw(rhs)) }
+pub const fn add<Lhs: CombineBy<Rhs, OpAdd>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -> Lhs::Output {
+    from_raw(raw(lhs) + raw(rhs))
+}
 #[inline]
-pub const fn sub<Lhs: CombineBy<Rhs, OpSub>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -> Lhs::Output { from_raw(raw(lhs) - raw(rhs)) }
+pub const fn sub<Lhs: CombineBy<Rhs, OpSub>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -> Lhs::Output {
+    from_raw(raw(lhs) - raw(rhs))
+}
 #[inline]
-pub const fn rem<Lhs: CombineBy<Rhs, OpRem>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -> Lhs::Output { from_raw(raw(lhs) % raw(rhs)) }
+pub const fn rem<Lhs: CombineBy<Rhs, OpRem>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -> Lhs::Output {
+    from_raw(raw(lhs) % raw(rhs))
+}

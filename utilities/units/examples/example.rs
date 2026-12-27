@@ -1,9 +1,9 @@
 //! Example that shows how the crate can be used.
-//! 
+//!
 //! ```text
 //! cargo run -p units --example tour --target x86_64-unknown-linux-gnu
 //! ```
-//! 
+//!
 
 use units::*;
 
@@ -41,8 +41,10 @@ fn main() {
 
     // You can do all of this stuff in const.
     const UNIT_RES: OhmsPerMillimeter = const {
-        const fn copper_thickness(weight: OuncesPerSquareFoot) -> Micrometers { Micrometers::new(34.8).mul(weight.div(OuncesPerSquareFoot::new(1.0))) }
-        const fn copper_resistivity(temp: Celsius) -> OhmMeters { 
+        const fn copper_thickness(weight: OuncesPerSquareFoot) -> Micrometers {
+            Micrometers::new(34.8).mul(weight.div(OuncesPerSquareFoot::new(1.0)))
+        }
+        const fn copper_resistivity(temp: Celsius) -> OhmMeters {
             const T_20: Celsius = Celsius::new(20.0);
             const P_20: OhmMeters = OhmMeters::new(1.724e-8);
             const ALPHA: f32 = 0.00393;
@@ -51,7 +53,8 @@ fn main() {
 
         const TRACE_WIDTH: Millimeters = Millimeters::new(0.71);
         const COPPER_AREADENSITY: OuncesPerSquareFoot = OuncesPerSquareFoot::new(0.5);
-        const AREA: SquareMicrometers = copper_thickness(COPPER_AREADENSITY).mul(TRACE_WIDTH.into_micrometers());
+        const AREA: SquareMicrometers =
+            copper_thickness(COPPER_AREADENSITY).mul(TRACE_WIDTH.into_micrometers());
         let topm = copper_resistivity(Celsius::new(20.0)).div(AREA);
         topm.into_ohms_per_millimeter()
     };

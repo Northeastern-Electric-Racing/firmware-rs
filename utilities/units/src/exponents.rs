@@ -11,14 +11,14 @@
 //! Multiplying adds the exponents to each other and dividing subtracts them from each other. Then, we just need to check if the result belongs to a real
 //! quantity/scale. That is done by walking through a search tree (see [`Node`]).
 
-use core::marker::PhantomData;
 use crate::internal::{Dimension, Scale};
+use core::marker::PhantomData;
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // DIGITS
 
-/// Models a digit of an exponent. 
-/// 
+/// Models a digit of an exponent.
+///
 /// Exponents are modeled in balanced ternary (aka each digit is either -1 ([`N`]), 0 ([`Z`]), or 1 ([`P`])).
 /// (Balanced ternary is nice here because we only need 3 digits to work with + negative numbers aren't a special case)
 pub trait Digit {
@@ -76,13 +76,14 @@ impl Digit for P {
 /// Models the type of the digit you get from `A + B + C`.
 type Add3<A, B, C> = <<A as Digit>::Add<B> as Digit>::Add<C>;
 /// Models the type of the carry you get from `A + B + C`.
-type Carry3<A, B, C> = <<A as Digit>::Carry<B> as Digit>::Add<<<A as Digit>::Add<B> as Digit>::Carry<C>>;
+type Carry3<A, B, C> =
+    <<A as Digit>::Carry<B> as Digit>::Add<<<A as Digit>::Add<B> as Digit>::Carry<C>>;
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // EXPONENTS
 
 /// Models a list of exponents stored as a long list of digits.
-/// 
+///
 /// Each exponent starts with its least significant digit. Every dimension/scale has the same layout (i.e., same exponents in the same order + the same number of digits in each).
 /// Use the `exponents!` macro to write one of these out.
 pub trait Exponents {
@@ -105,20 +106,25 @@ pub struct More<A, Rest>(PhantomData<fn() -> (A, Rest)>);
 impl<A: Digit, Rest: Exponents> Exponents for More<A, Rest> {
     type Head = A;
     type Tail = Rest;
-    type Add<Rhs: Exponents, Carry: Digit> = More<Add3<A, Rhs::Head, Carry>, Rest::Add<Rhs::Tail, Carry3<A, Rhs::Head, Carry>>>;
+    type Add<Rhs: Exponents, Carry: Digit> =
+        More<Add3<A, Rhs::Head, Carry>, Rest::Add<Rhs::Tail, Carry3<A, Rhs::Head, Carry>>>;
     type Neg = More<A::Neg, Rest::Neg>;
     type Find<T: Node> = Rest::Find<A::Child<T>>;
     type IfZero<T: Node> = A::PickNode<Miss, Rest::IfZero<T>, Miss>;
 }
 
 /// Modles the last (most significant) digit of an exponent.
-/// 
+///
 /// If this overflows, the result is [`Invalid`].
 pub struct Last<A, Rest>(PhantomData<fn() -> (A, Rest)>);
 impl<A: Digit, Rest: Exponents> Exponents for Last<A, Rest> {
     type Head = A;
     type Tail = Rest;
-    type Add<Rhs: Exponents, Carry: Digit> = <Carry3<A, Rhs::Head, Carry> as Digit>::PickExponents<Invalid, Last<Add3<A, Rhs::Head, Carry>, Rest::Add<Rhs::Tail, Z>>, Invalid>;
+    type Add<Rhs: Exponents, Carry: Digit> = <Carry3<A, Rhs::Head, Carry> as Digit>::PickExponents<
+        Invalid,
+        Last<Add3<A, Rhs::Head, Carry>, Rest::Add<Rhs::Tail, Z>>,
+        Invalid,
+    >;
     type Neg = Last<A::Neg, Rest::Neg>;
     type Find<T: Node> = Rest::Find<A::Child<T>>;
     type IfZero<T: Node> = A::PickNode<Miss, Rest::IfZero<T>, Miss>;
@@ -131,7 +137,11 @@ pub struct Offset<A, Rest>(PhantomData<fn() -> (A, Rest)>);
 impl<A: Digit, Rest: Exponents> Exponents for Offset<A, Rest> {
     type Head = A;
     type Tail = Rest;
-    type Add<Rhs: Exponents, Carry: Digit> = <Carry3<A, Rhs::Head, Carry> as Digit>::PickExponents<Invalid, Offset<Add3<A, Rhs::Head, Carry>, Rest::Add<Rhs::Tail, Z>>, Invalid>;
+    type Add<Rhs: Exponents, Carry: Digit> = <Carry3<A, Rhs::Head, Carry> as Digit>::PickExponents<
+        Invalid,
+        Offset<Add3<A, Rhs::Head, Carry>, Rest::Add<Rhs::Tail, Z>>,
+        Invalid,
+    >;
     type Neg = A::PickExponents<Invalid, Offset<Z, Rest::Neg>, Invalid>;
     type Find<T: Node> = Rest::Find<A::Child<T>>;
     type IfZero<T: Node> = A::PickNode<Miss, Rest::IfZero<T>, Miss>;
@@ -241,8 +251,10 @@ macro_rules! node {
             type N = $n;
             type Z = $z;
             type P = $p;
-            type Dim<Fallback: $crate::internal::Dimension> = <$z as $crate::exponents::Node>::Dim<Fallback>;
-            type Scale<Fallback: $crate::internal::Scale> = <$z as $crate::exponents::Node>::Scale<Fallback>;
+            type Dim<Fallback: $crate::internal::Dimension> =
+                <$z as $crate::exponents::Node>::Dim<Fallback>;
+            type Scale<Fallback: $crate::internal::Scale> =
+                <$z as $crate::exponents::Node>::Scale<Fallback>;
         }
     };
 }
@@ -257,6 +269,10 @@ pub type Sum<A, B> = <A as Exponents>::Add<B, Z>;
 pub type Difference<A, B> = <A as Exponents>::Add<<B as Exponents>::Neg, Z>;
 
 /// `Then` if `A` and `B` have the same exponents. Otherwise, `Else`.
-pub type IfSameDim<A, B, Then, Else> = <<<B as Dimension>::Exponents as Exponents>::Find<Exactly<<A as Dimension>::Exponents, FoundDim<Then>>> as Node>::Dim<Else>;
+pub type IfSameDim<A, B, Then, Else> = <<<B as Dimension>::Exponents as Exponents>::Find<
+    Exactly<<A as Dimension>::Exponents, FoundDim<Then>>,
+> as Node>::Dim<Else>;
 /// `Then` if `A` and `B` have the same exponents. Otherwise, `Else`.
-pub type IfSameScale<A, B, Then, Else> = <<<B as Scale>::Exponents as Exponents>::Find<Exactly<<A as Scale>::Exponents, FoundScale<Then>>> as Node>::Scale<Else>;
+pub type IfSameScale<A, B, Then, Else> = <<<B as Scale>::Exponents as Exponents>::Find<
+    Exactly<<A as Scale>::Exponents, FoundScale<Then>>,
+> as Node>::Scale<Else>;
