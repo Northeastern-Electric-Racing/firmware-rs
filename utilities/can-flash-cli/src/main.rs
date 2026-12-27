@@ -1,7 +1,7 @@
 //! can-flash-cli: command-line tool for flashing application firmware onto an ECU over CAN.
 
 use std::{
-    fs::File,
+    fs,
     io::{self, BufRead, BufReader, IsTerminal, Read, Write},
     path::PathBuf,
     process::ExitCode,
@@ -10,6 +10,11 @@ use std::{
 
 use anyhow::{Context, Result, bail, ensure};
 use clap::{Args, Parser, Subcommand};
+use object::{
+    LittleEndian,
+    elf::{EM_ARM, FileHeader32, PT_LOAD},
+    read::elf::{FileHeader, ProgramHeader},
+};
 use reqwest::{
     StatusCode, Url,
     blocking::{Client, multipart},
@@ -25,7 +30,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Upload an ELF to the server for CAN flashing.
+    /// Upload firmware to the server for CAN flashing.
     Flash(CanFlash),
 }
 
@@ -155,6 +160,42 @@ fn build_elf(package: &serde_json::Value, args: &CanFlash) -> Result<PathBuf> {
     }
 }
 
+/// Converts an ELF to a BIN file, returning its flash address and contents.
+fn convert_to_bin(elf: &[u8]) -> Result<(u32, Vec<u8>)> {
+    let header = FileHeader32::<LittleEndian>::parse(elf)?;
+    ensure!(header.e_machine(LittleEndian) == EM_ARM, "ELF is not ARM");
+
+    let mut segments = Vec::new();
+    for segment in header.program_headers(LittleEndian, elf)? {
+        // Use the load address, where initialized data is stored in flash.
+        let address = segment.p_paddr(LittleEndian);
+        let data = segment
+            .data(LittleEndian, elf)
+            .ok()
+            .context("ELF segment is outside the file")?;
+        if segment.p_type(LittleEndian) == PT_LOAD && !data.is_empty() {
+            segments.push((address, data));
+        }
+    }
+
+    let start = segments
+        .iter()
+        .map(|(address, _)| *address)
+        .min()
+        .context("ELF has no firmware to flash")?;
+    let mut bin = Vec::new();
+    for (address, data) in segments {
+        let offset = (address - start) as usize;
+        let end = offset + data.len();
+        // Fill gaps with 0xFF.
+        if bin.len() < end {
+            bin.resize(end, 0xFF);
+        }
+        bin[offset..end].copy_from_slice(data);
+    }
+    Ok((start, bin))
+}
+
 /// Validates the server URL and returns its `/flash` endpoint.
 fn build_flash_url(mut base: Url) -> Result<Url> {
     ensure!(
@@ -198,14 +239,14 @@ fn flash(args: CanFlash) -> Result<()> {
             build_elf(package, &args)?
         }
     };
-    // Check the ELF and upload it.
+    // Convert the ELF to a BIN file and upload it.
     let url = build_flash_url(args.host)?;
-    let mut file = File::open(&elf).with_context(|| format!("cannot open {}", elf.display()))?;
-    ensure!(file.metadata()?.is_file(), "--elf must be a regular file");
-    let mut magic = [0; 4];
-    file.read_exact(&mut magic)
-        .context("cannot read ELF header")?;
-    ensure!(magic == *b"\x7fELF", "--elf must point to an ELF file");
+    let contents = fs::read(&elf).with_context(|| format!("cannot read {}", elf.display()))?;
+    let (address, bin) = convert_to_bin(&contents)
+        .with_context(|| format!("{} is not a valid ARM ELF file", elf.display()))?;
+    let filename = elf.with_extension("bin");
+    let filename = filename.file_name().context("missing ELF file name")?;
+    let file = multipart::Part::bytes(bin).file_name(filename.to_string_lossy().into_owned());
 
     let form = multipart::Form::new()
         .text("ecu", ecu.to_owned())
@@ -213,7 +254,9 @@ fn flash(args: CanFlash) -> Result<()> {
             "already_in_bootloader",
             args.already_in_bootloader.to_string(),
         )
-        .file("file", &elf)?;
+        // Lets the server check that the firmware was built for the right address.
+        .text("address", format!("0x{address:08X}"))
+        .part("file", file);
     let client = Client::builder()
         .connect_timeout(Duration::from_secs(10))
         .timeout(SERVER_TIMEOUT)
@@ -546,14 +589,28 @@ mod tests {
         }
     }
 
+    /// Builds an ARM ELF that loads `data` at 0x08010000.
+    fn build_test_elf(data: &[u8]) -> Vec<u8> {
+        let size = data.len() as u32;
+        let mut elf = b"\x7fELF\x01\x01\x01".to_vec();
+        elf.resize(16, 0);
+        // File header: type, machine, and the position, size, and count of program headers.
+        for value in [2u16, 40, 1, 0, 0, 0, 52, 0, 0, 0, 0, 0, 52, 32, 1, 0, 0, 0] {
+            elf.extend(value.to_le_bytes());
+        }
+        // Program header: type, file offset, addresses, sizes, flags, and alignment.
+        for value in [1u32, 84, 0x0801_0000, 0x0801_0000, size, size, 5, 4] {
+            elf.extend(value.to_le_bytes());
+        }
+        elf.extend(data);
+        elf
+    }
+
     #[test]
     fn early_rejections() {
         let path =
             std::env::temp_dir().join(format!("can-flash-cli-early-test-{}", std::process::id()));
-        let mut file = File::create(&path).unwrap();
-        file.write_all(b"\x7fELF").unwrap();
-        file.set_len(8 * 1024 * 1024).unwrap();
-        drop(file);
+        fs::write(&path, build_test_elf(&vec![0; 8 * 1024 * 1024])).unwrap();
 
         for (status, message, expected) in [
             (
@@ -623,7 +680,7 @@ mod tests {
     #[test]
     fn multipart_upload_and_http_results() {
         let path = std::env::temp_dir().join(format!("can-flash-cli-test-{}", std::process::id()));
-        std::fs::write(&path, b"\x7fELFtest-payload").unwrap();
+        fs::write(&path, build_test_elf(b"test-payload")).unwrap();
         for (status, succeeds) in [
             ("200 OK", true),
             ("409 Conflict", false),
@@ -678,7 +735,8 @@ mod tests {
             assert!(request.contains("name=\"ecu\"\r\n\r\nbms"));
             assert!(request.contains("name=\"already_in_bootloader\"\r\n\r\ntrue"));
             assert!(request.contains("name=\"file\""));
-            assert!(request.contains("\x7fELFtest-payload"));
+            assert!(request.contains("name=\"address\"\r\n\r\n0x08010000"));
+            assert!(request.contains("\r\n\r\ntest-payload\r\n"));
         }
         std::fs::remove_file(path).unwrap();
     }
