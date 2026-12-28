@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package configdata.v1;
+
+message ConfigData {
+   oneof values{
+     float value_f = 1;
+     int32 value_i = 2;
+     bool  value_b = 3;
+   }
+}
