@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 use crate::ZenohConfig;
 use crate::config::configdata::configdata_::v1_::ConfigData_::Values;
 use atomic_float::AtomicF32;
