@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package configschema.v1;
+
+
+message ConfigurationSchemaItem {
+   oneof default_value {
+     float value_f = 1;
+     int32 value_i = 2;
+     bool  value_b = 3;
+   }
+  string key = 4;
+  
+}
+
+message ConfigurationSchema {
+   repeated ConfigurationSchemaItem items = 1;
+   uint32 node_id = 2;
+   string node_name = 3;
+}

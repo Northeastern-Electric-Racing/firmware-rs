@@ -19,6 +19,7 @@ phf = { version = "0.11", default-features = false, features = ["macros"] }
 
 micropb = { version = "0.7.0", features = ["container-heapless-0-9"] }
 heapless = "0.9"
+embassy-futures = "0.1.2"
 
 [build-dependencies]
 micropb-gen = "0.7.0"
