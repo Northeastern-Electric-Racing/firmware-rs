@@ -220,12 +220,16 @@ fn build_schema(
     name: &str,
     params: &'static phf::Map<&'static str, Param>,
 ) -> Option<&'static [u8]> {
-    let mut schema = ConfigurationSchema::default();
-    schema.node_id = id as u32;
-    if schema.node_name.push_str(name).is_err() {
+    let mut node_name = heapless::String::new();
+    if node_name.push_str(name).is_err() {
         error!("[Config] Node name '{}' too long for schema", name);
         return None;
     }
+    let mut schema = ConfigurationSchema {
+        node_id: id as u32,
+        node_name,
+        ..Default::default()
+    };
 
     for (key, param) in params.entries() {
         let mut item = ConfigurationSchemaItem::default();
