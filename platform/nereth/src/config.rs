@@ -10,6 +10,7 @@ use atomic_float::AtomicF32;
 use core::str::from_utf8;
 use core::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use core::time::Duration;
+use embassy_futures::join::join;
 use embassy_sync::blocking_mutex::raw::NoopRawMutex;
 use embassy_sync::channel::Channel;
 use micropb::{MessageDecode, MessageEncode, PbDecoder, PbEncoder};
@@ -17,7 +18,6 @@ use phf::phf_map;
 use static_cell::StaticCell;
 use zenoh_nostd::session::zenoh::{error, info, keyexpr};
 use zenoh_nostd::session::*;
-use embassy_futures::join::join;
 
 #[allow(
     clippy::all,
