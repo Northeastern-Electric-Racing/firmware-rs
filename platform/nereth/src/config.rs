@@ -28,49 +28,69 @@ mod configdata {
 
 pub type ConfigData = configdata::configdata_::v1_::ConfigData;
 
-//VCU
-pub static VCU_INT: IntData = IntData::new(0);
-pub static VCU_FLOAT: FloatData = FloatData::new(0.0);
-pub static VCU_BOOL: BoolData = BoolData::new(true);
+/// VCU params
+pub mod vcu {
+    use super::*;
 
-static VCU_PARAMS: phf::Map<&'static str, Param> = phf_map! {
-    "NER_CONF/SEND/VCU/vcu_int" => Param::Int(&VCU_INT),
-    "NER_CONF/SEND/VCU/vcu_float" => Param::Float(&VCU_FLOAT),
-    "NER_CONF/SEND/VCU/vcu_bool" => Param::Bool(&VCU_BOOL),
-};
+    pub static INT: IntData = IntData::new(0);
+    pub static FLOAT: FloatData = FloatData::new(0.0);
+    pub static BOOL: BoolData = BoolData::new(true);
 
-//MSB1
-pub static MSB1_INT: IntData = IntData::new(0);
-pub static MSB1_FLOAT: FloatData = FloatData::new(0.0);
-pub static MSB1_BOOL: BoolData = BoolData::new(true);
+    pub(super) const PREFIX: &str = "NER_CONF/SEND/VCU/*";
+    pub(super) static PARAMS: phf::Map<&'static str, Param> = phf_map! {
+        "NER_CONF/SEND/VCU/vcu_int" => Param::Int(&INT),
+        "NER_CONF/SEND/VCU/vcu_float" => Param::Float(&FLOAT),
+        "NER_CONF/SEND/VCU/vcu_bool" => Param::Bool(&BOOL),
+    };
+}
 
-static MSB1_PARAMS: phf::Map<&'static str, Param> = phf_map! {
-    "NER_CONF/SEND/MSB1/msb1_int" => Param::Int(&MSB1_INT),
-    "NER_CONF/SEND/MSB1/msb1_float" => Param::Float(&MSB1_FLOAT),
-    "NER_CONF/SEND/MSB1/msb1_bool" => Param::Bool(&MSB1_BOOL),
-};
+/// MSB1 params
+pub mod msb1 {
+    use super::*;
 
-//MSB2
-pub static MSB2_INT: IntData = IntData::new(0);
-pub static MSB2_FLOAT: FloatData = FloatData::new(0.0);
-pub static MSB2_BOOL: BoolData = BoolData::new(true);
+    pub static INT: IntData = IntData::new(0);
+    pub static FLOAT: FloatData = FloatData::new(0.0);
+    pub static BOOL: BoolData = BoolData::new(true);
 
-static MSB2_PARAMS: phf::Map<&'static str, Param> = phf_map! {
-    "NER_CONF/SEND/MSB2/msb2_int" => Param::Int(&MSB2_INT),
-    "NER_CONF/SEND/MSB2/msb2_float" => Param::Float(&MSB2_FLOAT),
-    "NER_CONF/SEND/MSB2/msb2_bool" => Param::Bool(&MSB2_BOOL),
-};
+    pub(super) const PREFIX: &str = "NER_CONF/SEND/MSB1/*";
+    pub(super) static PARAMS: phf::Map<&'static str, Param> = phf_map! {
+        "NER_CONF/SEND/MSB1/msb1_int" => Param::Int(&INT),
+        "NER_CONF/SEND/MSB1/msb1_float" => Param::Float(&FLOAT),
+        "NER_CONF/SEND/MSB1/msb1_bool" => Param::Bool(&BOOL),
+    };
+}
 
-//Compute
-pub static COMPUTE_INT: IntData = IntData::new(0);
-pub static COMPUTE_FLOAT: FloatData = FloatData::new(0.0);
-pub static COMPUTE_BOOL: BoolData = BoolData::new(true);
+/// MSB2 params
+pub mod msb2 {
+    use super::*;
 
-static COMPUTE_PARAMS: phf::Map<&'static str, Param> = phf_map! {
-    "NER_CONF/SEND/COMPUTE/compute_int" => Param::Int(&COMPUTE_INT),
-    "NER_CONF/SEND/COMPUTE/compute_float" => Param::Float(&COMPUTE_FLOAT),
-    "NER_CONF/SEND/COMPUTE/compute_bool" => Param::Bool(&COMPUTE_BOOL),
-};
+    pub static INT: IntData = IntData::new(0);
+    pub static FLOAT: FloatData = FloatData::new(0.0);
+    pub static BOOL: BoolData = BoolData::new(true);
+
+    pub(super) const PREFIX: &str = "NER_CONF/SEND/MSB2/*";
+    pub(super) static PARAMS: phf::Map<&'static str, Param> = phf_map! {
+        "NER_CONF/SEND/MSB2/msb2_int" => Param::Int(&INT),
+        "NER_CONF/SEND/MSB2/msb2_float" => Param::Float(&FLOAT),
+        "NER_CONF/SEND/MSB2/msb2_bool" => Param::Bool(&BOOL),
+    };
+}
+
+/// Compute params
+pub mod compute {
+    use super::*;
+
+    pub static INT: IntData = IntData::new(0);
+    pub static FLOAT: FloatData = FloatData::new(0.0);
+    pub static BOOL: BoolData = BoolData::new(true);
+
+    pub(super) const PREFIX: &str = "NER_CONF/SEND/COMPUTE/*";
+    pub(super) static PARAMS: phf::Map<&'static str, Param> = phf_map! {
+        "NER_CONF/SEND/COMPUTE/compute_int" => Param::Int(&INT),
+        "NER_CONF/SEND/COMPUTE/compute_float" => Param::Float(&FLOAT),
+        "NER_CONF/SEND/COMPUTE/compute_bool" => Param::Bool(&BOOL),
+    };
+}
 
 /// Typed handle to a param static
 enum Param {
@@ -192,10 +212,10 @@ fn on_query_reply(resp: &GetResponse<'_>, params: &'static phf::Map<&'static str
 pub async fn config_task(session: &'static Session<'static, ZenohConfig>, id: u8) {
     // Match board to the correct path and phf map
     let (prefix, params) = match id {
-        0 => ("NER_CONF/SEND/VCU/*", &VCU_PARAMS),
-        1 => ("NER_CONF/SEND/MSB1/*", &MSB1_PARAMS),
-        2 => ("NER_CONF/SEND/MSB2/*", &MSB2_PARAMS),
-        3 => ("NER_CONF/SEND/COMPUTE/*", &COMPUTE_PARAMS),
+        0 => (vcu::PREFIX, &vcu::PARAMS),
+        1 => (msb1::PREFIX, &msb1::PARAMS),
+        2 => (msb2::PREFIX, &msb2::PARAMS),
+        3 => (compute::PREFIX, &compute::PARAMS),
         _ => {
             error!("[Config] Unknown board id {}", id);
             return;
@@ -242,10 +262,10 @@ pub async fn config_task(session: &'static Session<'static, ZenohConfig>, id: u8
                 .finish()
                 .await
             {
-                error!("[Params] Startup query failed, using defaults: {}", e);
+                error!("[Config] Startup query failed, using defaults: {}", e);
             }
         }
-        Err(e) => error!("[Params] Couldn't declare querier, using defaults: {}", e),
+        Err(e) => error!("[Config] Couldn't declare querier, using defaults: {}", e),
     }
 
     // Live updates
