@@ -48,7 +48,7 @@ impl Context {
         }
     }
 
-    /// Replace transfer metadata; flash erasure happens when blocks are written.
+    /// Replace transfer metadata; START_UPDATE erases flash before calling this.
     pub fn start(&mut self, image_size: u32, expected_crc: u32) {
         self.state = UpdateState::Updating;
         self.image_size = image_size;
