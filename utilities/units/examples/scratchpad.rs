@@ -1,7 +1,7 @@
 //! Random junk for testing.
 //!
 //! ```text
-//! cargo run -p units --example tour --target x86_64-unknown-linux-gnu
+//! cargo run -p units --example scratchpad --target x86_64-unknown-linux-gnu
 //! ```
 //!
 

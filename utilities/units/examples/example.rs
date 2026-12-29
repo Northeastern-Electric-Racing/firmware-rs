@@ -1,7 +1,7 @@
 //! Example that shows how the crate can be used.
 //!
 //! ```text
-//! cargo run -p units --example tour --target x86_64-unknown-linux-gnu
+//! cargo run -p units --example example --target x86_64-unknown-linux-gnu
 //! ```
 //!
 

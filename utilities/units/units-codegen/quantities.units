@@ -1,6 +1,6 @@
 // PLACE WHERE WE DEFINE ALL THE UNITS!
 //
-// To add a unit, quantity, or relation, edit the list below and then run `cargo run -p units-codegen` to regenerate
+// To add a unit, quantity, or relation, edit the list below and then run `cargo run` inside `units-codegen/` to regenerate
 // `src/quantities/`. The syntax is documented in `units-codegen/src/main.rs`.
 
 /// Electric potential difference.
