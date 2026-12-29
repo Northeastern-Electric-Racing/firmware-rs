@@ -145,27 +145,27 @@ impl Rational {
     /// division if it means we get a more accurate result.
     /// 
     /// Anyway, the long division works by incrementally doing long division with the integers and appending the result to a string,
-    /// until we have a string out to 60 significant digits. Then, we use `str::parse()` to turn it into an `f32`. `str::parse()` rounds correctly
+    /// until the decimal ends or we reach 200 decimal places (more than enough to round correctly). Then, we use `str::parse()` to turn it into an `f32`. `str::parse()` rounds correctly
     /// according to the rust docs.
     pub fn to_f32(self) -> f32 {
-        let (mut rem, mut den) = (self.num.unsigned_abs(), self.den.unsigned_abs());
+        let (mut rem, den) = (self.num.unsigned_abs(), self.den.unsigned_abs());
         let int = rem / den;
         rem %= den;
         let mut text = format!("{}{int}.", if self.num < 0 { "-" } else { "" });
-        let mut significant = if int == 0 { 0 } else { int.to_string().len() };
         let mut places = 0;
-        while rem != 0 && significant < 60 && places < 200 {
-            while rem.checked_mul(10).is_none() {
-                (rem, den) = (rem / 2, den / 2);
+        while rem != 0 && places < 200 {
+            // `rem * 10` could overflow, so add `rem` ten times instead and take out `den` whenever it fits.
+            let (mut digit, mut next) = (0_u8, 0);
+            for _ in 0..10 {
+                next += rem;
+                if next >= den {
+                    next -= den;
+                    digit += 1;
+                }
             }
-            rem *= 10;
-            let digit = rem / den;
-            rem %= den;
-            text.push(char::from(b'0' + digit as u8));
+            rem = next;
+            text.push(char::from(b'0' + digit));
             places += 1;
-            if significant > 0 || digit != 0 {
-                significant += 1;
-            }
         }
         if text.ends_with('.') {
             text.push('0');
@@ -329,6 +329,22 @@ mod tests {
         assert_eq!(r(-160, 9).to_f32(), -17.777779);
         assert_eq!(r(36, 10_000_000_000_000_000).to_f32(), 3.6e-15);
         assert_eq!(r(10_i128.pow(18), 1).to_f32(), 1e18);
+    }
+
+    #[test]
+    fn to_f32_is_exact_for_huge_denominators() {
+        // Just above and just below the midpoint between 0.5 and the next `f32`
+        let den = 10_i128.pow(38);
+        assert_eq!(r(50000002980232238769531250000000000001, den).to_f32(), 0.50000006);
+        assert_eq!(r(50000002980232238769531249999999999999, den).to_f32(), 0.5);
+        // Remainder is one less than an odd denominator
+        assert_eq!(r(i128::MAX - 1, i128::MAX).to_f32(), 1.0);
+    }
+
+    #[test]
+    fn to_f32_rounds_long_ties_to_even() {
+        // Tests case where something is exactly halfway between two `f32`s but takes more than 60 digits to write out
+        assert_eq!(r(16_777_219, 1 << 100).to_f32(), 8_388_610.0 / 2_f32.powi(99));
     }
 
     #[test]

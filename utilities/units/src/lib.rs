@@ -1,6 +1,6 @@
 #![no_std]
 //! This crate provides a bunch of `f32`-backed types for units. All the types provide built-in conversion methods to other types in this crate. This crate also includes a type solver
-//! that automatically determines the ou
+//! that automatically determines the correct output type of unit operations.
 //!
 //! This crate was designed with three main goals in mind:
 //! ### Simplicity and Explicitness
