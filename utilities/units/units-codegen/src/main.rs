@@ -1,5 +1,5 @@
 //! This is an internal crate that handles codegen for the `units` crate.
-//! 
+//!
 //! It reads the quantities/units/relations defined in `quantities.units` and generates Rust code inside `src/quantities/`
 //! in the `units` crate. `quantities.units` is a file that originated as a proc-macro, so it uses rust-like syntax for defining
 //! formulas and such. You can see the full syntax below in the `Syntax` section.
@@ -78,24 +78,41 @@ struct SplitDocs;
 
 impl VisitMut for SplitDocs {
     fn visit_attributes_mut(&mut self, attrs: &mut Vec<syn::Attribute>) {
-        *attrs = std::mem::take(attrs).into_iter().flat_map(split_doc).collect();
+        *attrs = std::mem::take(attrs)
+            .into_iter()
+            .flat_map(split_doc)
+            .collect();
     }
 }
 
 fn split_doc(attr: syn::Attribute) -> Vec<syn::Attribute> {
-    let syn::Meta::NameValue(meta) = &attr.meta else { return vec![attr] };
-    let syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(text), .. }) = &meta.value else { return vec![attr] };
+    let syn::Meta::NameValue(meta) = &attr.meta else {
+        return vec![attr];
+    };
+    let syn::Expr::Lit(syn::ExprLit {
+        lit: syn::Lit::Str(text),
+        ..
+    }) = &meta.value
+    else {
+        return vec![attr];
+    };
     if !meta.path.is_ident("doc") {
         return vec![attr];
     }
     let text = text.value();
 
     // Text from a `///` doc already starts with a space but text from `emit` doesn't so we need to add a space if needed
-    let needs_space = text.lines().any(|line| !line.is_empty() && !line.starts_with(' '));
+    let needs_space = text
+        .lines()
+        .any(|line| !line.is_empty() && !line.starts_with(' '));
     text.trim_end_matches('\n')
         .split('\n')
         .map(|line| {
-            let line = if needs_space && !line.is_empty() { format!(" {line}") } else { line.to_owned() };
+            let line = if needs_space && !line.is_empty() {
+                format!(" {line}")
+            } else {
+                line.to_owned()
+            };
             syn::parse_quote!(#[doc = #line])
         })
         .collect()
@@ -104,11 +121,17 @@ fn split_doc(attr: syn::Attribute) -> Vec<syn::Attribute> {
 /// Turns the contents of `quantities.units` into generated files. Returns BTreeMap<file_name, contents>
 fn generate(source: &str) -> syn::Result<BTreeMap<String, String>> {
     let model = model::Model::build(syn::parse_str(source)?)?;
-    emit::emit(&model).into_iter().map(|(module, tokens)| {
-        let mut file: syn::File = syn::parse2(tokens)?;
-        SplitDocs.visit_file_mut(&mut file);
-        Ok((format!("{module}.rs"), format!("{HEADER}\n\n{}", prettyplease::unparse(&file))))
-    }).collect()
+    emit::emit(&model)
+        .into_iter()
+        .map(|(module, tokens)| {
+            let mut file: syn::File = syn::parse2(tokens)?;
+            SplitDocs.visit_file_mut(&mut file);
+            Ok((
+                format!("{module}.rs"),
+                format!("{HEADER}\n\n{}", prettyplease::unparse(&file)),
+            ))
+        })
+        .collect()
 }
 
 /// Reads all the generated files that currently exist in `dir`. Returns `BTreeMap<file_name, contents>`.
@@ -131,10 +154,16 @@ fn run(check: bool) -> Result<(), String> {
     let input = root.join("quantities.units");
     let dir = root.with_file_name("src").join("quantities");
 
-    let source = fs::read_to_string(&input).map_err(|e| format!("couldn't read {}: {e}", input.display()))?;
+    let source = fs::read_to_string(&input)
+        .map_err(|e| format!("couldn't read {}: {e}", input.display()))?;
     let new = generate(&source).map_err(|e| {
         let start = e.span().start();
-        format!("{e}\n  --> {}:{}:{}", input.display(), start.line, start.column + 1)
+        format!(
+            "{e}\n  --> {}:{}:{}",
+            input.display(),
+            start.line,
+            start.column + 1
+        )
     })?;
     let io_error = |e: io::Error| format!("couldn't update {}: {e}", dir.display());
     let old = read_generated(&dir).map_err(io_error)?;
@@ -187,12 +216,21 @@ mod tests {
             fs::write(dir.join("quantities").join(file), contents).unwrap();
         }
         let output = std::process::Command::new("rustc")
-            .args(["--edition=2024", "--crate-type=lib", "--emit=metadata", "--out-dir"])
+            .args([
+                "--edition=2024",
+                "--crate-type=lib",
+                "--emit=metadata",
+                "--out-dir",
+            ])
             .args([&dir, &dir.join("lib.rs")])
             .output()
             .unwrap();
         fs::remove_dir_all(&dir).unwrap();
-        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
     }
 
     #[test]

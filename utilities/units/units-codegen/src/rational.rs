@@ -3,7 +3,7 @@
 use syn::{BinOp, Expr, Lit, UnOp, spanned::Spanned};
 
 /// Models a rational number.
-/// 
+///
 /// Construction enforces a reduced fraction and a positive denominator (i.e., negative signs in the denominator are automatically moved to the numerator).
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub struct Rational {
@@ -54,7 +54,10 @@ impl Rational {
     }
 
     pub fn add(self, rhs: Rational) -> Option<Rational> {
-        let num = self.num.checked_mul(rhs.den)?.checked_add(rhs.num.checked_mul(self.den)?)?;
+        let num = self
+            .num
+            .checked_mul(rhs.den)?
+            .checked_add(rhs.num.checked_mul(self.den)?)?;
         Rational::new(num, self.den.checked_mul(rhs.den)?)
     }
 
@@ -116,7 +119,9 @@ impl Rational {
             return format!("{}/{}", self.num, self.den);
         }
         let places = twos.max(fives);
-        let Some(scaled) = 10_i128.checked_pow(places).and_then(|p| self.num.checked_mul(p / self.den))
+        let Some(scaled) = 10_i128
+            .checked_pow(places)
+            .and_then(|p| self.num.checked_mul(p / self.den))
         else {
             return format!("{}/{}", self.num, self.den);
         };
@@ -139,11 +144,11 @@ impl Rational {
     }
 
     /// Converts this rational to the closest `f32` to this value.
-    /// 
+    ///
     /// This does manual long division with the integers. It doesn't just do `self.num as f32 / self.den as f32`, since
     /// that could do float rounding. Luckily since this is offline codegen, we can afford the cost of doing manual long
     /// division if it means we get a more accurate result.
-    /// 
+    ///
     /// Anyway, the long division works by incrementally doing long division with the integers and appending the result to a string,
     /// until the decimal ends or we reach 200 decimal places (more than enough to round correctly). Then, we use `str::parse()` to turn it into an `f32`. `str::parse()` rounds correctly
     /// according to the rust docs.
@@ -195,7 +200,7 @@ impl Rational {
         if mantissa == 0 {
             return Some(Rational::ZERO);
         }
-        
+
         // Need to drop trailing zero bits so powers of two near the edges will still fit.
         let shift = mantissa.trailing_zeros();
         let (mantissa, exp) = (mantissa >> shift, exp + shift as i32);
@@ -242,7 +247,7 @@ fn superscript(e: i32) -> String {
 }
 
 /// Models an affine value.
-/// 
+///
 /// In other words, models `f(unit) = a * unit + b`, where `unit` is some unit's value.
 #[derive(Clone, Copy)]
 pub struct Affine {
@@ -279,11 +284,15 @@ impl Affine {
             }),
             Expr::Paren(p) => Affine::from_expression(&p.expr),
             Expr::Group(g) => Affine::from_expression(&g.expr),
-            Expr::Unary(u) if matches!(u.op, UnOp::Neg(_)) => {
-                scale(Affine::from_expression(&u.expr)?, Rational::new(-1, 1).ok_or_else(overflow)?)
-            }
+            Expr::Unary(u) if matches!(u.op, UnOp::Neg(_)) => scale(
+                Affine::from_expression(&u.expr)?,
+                Rational::new(-1, 1).ok_or_else(overflow)?,
+            ),
             Expr::Binary(bin) => {
-                let (l, r) = (Affine::from_expression(&bin.left)?, Affine::from_expression(&bin.right)?);
+                let (l, r) = (
+                    Affine::from_expression(&bin.left)?,
+                    Affine::from_expression(&bin.right)?,
+                );
                 match bin.op {
                     BinOp::Add(_) => Ok(Affine {
                         a: l.a.add(r.a).ok_or_else(overflow)?,
@@ -300,7 +309,9 @@ impl Affine {
                         Err(err("can't divide by an expression containing `x`"))
                     }
                     BinOp::Div(_) if r.b.is_zero() => Err(err("division by zero")),
-                    BinOp::Div(_) => scale(l, Rational::new(r.b.den, r.b.num).ok_or_else(overflow)?),
+                    BinOp::Div(_) => {
+                        scale(l, Rational::new(r.b.den, r.b.num).ok_or_else(overflow)?)
+                    }
                     _ => Err(err(
                         "only `+`, `-`, `*` and `/` are allowed in a unit definition",
                     )),
@@ -335,7 +346,10 @@ mod tests {
     fn to_f32_is_exact_for_huge_denominators() {
         // Just above and just below the midpoint between 0.5 and the next `f32`
         let den = 10_i128.pow(38);
-        assert_eq!(r(50000002980232238769531250000000000001, den).to_f32(), 0.50000006);
+        assert_eq!(
+            r(50000002980232238769531250000000000001, den).to_f32(),
+            0.50000006
+        );
         assert_eq!(r(50000002980232238769531249999999999999, den).to_f32(), 0.5);
         // Remainder is one less than an odd denominator
         assert_eq!(r(i128::MAX - 1, i128::MAX).to_f32(), 1.0);
@@ -344,7 +358,10 @@ mod tests {
     #[test]
     fn to_f32_rounds_long_ties_to_even() {
         // Tests case where something is exactly halfway between two `f32`s but takes more than 60 digits to write out
-        assert_eq!(r(16_777_219, 1 << 100).to_f32(), 8_388_610.0 / 2_f32.powi(99));
+        assert_eq!(
+            r(16_777_219, 1 << 100).to_f32(),
+            8_388_610.0 / 2_f32.powi(99)
+        );
     }
 
     #[test]
@@ -381,7 +398,16 @@ mod tests {
 
     #[test]
     fn from_f32_round_trips() {
-        for v in [0.0_f32, 1.0, -1.0, 0.1, 273.15, 1e-30, 1e30, f32::MIN_POSITIVE] {
+        for v in [
+            0.0_f32,
+            1.0,
+            -1.0,
+            0.1,
+            273.15,
+            1e-30,
+            1e30,
+            f32::MIN_POSITIVE,
+        ] {
             let exact = Rational::from_f32(v).unwrap();
             assert_eq!(exact.to_f32(), v, "{v}");
         }

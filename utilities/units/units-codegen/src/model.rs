@@ -1,12 +1,12 @@
 //! Framework for modeling the units.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
-use proc_macro2::Span;
-use quote::{ToTokens, format_ident};
-use syn::{Attribute, Ident};
 use crate::exponents::{Relation, solve_relations};
 use crate::parse::{Input, Op, Prefix, UnitDecl, UnitDef};
-use crate::rational::{Rational, Affine};
+use crate::rational::{Affine, Rational};
+use proc_macro2::Span;
+use quote::{ToTokens, format_ident};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use syn::{Attribute, Ident};
 
 /// Note: Exponents have a max so that `Exp` sums always fit in an `i8`.
 const MAX_EXP: i32 = 30;
@@ -114,16 +114,24 @@ struct Variant {
     compound: Option<Compound>,
 }
 
-fn error(span: Span, msg: impl std::fmt::Display) -> syn::Error { syn::Error::new(span, msg) }
+fn error(span: Span, msg: impl std::fmt::Display) -> syn::Error {
+    syn::Error::new(span, msg)
+}
 
 fn lower_first(s: &str) -> String {
     let mut chars = s.chars();
-    chars.next().map(|c| c.to_lowercase().chain(chars).collect()).unwrap_or_default()
+    chars
+        .next()
+        .map(|c| c.to_lowercase().chain(chars).collect())
+        .unwrap_or_default()
 }
 
 /// Prepends an SI prefix to a unit name (e.g., "Meters" to "Millimeters").
 fn prefixed(prefix: Option<&Prefix>, name: &str) -> String {
-    prefix.map_or_else(|| name.to_owned(), |p| format!("{}{}", p.name, lower_first(name)))
+    prefix.map_or_else(
+        || name.to_owned(),
+        |p| format!("{}{}", p.name, lower_first(name)),
+    )
 }
 
 pub fn op_symbol(op: Op) -> &'static str {
@@ -134,7 +142,12 @@ pub fn op_symbol(op: Op) -> &'static str {
 }
 
 /// Generates every variant of a unit that is not a product or quotient. One variant gets generated for each prefix.
-fn prefix_variants(unit: &UnitDecl, factor: Rational, offset: Rational, def_text: Option<String>) -> syn::Result<Vec<Variant>> {
+fn prefix_variants(
+    unit: &UnitDecl,
+    factor: Rational,
+    offset: Rational,
+    def_text: Option<String>,
+) -> syn::Result<Vec<Variant>> {
     let mut variants = vec![Variant {
         name: unit.name.clone(),
         symbol: unit.symbol.value(),
@@ -146,7 +159,10 @@ fn prefix_variants(unit: &UnitDecl, factor: Rational, offset: Rational, def_text
     }];
     for (word, prefix) in &unit.prefixes {
         variants.push(Variant {
-            name: Ident::new(&prefixed(Some(prefix), &unit.name.to_string()), unit.name.span()),
+            name: Ident::new(
+                &prefixed(Some(prefix), &unit.name.to_string()),
+                unit.name.span(),
+            ),
             symbol: format!("{}{}", prefix.symbol, unit.symbol.value()),
             factor: Rational::pow10(prefix.exp.into())
                 .and_then(|p| factor.mul(p))
@@ -163,7 +179,10 @@ fn prefix_variants(unit: &UnitDecl, factor: Rational, offset: Rational, def_text
 impl Model {
     pub fn scale_value(&self, s: ScaleRef) -> (Rational, Rational) {
         match s {
-            ScaleRef::Exp(e) => (Rational::pow10(e.into()).unwrap_or(Rational::ONE), Rational::ZERO),
+            ScaleRef::Exp(e) => (
+                Rational::pow10(e.into()).unwrap_or(Rational::ONE),
+                Rational::ZERO,
+            ),
             ScaleRef::NamedScale(i) => (self.named_scales[i].factor, self.named_scales[i].offset),
         }
     }
@@ -196,10 +215,7 @@ impl Model {
             let qi = model.quantities.len();
             let qname = decl.name.to_string();
             if qname == "Scalar" {
-                return Err(error(
-                    decl.name.span(),
-                    "`Scalar` is reserved `f32`",
-                ));
+                return Err(error(decl.name.span(), "`Scalar` is reserved `f32`"));
             }
             if quantity_index.insert(qname.clone(), qi).is_some() {
                 return Err(error(
@@ -217,7 +233,9 @@ impl Model {
 
             for unit in decl.units {
                 let variants = match &unit.def {
-                    UnitDef::Compound { op, lhs, rhs } => model.compound_variants(&unit, *op, lhs, rhs, &unit_names)?,
+                    UnitDef::Compound { op, lhs, rhs } => {
+                        model.compound_variants(&unit, *op, lhs, rhs, &unit_names)?
+                    }
                     UnitDef::Base => prefix_variants(&unit, Rational::ONE, Rational::ZERO, None)?,
                     UnitDef::Formula(expr) => {
                         let affine = Affine::from_expression(expr)?;
@@ -233,7 +251,16 @@ impl Model {
                     }
                 };
 
-                for Variant { name, symbol, factor, offset, attrs, def_text, compound } in variants {
+                for Variant {
+                    name,
+                    symbol,
+                    factor,
+                    offset,
+                    attrs,
+                    def_text,
+                    compound,
+                } in variants
+                {
                     let ui = model.units.len();
                     if unit_names.insert(name.to_string(), ui).is_some() {
                         return Err(error(
@@ -248,7 +275,10 @@ impl Model {
                                     name.span(),
                                     format!(
                                         "`{name}` and `{}` are both defined as `{} {} {}`",
-                                        model.units[other].name, model.units[lhs].name, op_symbol(compound.op), model.units[rhs].name
+                                        model.units[other].name,
+                                        model.units[lhs].name,
+                                        op_symbol(compound.op),
+                                        model.units[rhs].name
                                     ),
                                 ));
                             }
@@ -259,7 +289,9 @@ impl Model {
                             if e.abs() > MAX_EXP {
                                 return Err(error(
                                     name.span(),
-                                    format!("`{name}` is 10^{e}. Scales beyond 10^±{MAX_EXP} are not supported"),
+                                    format!(
+                                        "`{name}` is 10^{e}. Scales beyond 10^±{MAX_EXP} are not supported"
+                                    ),
                                 ));
                             }
                             ScaleRef::Exp(i8::try_from(e).unwrap_or_default())
@@ -344,7 +376,14 @@ impl Model {
     }
 
     /// Generates every variant of a unit that's defined as a product or quotient of two other units. One variant gets generated for each combination of left-hand and right-hand prefixes.
-    fn compound_variants(&self, unit: &UnitDecl, op: Op, lhs: &Ident, rhs: &Ident, unit_names: &HashMap<String, usize>) -> syn::Result<Vec<Variant>> {
+    fn compound_variants(
+        &self,
+        unit: &UnitDecl,
+        op: Op,
+        lhs: &Ident,
+        rhs: &Ident,
+        unit_names: &HashMap<String, usize>,
+    ) -> syn::Result<Vec<Variant>> {
         let find = |prefix: Option<&(Ident, &'static Prefix)>, id: &Ident| {
             let name = prefixed(prefix.map(|(_, p)| *p), &id.to_string());
             let span = prefix.map_or(id.span(), |(word, _)| word.span());
@@ -352,7 +391,12 @@ impl Model {
                 error(span, format!("unknown unit `{name}`. Units used in a product or quotient must be declared above it."))
             })?;
             if !self.units[ui].offset.is_zero() {
-                return Err(error(span, format!("`{name}` has an offset, so it cannot be used in a product or quotient")));
+                return Err(error(
+                    span,
+                    format!(
+                        "`{name}` has an offset, so it cannot be used in a product or quotient"
+                    ),
+                ));
             }
             Ok(ui)
         };
@@ -362,9 +406,14 @@ impl Model {
         let split = match op {
             Op::Mul => {
                 let rhs_symbol = &self.units[find(None, rhs)?].symbol;
-                name.strip_suffix(&rhs.to_string()).zip(symbol.strip_suffix(rhs_symbol.as_str())).map(|(n, s)| (n.len(), s.len()))
+                name.strip_suffix(&rhs.to_string())
+                    .zip(symbol.strip_suffix(rhs_symbol.as_str()))
+                    .map(|(n, s)| (n.len(), s.len()))
             }
-            Op::Div => name.find("Per").zip(symbol.find('/')).map(|(n, s)| (n + "Per".len(), s + "/".len())),
+            Op::Div => name
+                .find("Per")
+                .zip(symbol.find('/'))
+                .map(|(n, s)| (n + "Per".len(), s + "/".len())),
         };
 
         let mut variants = Vec::new();
@@ -373,10 +422,17 @@ impl Model {
             let (mut base_name, mut base_symbol) = (name.clone(), symbol.clone());
             if let Some((word, prefix)) = rhs_prefix {
                 let Some((n, s)) = split else {
-                    return Err(error(word.span(), match op {
-                        Op::Mul => "right-hand prefixes can only be generated for products if the name and symbol end with the right-hand unit (e.g., `OhmMeters \"Ω⋅m\" = Ohms * Meters`)",
-                        Op::Div => "denominator prefixes can only be generated for units with `Per` in the name and a symbol with `/` in it (e.g., `OhmsPerMeter \"Ω/m\"`)",
-                    }));
+                    return Err(error(
+                        word.span(),
+                        match op {
+                            Op::Mul => {
+                                "right-hand prefixes can only be generated for products if the name and symbol end with the right-hand unit (e.g., `OhmMeters \"Ω⋅m\" = Ohms * Meters`)"
+                            }
+                            Op::Div => {
+                                "denominator prefixes can only be generated for units with `Per` in the name and a symbol with `/` in it (e.g., `OhmsPerMeter \"Ω/m\"`)"
+                            }
+                        },
+                    ));
                 };
                 base_name = format!("{}{}", &name[..n], prefixed(Some(prefix), &name[n..]));
                 base_symbol = format!("{}{}{}", &symbol[..s], prefix.symbol, &symbol[s..]);
@@ -392,9 +448,14 @@ impl Model {
                 variants.push(Variant {
                     name: Ident::new(&prefixed(prefix, &base_name), unit.name.span()),
                     symbol: format!("{}{base_symbol}", prefix.map_or("", |p| p.symbol)),
-                    factor: factor.ok_or_else(|| error(unit.name.span(), "the unit's factor overflows"))?,
+                    factor: factor
+                        .ok_or_else(|| error(unit.name.span(), "the unit's factor overflows"))?,
                     offset: Rational::ZERO,
-                    attrs: if variants.is_empty() { unit.attrs.clone() } else { Vec::new() },
+                    attrs: if variants.is_empty() {
+                        unit.attrs.clone()
+                    } else {
+                        Vec::new()
+                    },
                     def_text: None,
                     compound: Some(Compound { op, lhs, rhs }),
                 });
@@ -403,16 +464,22 @@ impl Model {
         Ok(variants)
     }
 
-    fn build_dim_rules(&mut self, relations: &[crate::parse::RelationDecl], quantity_index: &HashMap<String, usize>) -> syn::Result<()> {
+    fn build_dim_rules(
+        &mut self,
+        relations: &[crate::parse::RelationDecl],
+        quantity_index: &HashMap<String, usize>,
+    ) -> syn::Result<()> {
         // See docs on DimRule
         let mut rules: BTreeMap<(Op, usize, usize), (Option<usize>, String)> = BTreeMap::new();
-        let mut add = |op: Op, lhs: usize, rhs: usize, out: Option<usize>, span: Span, text: &str| {
+        let mut add = |op: Op,
+                       lhs: usize,
+                       rhs: usize,
+                       out: Option<usize>,
+                       span: Span,
+                       text: &str| {
             match rules.get(&(op, lhs, rhs)) {
                 Some((existing, _)) if *existing == out => Ok(()),
-                Some((_, prev)) => Err(error(
-                    span,
-                    format!("`{text}` conflicts with `{prev}`."),
-                )),
+                Some((_, prev)) => Err(error(span, format!("`{text}` conflicts with `{prev}`."))),
                 None => {
                     rules.insert((op, lhs, rhs), (out, text.to_owned()));
                     Ok(())
@@ -422,7 +489,10 @@ impl Model {
 
         for r in relations {
             let find = |id: &Ident| {
-                quantity_index.get(&id.to_string()).copied().ok_or_else(|| error(id.span(), format!("unknown quantity `{id}`")))
+                quantity_index
+                    .get(&id.to_string())
+                    .copied()
+                    .ok_or_else(|| error(id.span(), format!("unknown quantity `{id}`")))
             };
             let (out, lhs, rhs) = (find(&r.out)?, find(&r.lhs)?, find(&r.rhs)?);
             let text = format!("{} = {} {} {}", r.out, r.lhs, op_symbol(r.op), r.rhs);
@@ -459,7 +529,9 @@ impl Model {
         }
 
         for u in &self.units {
-            let Some(Compound { op, lhs, rhs }) = u.compound else { continue };
+            let Some(Compound { op, lhs, rhs }) = u.compound else {
+                continue;
+            };
             let (lhs, rhs) = (self.units[lhs].quantity, self.units[rhs].quantity);
             if !matches!(rules.get(&(op, lhs, rhs)), Some((Some(out), _)) if *out == u.quantity) {
                 let [out, lhs, rhs] = [u.quantity, lhs, rhs].map(|q| &self.quantities[q].name);
@@ -467,19 +539,35 @@ impl Model {
                     Op::Mul => '*',
                     Op::Div => '/',
                 };
-                return Err(error(u.name.span(), format!("`{}` needs `relation {out} = {lhs} {op} {rhs};`", u.name)));
+                return Err(error(
+                    u.name.span(),
+                    format!("`{}` needs `relation {out} = {lhs} {op} {rhs};`", u.name),
+                ));
             }
         }
 
-        self.dim_rules = rules.into_iter().map(|((op, lhs, rhs), (out, _))| DimRule { op, lhs, rhs, out }).collect();
+        self.dim_rules = rules
+            .into_iter()
+            .map(|((op, lhs, rhs), (out, _))| DimRule { op, lhs, rhs, out })
+            .collect();
         Ok(())
     }
 
     /// Function that works out the exponents of each quantity. You must call `build_dim_rules` before this (it checks that the relations only use quantities that exist).
-    fn build_exponents(&mut self, relations: &[crate::parse::RelationDecl], quantity_index: &HashMap<String, usize>) -> syn::Result<()> {
+    fn build_exponents(
+        &mut self,
+        relations: &[crate::parse::RelationDecl],
+        quantity_index: &HashMap<String, usize>,
+    ) -> syn::Result<()> {
         let index = |id: &Ident| quantity_index[&id.to_string()];
-        let solvable: Vec<Relation> = relations.iter()
-            .map(|r| Relation { out: index(&r.out), op: r.op, lhs: index(&r.lhs), rhs: index(&r.rhs) })
+        let solvable: Vec<Relation> = relations
+            .iter()
+            .map(|r| Relation {
+                out: index(&r.out),
+                op: r.op,
+                lhs: index(&r.lhs),
+                rhs: index(&r.rhs),
+            })
             .collect();
         self.exponents = solve_relations(self.quantities.len(), &solvable).map_err(|i| {
             error(relations[i].out.span(), "couldn't work out the dimensions of these quantities from this relation and the ones above it")
@@ -490,10 +578,18 @@ impl Model {
             let same = if self.exponents[qi].iter().all(|&e| e == 0) {
                 Some("f32".to_owned())
             } else {
-                (0..qi).find(|&other| self.exponents[other] == self.exponents[qi]).map(|other| self.quantities[other].name.to_string())
+                (0..qi)
+                    .find(|&other| self.exponents[other] == self.exponents[qi])
+                    .map(|other| self.quantities[other].name.to_string())
             };
             if let Some(same) = same {
-                return Err(error(q.name.span(), format!("the relations make `{}` have the same dimension as `{same}`", q.name)));
+                return Err(error(
+                    q.name.span(),
+                    format!(
+                        "the relations make `{}` have the same dimension as `{same}`",
+                        q.name
+                    ),
+                ));
             }
         }
         Ok(())
@@ -515,7 +611,11 @@ impl Model {
                 exps.insert(e);
             }
         }
-        let scales: Vec<ScaleRef> = exps.into_iter().map(ScaleRef::Exp).chain((0..self.named_scales.len()).map(ScaleRef::NamedScale)).collect();
+        let scales: Vec<ScaleRef> = exps
+            .into_iter()
+            .map(ScaleRef::Exp)
+            .chain((0..self.named_scales.len()).map(ScaleRef::NamedScale))
+            .collect();
 
         for &lhs in &scales {
             for &rhs in &scales {
@@ -539,12 +639,16 @@ impl Model {
                             // At most one of these isn't zero at this point.
                             let offset = if ol.is_zero() { or } else { ol };
                             p.and_then(|p| match p.pow10_exponent() {
-                                _ if !offset.is_zero() => named_scale_index.get(&(p, offset)).map(|&i| ScaleRef::NamedScale(i)),
+                                _ if !offset.is_zero() => named_scale_index
+                                    .get(&(p, offset))
+                                    .map(|&i| ScaleRef::NamedScale(i)),
                                 Some(e) if e.abs() <= 2 * MAX_EXP => {
                                     i8::try_from(e).ok().map(ScaleRef::Exp)
                                 }
                                 Some(_) => None,
-                                None => named_scale_index.get(&(p, Rational::ZERO)).map(|&i| ScaleRef::NamedScale(i)),
+                                None => named_scale_index
+                                    .get(&(p, Rational::ZERO))
+                                    .map(|&i| ScaleRef::NamedScale(i)),
                             })
                         }
                     };

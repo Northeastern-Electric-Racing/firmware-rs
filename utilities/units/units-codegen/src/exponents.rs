@@ -44,14 +44,18 @@ type Exponents = Vec<(Kind, i32)>;
 ///
 /// If a relation can't be solved, this returns its index as an error.
 pub fn solve_relations(quantities: usize, relations: &[Relation]) -> Result<Vec<Vec<i32>>, usize> {
-    let mut exponents: Vec<Vec<i32>> = (0..quantities).map(|q| (0..quantities).map(|b| i32::from(q == b)).collect()).collect();
+    let mut exponents: Vec<Vec<i32>> = (0..quantities)
+        .map(|q| (0..quantities).map(|b| i32::from(q == b)).collect())
+        .collect();
     for (i, r) in relations.iter().enumerate() {
         let sign = match r.op {
             Op::Mul => 1,
             Op::Div => -1,
         };
         // Exponents of `(lhs op rhs) / out`. These need to all be zero.
-        let ratio: Vec<i32> = (0..quantities).map(|b| exponents[r.lhs][b] + sign * exponents[r.rhs][b] - exponents[r.out][b]).collect();
+        let ratio: Vec<i32> = (0..quantities)
+            .map(|b| exponents[r.lhs][b] + sign * exponents[r.rhs][b] - exponents[r.out][b])
+            .collect();
         if ratio.iter().all(|&e| e == 0) {
             continue;
         }
@@ -64,8 +68,13 @@ pub fn solve_relations(quantities: usize, relations: &[Relation]) -> Result<Vec<
             }
         }
     }
-    let bases: Vec<usize> = (0..quantities).filter(|&b| exponents.iter().any(|q| q[b] != 0)).collect();
-    Ok(exponents.iter().map(|q| bases.iter().map(|&b| q[b]).collect()).collect())
+    let bases: Vec<usize> = (0..quantities)
+        .filter(|&b| exponents.iter().any(|q| q[b] != 0))
+        .collect();
+    Ok(exponents
+        .iter()
+        .map(|q| bases.iter().map(|&b| q[b]).collect())
+        .collect())
 }
 
 /// Returns the exponent of each prime factor of `r`. A factor of 5 is counted as `10 / 2`, so powers of ten will only have an exponent for 10.
@@ -105,19 +114,36 @@ fn digits(exponents: &Exponents) -> Vec<(i32, TokenStream)> {
         for i in 0..count {
             let digit = (rest + 1).rem_euclid(3) - 1;
             rest = (rest - digit) / 3;
-            out.push((digit, if i + 1 == count { end.clone() } else { TokenStream::new() }));
+            out.push((
+                digit,
+                if i + 1 == count {
+                    end.clone()
+                } else {
+                    TokenStream::new()
+                },
+            ));
         }
-        assert_eq!(rest, 0, "an exponent of {exponent} doesn't fit in {count} digits. You can add more digits at the top of `units-codegen/src/exponents.rs`.");
+        assert_eq!(
+            rest, 0,
+            "an exponent of {exponent} doesn't fit in {count} digits. You can add more digits at the top of `units-codegen/src/exponents.rs`."
+        );
     }
     out
 }
 
 /// Generates an `Exponents` type. This leaves off any exponents at the end that are zero.
 fn exponents_tokens(digits: &[(i32, TokenStream)]) -> TokenStream {
-    let len = digits.iter().rposition(|&(digit, _)| digit != 0).map_or(0, |last| {
-        // Lists can only end after the last digit of an exponent.
-        last + 1 + digits[last..].iter().position(|(_, end)| !end.is_empty()).unwrap_or(0)
-    });
+    let len = digits
+        .iter()
+        .rposition(|&(digit, _)| digit != 0)
+        .map_or(0, |last| {
+            // Lists can only end after the last digit of an exponent.
+            last + 1
+                + digits[last..]
+                    .iter()
+                    .position(|(_, end)| !end.is_empty())
+                    .unwrap_or(0)
+        });
     let digits = digits[..len].iter().map(|(digit, end)| {
         let name = match digit {
             -1 => quote!(N),
@@ -133,7 +159,12 @@ fn exponents_tokens(digits: &[(i32, TokenStream)]) -> TokenStream {
 type Entry = (Vec<(i32, TokenStream)>, TokenStream);
 
 /// Generates the search tree for `entries`. The entries must all start with the same digits up to `depth`. Appends the nodes to `nodes`, and returns the root.
-fn tree_tokens(prefix: &str, entries: &[&Entry], depth: usize, nodes: &mut Vec<TokenStream>) -> TokenStream {
+fn tree_tokens(
+    prefix: &str,
+    entries: &[&Entry],
+    depth: usize,
+    nodes: &mut Vec<TokenStream>,
+) -> TokenStream {
     match entries {
         // The root always needs a node (even if there's only one entry) because the `units` crate refers to it by name.
         [] if depth > 0 => return quote!(crate::exponents::Miss),
@@ -144,10 +175,18 @@ fn tree_tokens(prefix: &str, entries: &[&Entry], depth: usize, nodes: &mut Vec<T
         _ => {}
     }
     let [n, z, p] = [-1, 0, 1].map(|digit| {
-        let matching: Vec<&Entry> = entries.iter().copied().filter(|(digits, _)| digits[depth].0 == digit).collect();
+        let matching: Vec<&Entry> = entries
+            .iter()
+            .copied()
+            .filter(|(digits, _)| digits[depth].0 == digit)
+            .collect();
         tree_tokens(prefix, &matching, depth + 1, nodes)
     });
-    let name = if depth == 0 { format_ident!("{prefix}Root") } else { format_ident!("{prefix}{}", nodes.len()) };
+    let name = if depth == 0 {
+        format_ident!("{prefix}Root")
+    } else {
+        format_ident!("{prefix}{}", nodes.len())
+    };
     nodes.push(quote!(crate::exponents::node!(#name: #n, #z, #p);));
     quote!(#name)
 }
@@ -166,7 +205,13 @@ pub fn exponent_tokens(
     let bases = m.exponents.first().map_or(0, Vec::len);
     let scalar = (None, vec![0; bases]);
     let dims: Vec<Entry> = std::iter::once(scalar)
-        .chain(m.exponents.iter().cloned().enumerate().map(|(q, e)| (Some(q), e)))
+        .chain(
+            m.exponents
+                .iter()
+                .cloned()
+                .enumerate()
+                .map(|(q, e)| (Some(q), e)),
+        )
         .map(|(q, exponents)| {
             let digits = digits(&exponents.into_iter().map(|e| (DIMENSION, e)).collect());
             let (path, exponents) = (dim_path(q), exponents_tokens(&digits));
@@ -178,7 +223,8 @@ pub fn exponent_tokens(
         .collect();
 
     // Each scale gets an exponent for every offset and prime factor that any of the scales use.
-    let values: Vec<(ScaleRef, BTreeMap<i128, i32>, Rational)> = scales.iter()
+    let values: Vec<(ScaleRef, BTreeMap<i128, i32>, Rational)> = scales
+        .iter()
         .map(|&s| match s {
             // Results can have bigger powers of ten than what fits in a `Rational`, so this doesn't use `scale_value`.
             ScaleRef::Exp(e) => (s, BTreeMap::from([(10, i32::from(e))]), Rational::ZERO),
@@ -194,15 +240,25 @@ pub fn exponent_tokens(
             offsets.push(offset);
         }
     }
-    let primes: BTreeSet<i128> = values.iter().flat_map(|(_, factors, _)| factors.keys().copied()).filter(|&p| p != 10).collect();
+    let primes: BTreeSet<i128> = values
+        .iter()
+        .flat_map(|(_, factors, _)| factors.keys().copied())
+        .filter(|&p| p != 10)
+        .collect();
     let mut found_scales: Vec<Entry> = Vec::new();
     for (s, factors, offset) in &values {
         let exponent = |p: i128| factors.get(&p).copied().unwrap_or(0);
         // The power of ten goes first because it's the only one that isn't zero for most scales. This keeps the lists short.
-        let digits = digits(&std::iter::once((TEN, exponent(10)))
-            .chain(offsets.iter().map(|o| (Kind::Offset, i32::from(o == offset))))
-            .chain(primes.iter().map(|&p| (PRIME, exponent(p))))
-            .collect());
+        let digits = digits(
+            &std::iter::once((TEN, exponent(10)))
+                .chain(
+                    offsets
+                        .iter()
+                        .map(|o| (Kind::Offset, i32::from(o == offset))),
+                )
+                .chain(primes.iter().map(|&p| (PRIME, exponent(p))))
+                .collect(),
+        );
         let (path, exponents) = (scale_path(*s), exponents_tokens(&digits));
         impls.extend(quote! {
             impl crate::internal::Scale for #path { type Exponents = #exponents; }
@@ -215,7 +271,12 @@ pub fn exponent_tokens(
 
     let mut nodes = Vec::new();
     tree_tokens("Dim", &dims.iter().collect::<Vec<_>>(), 0, &mut nodes);
-    tree_tokens("Scale", &found_scales.iter().collect::<Vec<_>>(), 0, &mut nodes);
+    tree_tokens(
+        "Scale",
+        &found_scales.iter().collect::<Vec<_>>(),
+        0,
+        &mut nodes,
+    );
     quote! {
         #impls
 
@@ -235,35 +296,86 @@ mod tests {
     fn relations_are_solved_in_terms_of_the_first_quantities() {
         // Voltage, Current, Resistance, Power, Conductance
         let relations = [
-            Relation { out: 0, op: Op::Mul, lhs: 1, rhs: 2 },
-            Relation { out: 3, op: Op::Mul, lhs: 0, rhs: 1 },
-            Relation { out: 4, op: Op::Div, lhs: 1, rhs: 0 },
+            Relation {
+                out: 0,
+                op: Op::Mul,
+                lhs: 1,
+                rhs: 2,
+            },
+            Relation {
+                out: 3,
+                op: Op::Mul,
+                lhs: 0,
+                rhs: 1,
+            },
+            Relation {
+                out: 4,
+                op: Op::Div,
+                lhs: 1,
+                rhs: 0,
+            },
         ];
-        assert_eq!(solve_relations(5, &relations), Ok(vec![vec![1, 0], vec![0, 1], vec![1, -1], vec![1, 1], vec![-1, 1]]));
+        assert_eq!(
+            solve_relations(5, &relations),
+            Ok(vec![
+                vec![1, 0],
+                vec![0, 1],
+                vec![1, -1],
+                vec![1, 1],
+                vec![-1, 1]
+            ])
+        );
     }
 
     #[test]
     fn redundant_relations_do_not_change_anything() {
         let relations = [
-            Relation { out: 0, op: Op::Mul, lhs: 1, rhs: 2 },
-            Relation { out: 1, op: Op::Div, lhs: 0, rhs: 2 },
+            Relation {
+                out: 0,
+                op: Op::Mul,
+                lhs: 1,
+                rhs: 2,
+            },
+            Relation {
+                out: 1,
+                op: Op::Div,
+                lhs: 0,
+                rhs: 2,
+            },
         ];
-        assert_eq!(solve_relations(3, &relations), solve_relations(3, &relations[..1]));
+        assert_eq!(
+            solve_relations(3, &relations),
+            solve_relations(3, &relations[..1])
+        );
     }
 
     #[test]
     fn unsolvable_relation_is_an_error() {
         // This would make `1` equal to `0² / 2²`, and then `0² = 2²`, which doesn't mean `0 = 2`.
         let relations = [
-            Relation { out: 1, op: Op::Mul, lhs: 0, rhs: 0 },
-            Relation { out: 1, op: Op::Mul, lhs: 2, rhs: 2 },
+            Relation {
+                out: 1,
+                op: Op::Mul,
+                lhs: 0,
+                rhs: 0,
+            },
+            Relation {
+                out: 1,
+                op: Op::Mul,
+                lhs: 2,
+                rhs: 2,
+            },
         ];
         assert_eq!(solve_relations(3, &relations), Err(1));
     }
 
     #[test]
     fn factorize_handles_tens_separately() {
-        let factors = |num, den| factorize(Rational::new(num, den).unwrap()).into_iter().collect::<Vec<_>>();
+        let factors = |num, den| {
+            factorize(Rational::new(num, den).unwrap())
+                .into_iter()
+                .collect::<Vec<_>>()
+        };
         assert_eq!(factors(1, 1), []);
         assert_eq!(factors(1, 1000), [(10, -3)]);
         assert_eq!(factors(3600, 1), [(2, 2), (3, 2), (10, 2)]);
@@ -273,12 +385,20 @@ mod tests {
 
     #[test]
     fn digits_are_balanced_ternary() {
-        let values = |exponent| digits(&vec![(DIMENSION, exponent)]).into_iter().map(|(d, _)| d).collect::<Vec<_>>();
+        let values = |exponent| {
+            digits(&vec![(DIMENSION, exponent)])
+                .into_iter()
+                .map(|(d, _)| d)
+                .collect::<Vec<_>>()
+        };
         assert_eq!(values(0), [0, 0, 0]);
         assert_eq!(values(2), [-1, 1, 0]);
         assert_eq!(values(-3), [0, -1, 0]);
         for exponent in -13..=13 {
-            assert_eq!(values(exponent).iter().rev().fold(0, |n, d| n * 3 + d), exponent);
+            assert_eq!(
+                values(exponent).iter().rev().fold(0, |n, d| n * 3 + d),
+                exponent
+            );
         }
     }
 }

@@ -91,8 +91,20 @@ impl UnitDef {
             && let (Some(lhs), Some(rhs)) = (unit_name(&binary.left), unit_name(&binary.right))
         {
             match binary.op {
-                BinOp::Mul(_) => return UnitDef::Compound { op: Op::Mul, lhs, rhs },
-                BinOp::Div(_) => return UnitDef::Compound { op: Op::Div, lhs, rhs },
+                BinOp::Mul(_) => {
+                    return UnitDef::Compound {
+                        op: Op::Mul,
+                        lhs,
+                        rhs,
+                    };
+                }
+                BinOp::Div(_) => {
+                    return UnitDef::Compound {
+                        op: Op::Div,
+                        lhs,
+                        rhs,
+                    };
+                }
                 _ => {}
             }
         }
@@ -170,7 +182,10 @@ impl Parse for Input {
                 return Err(lookahead.error());
             }
         }
-        Ok(Input { quantities, relations })
+        Ok(Input {
+            quantities,
+            relations,
+        })
     }
 }
 
@@ -204,7 +219,14 @@ impl Parse for UnitDecl {
             }
         }
         input.parse::<Token![;]>()?;
-        Ok(UnitDecl { attrs, name, symbol, def, prefixes, rhs_prefixes })
+        Ok(UnitDecl {
+            attrs,
+            name,
+            symbol,
+            def,
+            prefixes,
+            rhs_prefixes,
+        })
     }
 }
 
@@ -212,21 +234,27 @@ impl Parse for UnitDecl {
 fn parse_prefixes(input: ParseStream) -> syn::Result<Vec<(Ident, &'static Prefix)>> {
     if input.peek(kw::all) {
         let all = input.parse::<kw::all>()?;
-        return Ok(PREFIXES.iter().map(|p| (Ident::new(p.word, all.span), p)).collect());
+        return Ok(PREFIXES
+            .iter()
+            .map(|p| (Ident::new(p.word, all.span), p))
+            .collect());
     }
     let list;
     bracketed!(list in input);
-    Punctuated::<Ident, Token![,]>::parse_terminated(&list)?.into_iter().map(|word| {
-        let Some(p) = PREFIXES.iter().find(|p| word == p.word) else {
-            let known: Vec<_> = PREFIXES.iter().map(|p| p.word).collect();
-            return Err(syn::Error::new(
-                word.span(),
-                format!(
-                    "unknown SI prefix `{word}`. Expected one of: {}",
-                    known.join(", ")
-                ),
-            ));
-        };
-        Ok((word, p))
-    }).collect()
+    Punctuated::<Ident, Token![,]>::parse_terminated(&list)?
+        .into_iter()
+        .map(|word| {
+            let Some(p) = PREFIXES.iter().find(|p| word == p.word) else {
+                let known: Vec<_> = PREFIXES.iter().map(|p| p.word).collect();
+                return Err(syn::Error::new(
+                    word.span(),
+                    format!(
+                        "unknown SI prefix `{word}`. Expected one of: {}",
+                        known.join(", ")
+                    ),
+                ));
+            };
+            Ok((word, p))
+        })
+        .collect()
 }

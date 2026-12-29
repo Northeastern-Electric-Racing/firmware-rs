@@ -13,14 +13,25 @@ use crate::rational::Rational;
 
 /// Returns a vec of `(filename, contents)` elements, where each element is a generated file. The first element is the root module.
 pub fn emit(m: &Model) -> Vec<(String, TokenStream)> {
-    let by_scale: Vec<Vec<usize>> = (0..m.quantities.len()).map(|qi| units_by_scale(m, qi)).collect();
+    let by_scale: Vec<Vec<usize>> = (0..m.quantities.len())
+        .map(|qi| units_by_scale(m, qi))
+        .collect();
     let dims = (0..m.quantities.len()).map(|qi| dim_tokens(m, qi));
     let named_scales = (0..m.named_scales.len()).map(|i| named_scale_tokens(m, i));
-    let modules: Vec<Ident> = m.quantities.iter().map(|q| format_ident!("{}", snake(&q.name))).collect();
+    let modules: Vec<Ident> = m
+        .quantities
+        .iter()
+        .map(|q| format_ident!("{}", snake(&q.name)))
+        .collect();
     let dim_table = dim_table_tokens(m);
     let scale_table = scale_table_tokens(m);
     let named_fallbacks = named_fallback_tokens(m);
-    let exponents = exponent_tokens(m, &result_scales(m), |q| dim_path(m, q), |s| scale_path(m, s));
+    let exponents = exponent_tokens(
+        m,
+        &result_scales(m),
+        |q| dim_path(m, q),
+        |s| scale_path(m, s),
+    );
 
     let root = quote! {
         #(mod #modules;)*
@@ -29,9 +40,9 @@ pub fn emit(m: &Model) -> Vec<(String, TokenStream)> {
         mod f32_ext;
         pub use f32_ext::F32Ext;
 
-        /// Module containing dimension marker types. 
-        /// 
-        /// You do not need to use these directly. They are just for error messages and the type solver. 
+        /// Module containing dimension marker types.
+        ///
+        /// You do not need to use these directly. They are just for error messages and the type solver.
         /// They include some nice docs showing all the individual units for each dimension though, in case you want to see that.
         pub mod dim {
             pub use crate::internal::{Dimension, Scalar};
@@ -39,7 +50,7 @@ pub fn emit(m: &Model) -> Vec<(String, TokenStream)> {
         }
 
         /// Module containig all the different scales used in this crate.
-        /// 
+        ///
         /// Most scales are just the standard SI scales (`Exp` and `ExpNeg`). However, there's also some special scales for weird imperial units.
         pub mod scale {
             pub use crate::internal::{Exp, ExpNeg, Scale};
@@ -54,15 +65,25 @@ pub fn emit(m: &Model) -> Vec<(String, TokenStream)> {
 
     let quantities = modules.iter().enumerate().map(|(qi, module)| {
         let quantity_trait = quantity_trait_tokens(m, qi, &by_scale[qi]);
-        let units = m.units.iter().filter(|u| u.quantity == qi).map(|u| unit_tokens(m, u, &by_scale[qi]));
-        (module.to_string(), quote! {
-            use super::*;
-            #quantity_trait
-            #(#units)*
-        })
+        let units = m
+            .units
+            .iter()
+            .filter(|u| u.quantity == qi)
+            .map(|u| unit_tokens(m, u, &by_scale[qi]));
+        (
+            module.to_string(),
+            quote! {
+                use super::*;
+                #quantity_trait
+                #(#units)*
+            },
+        )
     });
     let f32_ext = ("f32_ext".to_owned(), f32_ext_tokens(m, &by_scale));
-    std::iter::once(("mod".to_owned(), root)).chain(quantities).chain([f32_ext]).collect()
+    std::iter::once(("mod".to_owned(), root))
+        .chain(quantities)
+        .chain([f32_ext])
+        .collect()
 }
 
 /// Generates the `F32Ext` trait, which has one method per unit (e.g., `12.0_f32.volts()`). `by_scale` must have the units of every quantity.
@@ -127,18 +148,34 @@ fn dim_path(m: &Model, q: Option<usize>) -> TokenStream {
 ///
 /// If any units are defined as a product/quotient of these two quantities, this looks at the exact units being combined. If that wouldn't
 /// change anything (because all of the units already have the scale you'd normally get), this just forwards to `MulScale`/`DivScale`.
-fn scale_of_tokens(m: &Model, rows: &HashMap<(Op, ScaleRef, ScaleRef), ScaleRef>, op: Op, l: Option<usize>, r: usize) -> TokenStream {
+fn scale_of_tokens(
+    m: &Model,
+    rows: &HashMap<(Op, ScaleRef, ScaleRef), ScaleRef>,
+    op: Op,
+    l: Option<usize>,
+    r: usize,
+) -> TokenStream {
     let (lp, rp) = (dim_path(m, l), dim_path(m, Some(r)));
     let (scale_of, by_scale) = match op {
-        Op::Mul => (quote!(crate::internal::MulScaleOf), quote!(crate::internal::MulScale)),
-        Op::Div => (quote!(crate::internal::DivScaleOf), quote!(crate::internal::DivScale)),
+        Op::Mul => (
+            quote!(crate::internal::MulScaleOf),
+            quote!(crate::internal::MulScale),
+        ),
+        Op::Div => (
+            quote!(crate::internal::DivScaleOf),
+            quote!(crate::internal::DivScale),
+        ),
     };
-    let exact: HashMap<(usize, usize), ScaleRef> = m.units.iter()
+    let exact: HashMap<(usize, usize), ScaleRef> = m
+        .units
+        .iter()
         .filter_map(|u| Some((u.compound.filter(|c| c.op == op)?, u.scale)))
         .flat_map(|(compound, scale)| compound.operands().map(move |operands| (operands, scale)))
         .filter(|&((a, b), scale)| {
             let (a, b) = (&m.units[a], &m.units[b]);
-            Some(a.quantity) == l && b.quantity == r && rows.get(&(op, a.scale, b.scale)) != Some(&scale)
+            Some(a.quantity) == l
+                && b.quantity == r
+                && rows.get(&(op, a.scale, b.scale)) != Some(&scale)
         })
         .collect();
     let Some(l) = l.filter(|_| !exact.is_empty()) else {
@@ -149,7 +186,10 @@ fn scale_of_tokens(m: &Model, rows: &HashMap<(Op, ScaleRef, ScaleRef), ScaleRef>
     let mut out = TokenStream::new();
     for &lhs in &m.quantities[l].units {
         for &rhs in &m.quantities[r].units {
-            let (a, b) = (scale_path(m, m.units[lhs].scale), scale_path(m, m.units[rhs].scale));
+            let (a, b) = (
+                scale_path(m, m.units[lhs].scale),
+                scale_path(m, m.units[rhs].scale),
+            );
             let scale = exact.get(&(lhs, rhs)).map_or_else(
                 || quote!(<#a as #by_scale<#b>>::Output),
                 |&s| scale_path(m, s),
@@ -164,7 +204,11 @@ fn scale_of_tokens(m: &Model, rows: &HashMap<(Op, ScaleRef, ScaleRef), ScaleRef>
 
 /// Generate `MulDimension`, `DivDimension`, `MulScaleOf`, `DivScaleOf`, and `CombineDim` for every pair of operand quantities.
 fn dim_table_tokens(m: &Model) -> TokenStream {
-    let rules: HashMap<(Op, usize, usize), Option<usize>> = m.dim_rules.iter().map(|r| ((r.op, r.lhs, r.rhs), r.out)).collect();
+    let rules: HashMap<(Op, usize, usize), Option<usize>> = m
+        .dim_rules
+        .iter()
+        .map(|r| ((r.op, r.lhs, r.rhs), r.out))
+        .collect();
     let rows = scale_rows(m);
     let mut out = TokenStream::new();
     for l in operand_dims(m) {
@@ -205,7 +249,10 @@ fn dim_table_tokens(m: &Model) -> TokenStream {
 
 /// Returns `Model::scale_rows` as a map of `(op, lhs, rhs)` to `out`.
 fn scale_rows(m: &Model) -> HashMap<(Op, ScaleRef, ScaleRef), ScaleRef> {
-    m.scale_rows.iter().map(|r| ((r.op, r.lhs, r.rhs), r.out)).collect()
+    m.scale_rows
+        .iter()
+        .map(|r| ((r.op, r.lhs, r.rhs), r.out))
+        .collect()
 }
 
 /// Generate `MulScale`, `DivScale`, and `CombineScale` for every pair of operand scales.
@@ -241,13 +288,20 @@ fn scale_table_tokens(m: &Model) -> TokenStream {
 
 /// Returns every scale that a unit or an operation between two units can have.
 fn result_scales(m: &Model) -> BTreeSet<ScaleRef> {
-    m.operand_scales.iter().copied().chain(m.scale_rows.iter().map(|r| r.out)).collect()
+    m.operand_scales
+        .iter()
+        .copied()
+        .chain(m.scale_rows.iter().map(|r| r.out))
+        .collect()
 }
 
 fn named_fallback_tokens(m: &Model) -> TokenStream {
     let scales = result_scales(m);
-    let declared: HashMap<(usize, ScaleRef), &Ident> =
-        m.units.iter().map(|u| ((u.quantity, u.scale), &u.name)).collect();
+    let declared: HashMap<(usize, ScaleRef), &Ident> = m
+        .units
+        .iter()
+        .map(|u| ((u.quantity, u.scale), &u.name))
+        .collect();
     let named = |q: Option<usize>, s: ScaleRef| match q {
         Some(q) => declared.get(&(q, s)).map(|name| quote!(crate::#name)),
         None => (s == ScaleRef::Exp(0)).then(|| quote!(f32)),
@@ -260,7 +314,8 @@ fn named_fallback_tokens(m: &Model) -> TokenStream {
                 // For scales like `OhmsPerMillimeterScale`, other quantities should just use the normal version of the scale (`Exp<3>`).
                 let canonical = m.canonical_scale(s);
                 let (sp, cp) = (scale_path(m, s), scale_path(m, canonical));
-                let ty = named(q, canonical).unwrap_or_else(|| quote!(crate::unknown::UnknownUnit<#d, #cp>));
+                let ty = named(q, canonical)
+                    .unwrap_or_else(|| quote!(crate::unknown::UnknownUnit<#d, #cp>));
                 out.extend(quote! {
                     impl crate::internal::Named<#sp> for #d {
                         type T = #ty;
@@ -290,11 +345,9 @@ fn named_fallback_tokens(m: &Model) -> TokenStream {
 /// Get a vec of quantity `qi`'s units.
 fn units_by_scale(m: &Model, qi: usize) -> Vec<usize> {
     let mut units = m.quantities[qi].units.clone();
-    units.sort_by(|&a, &b| {
-        match m.units[b].factor.div(m.units[a].factor) {
-            Some(r) => r.num.cmp(&r.den),
-            None => Ordering::Equal,
-        }
+    units.sort_by(|&a, &b| match m.units[b].factor.div(m.units[a].factor) {
+        Some(r) => r.num.cmp(&r.den),
+        None => Ordering::Equal,
     });
     units
 }
@@ -307,10 +360,7 @@ fn snake(name: &Ident) -> String {
 /// Returns `as_...` and `into_...` names for unit `u`.
 fn conversion_names(u: &Unit) -> (Ident, Ident) {
     let snake = snake(&u.name);
-    (
-        format_ident!("as_{snake}"),
-        format_ident!("into_{snake}"),
-    )
+    (format_ident!("as_{snake}"), format_ident!("into_{snake}"))
 }
 
 /// Returns rustdoc for conversion to unit `u`.
@@ -331,17 +381,18 @@ fn conversion_body(m: &Model, from: &Unit, to: &Unit) -> (TokenStream, String) {
     match conversion_expr(from, to, quote!(self.0)) {
         Ok((expr, text)) => (
             quote!(#ty(#expr)),
-            format!(
-                "{}\n\nComputes `{text}`.",
-                conversion_doc(m, to)
-            ),
+            format!("{}\n\nComputes `{text}`.", conversion_doc(m, to)),
         ),
         Err(msg) => (quote!(::core::compile_error!(#msg)), msg),
     }
 }
 
 /// Generates the arithmetic to convert `x` (a value stored in `from`) to `to`.
-fn conversion_expr(from: &Unit, to: &Unit, x: TokenStream) -> Result<(TokenStream, String), String> {
+fn conversion_expr(
+    from: &Unit,
+    to: &Unit,
+    x: TokenStream,
+) -> Result<(TokenStream, String), String> {
     let fail = |what: &str| {
         format!(
             "converting `{}` to `{}`: the {what} doesn't fit in the exact arithmetic or in an `f32`",
@@ -349,16 +400,26 @@ fn conversion_expr(from: &Unit, to: &Unit, x: TokenStream) -> Result<(TokenStrea
         )
     };
     let k = from.factor.div(to.factor).ok_or_else(|| fail("factor"))?;
-    let offset = from.offset.sub(to.offset).and_then(|o| o.div(to.factor)).ok_or_else(|| fail("offset"))?;
+    let offset = from
+        .offset
+        .sub(to.offset)
+        .and_then(|o| o.div(to.factor))
+        .ok_or_else(|| fail("offset"))?;
     let shift = if offset.is_zero() || k == Rational::ONE {
         None
     } else {
-        offset.neg().and_then(|minus_b| minus_b.div(k)).filter(|x0| x0.exact_f32().is_some())
+        offset
+            .neg()
+            .and_then(|minus_b| minus_b.div(k))
+            .filter(|x0| x0.exact_f32().is_some())
     };
 
     // Returns `+ c` or `- c` for a nonzero constant, both as tokens and text
     let signed = |value: Rational| -> Result<(TokenStream, String), String> {
-        let magnitude = Rational { num: value.num.abs(), den: value.den };
+        let magnitude = Rational {
+            num: value.num.abs(),
+            den: value.den,
+        };
         let (lit, lit_text) = f32_literal(magnitude).ok_or_else(|| fail("offset"))?;
         Ok(if value.num < 0 {
             (quote!(- #lit), format!("- {lit_text}"))
@@ -474,7 +535,9 @@ fn words(name: &str) -> String {
     out
 }
 
-fn unit_link(u: &Unit) -> String { format!("[`{0}`](crate::{0})", u.name) }
+fn unit_link(u: &Unit) -> String {
+    format!("[`{0}`](crate::{0})", u.name)
+}
 
 /// Returns a rustdoc saying what a unit is relative to the quantity's SI unit
 fn definition(m: &Model, u: &Unit) -> String {
@@ -542,7 +605,11 @@ fn dim_tokens(m: &Model, qi: usize) -> TokenStream {
 fn named_scale_tokens(m: &Model, i: usize) -> TokenStream {
     let named_scale = &m.named_scales[i];
     let name = &named_scale.name;
-    let users: Vec<String> = named_scale.units.iter().map(|&u| unit_link(&m.units[u])).collect();
+    let users: Vec<String> = named_scale
+        .units
+        .iter()
+        .map(|&u| unit_link(&m.units[u]))
+        .collect();
     let offset = if named_scale.offset.is_zero() {
         String::new()
     } else {
@@ -554,9 +621,18 @@ fn named_scale_tokens(m: &Model, i: usize) -> TokenStream {
         named_scale.factor.describe()
     );
     if let Some(original) = named_scale.same_as {
-        let twin = m.units.iter().find(|u| u.scale == original && named_scale.units.iter().any(|&i| m.units[i].quantity == u.quantity));
+        let twin = m.units.iter().find(|u| {
+            u.scale == original
+                && named_scale
+                    .units
+                    .iter()
+                    .any(|&i| m.units[i].quantity == u.quantity)
+        });
         if let Some(twin) = twin {
-            doc += &format!("\n\nThis is the same scale as {}. It is a separate type so that the units are different types.", unit_link(twin));
+            doc += &format!(
+                "\n\nThis is the same scale as {}. It is a separate type so that the units are different types.",
+                unit_link(twin)
+            );
         }
     }
     quote! {
@@ -589,10 +665,18 @@ fn unit_tokens(m: &Model, u: &Unit, siblings: &[usize]) -> TokenStream {
          should just be thought of as an `f32`.",
     );
     let zero_doc = format!("Zero {plural}.");
-    let new_doc = format!("Types `value` as {plural}. This is a zero-cost operation.\n\n# Parameters\n* `value` - Raw `f32`. Should be in {plural}.");
-    let raw_doc = format!("Gets the raw `f32` value (in {plural}).\n\nThis does not perform any conversions. It is a zero-cost operation.");
+    let new_doc = format!(
+        "Types `value` as {plural}. This is a zero-cost operation.\n\n# Parameters\n* `value` - Raw `f32`. Should be in {plural}."
+    );
+    let raw_doc = format!(
+        "Gets the raw `f32` value (in {plural}).\n\nThis does not perform any conversions. It is a zero-cost operation."
+    );
 
-    let others: Vec<&Unit> = siblings.iter().map(|&i| &m.units[i]).filter(|o| !std::ptr::eq(*o, u)).collect();
+    let others: Vec<&Unit> = siblings
+        .iter()
+        .map(|&i| &m.units[i])
+        .filter(|o| !std::ptr::eq(*o, u))
+        .collect();
     let as_methods = others.iter().map(|target| {
         let (as_name, _) = conversion_names(target);
         let ty = &target.name;
@@ -748,7 +832,7 @@ fn unit_tokens(m: &Model, u: &Unit, siblings: &[usize]) -> TokenStream {
             }
 
             /// `self * rhs` but usable in `const`.
-            /// 
+            ///
             /// ### Parameters
             /// * `rhs` - Value to multiply. Can be another unit or a plain `f32`.
             #[inline]
@@ -761,7 +845,7 @@ fn unit_tokens(m: &Model, u: &Unit, siblings: &[usize]) -> TokenStream {
             }
 
             /// `self / rhs` but usable in `const`.
-            /// 
+            ///
             /// # Parameters
             /// * `rhs` - Value to divide. Can be another unit or a plain `f32`.
             #[inline]
@@ -795,7 +879,7 @@ fn unit_tokens(m: &Model, u: &Unit, siblings: &[usize]) -> TokenStream {
             }
 
             /// Restrict a value to a certain interval unless it is NaN.
-            /// 
+            ///
             /// # Panics
             /// Panics if `min > max`, `min` is NaN, or `max` is NaN.
             #[inline]
