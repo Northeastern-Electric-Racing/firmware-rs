@@ -1,0 +1,4486 @@
+// @generated from `units-codegen/quantities.units` by running `cargo run` inside `units-codegen/`. Do not edit by hand.
+
+use super::*;
+/// Area.
+///
+///
+/// This trait is implemented by every area unit.
+///
+/// This trait provides one `as_*` (copying) and one `into_*` (consuming) method per area unit. This trait also provides `Into` impls every area unit.
+///
+/// # Note
+///  All these trait methods do
+///          is forward to the const-compatible inherent methods on the types. If you are in a const context, you should use the
+///          const-compatible inherent methods.
+pub trait Area: ::core::marker::Copy + ::core::convert::Into<
+        SquareKilometers,
+    > + ::core::convert::Into<
+        SquareMeters,
+    > + ::core::convert::Into<
+        SquareYards,
+    > + ::core::convert::Into<
+        SquareFeet,
+    > + ::core::convert::Into<
+        SquareCentimeters,
+    > + ::core::convert::Into<
+        SquareMillimeters,
+    > + ::core::convert::Into<
+        SquareMicrometers,
+    > + ::core::convert::Into<SquareNanometers> {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    fn as_square_kilometers(&self) -> SquareKilometers;
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    fn as_square_meters(&self) -> SquareMeters;
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    fn as_square_yards(&self) -> SquareYards;
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    fn as_square_feet(&self) -> SquareFeet;
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    fn as_square_centimeters(&self) -> SquareCentimeters;
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    fn as_square_millimeters(&self) -> SquareMillimeters;
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    fn as_square_micrometers(&self) -> SquareMicrometers;
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    fn as_square_nanometers(&self) -> SquareNanometers;
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    fn into_square_kilometers(self) -> SquareKilometers;
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    fn into_square_meters(self) -> SquareMeters;
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    fn into_square_yards(self) -> SquareYards;
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    fn into_square_feet(self) -> SquareFeet;
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    fn into_square_centimeters(self) -> SquareCentimeters;
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    fn into_square_millimeters(self) -> SquareMillimeters;
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    fn into_square_micrometers(self) -> SquareMicrometers;
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    fn into_square_nanometers(self) -> SquareNanometers;
+}
+/// Represents an `f32` in units of square meters.
+///
+/// This type is just an `f32`, but with stronger typing and built-in conversion methods. You can unwrap/type-erase it
+///          with the zero-cost [Self::into_f32] and [Self::as_f32] methods.
+///
+/// # Notes
+/// * You can
+///          use this type in arithmetic with other unit types. The type system will output the correct resulting
+///          type of an operation. However, if an operation doesn't have a resulting strong-type, the result
+///          will be an [`UnknownUnit`](crate::UnknownUnit).
+///
+/// * No conversions will ever be performed implicitly/under-the-hood for this
+///          type. You must explicitly call a conversion method if you want to make a conversion. Again, this type
+///          should just be thought of as an `f32`.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, PartialOrd, Default, Debug)]
+pub struct SquareMeters(f32);
+unsafe impl crate::internal::Raw for SquareMeters {}
+impl crate::internal::UnitInternal for SquareMeters {
+    type Dim = dim::Area;
+    type Scale = crate::internal::Exp<0>;
+    const SYMBOL: &'static str = "m²";
+}
+impl crate::internal::Named<crate::internal::Exp<0>> for dim::Area {
+    type T = SquareMeters;
+}
+/// Basic methods.
+impl SquareMeters {
+    /// Types `value` as square meters. This is a zero-cost operation.
+    ///
+    /// # Parameters
+    /// * `value` - Raw `f32`. Should be in square meters.
+    #[inline]
+    #[must_use]
+    pub const fn new(value: f32) -> Self {
+        Self(value)
+    }
+    /// Gets the raw `f32` value (in square meters).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn as_f32(&self) -> f32 {
+        self.0
+    }
+    /// Gets the raw `f32` value (in square meters).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn into_f32(self) -> f32 {
+        self.0
+    }
+}
+/// Non-consuming scalers.
+impl SquareMeters {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self / 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareKilometers(self.0 / 1000000.0)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self * 1.1959901`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_yards(&self) -> SquareYards {
+        SquareYards(self.0 * 1.1959901)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self * 10.76391`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_feet(&self) -> SquareFeet {
+        SquareFeet(self.0 * 10.76391)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self * 10000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareCentimeters(self.0 * 10000.0)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self * 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareMillimeters(self.0 * 1000000.0)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self * 1000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareMicrometers(self.0 * 1000000000000.0)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 1e18`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareNanometers(self.0 * 1e18)
+    }
+}
+/// Consuming scalers.
+impl SquareMeters {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self / 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_kilometers(self) -> SquareKilometers {
+        SquareKilometers(self.0 / 1000000.0)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self * 1.1959901`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_yards(self) -> SquareYards {
+        SquareYards(self.0 * 1.1959901)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self * 10.76391`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_feet(self) -> SquareFeet {
+        SquareFeet(self.0 * 10.76391)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self * 10000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareCentimeters(self.0 * 10000.0)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self * 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareMillimeters(self.0 * 1000000.0)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self * 1000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareMicrometers(self.0 * 1000000000000.0)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 1e18`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_nanometers(self) -> SquareNanometers {
+        SquareNanometers(self.0 * 1e18)
+    }
+}
+/// Arithmetic.
+impl SquareMeters {
+    /// `self + rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn add<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpAdd>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+    {
+        crate::internal::add(self, rhs)
+    }
+    /// `self - rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn sub<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpSub>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+    {
+        crate::internal::sub(self, rhs)
+    }
+    /// `self % rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn rem<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpRem>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+    {
+        crate::internal::rem(self, rhs)
+    }
+    /// `-self` but usable in `const`.
+    #[inline]
+    #[must_use]
+    pub const fn neg(self) -> Self {
+        Self(-self.0)
+    }
+    /// `self * rhs` but usable in `const`.
+    ///
+    /// ### Parameters
+    /// * `rhs` - Value to multiply. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn mul<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::MulBy<R>>::Output
+    where
+        Self: crate::internal::MulBy<R>,
+    {
+        crate::internal::mul(self, rhs)
+    }
+    /// `self / rhs` but usable in `const`.
+    ///
+    /// # Parameters
+    /// * `rhs` - Value to divide. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn div<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::DivBy<R>>::Output
+    where
+        Self: crate::internal::DivBy<R>,
+    {
+        crate::internal::div(self, rhs)
+    }
+    /// Absolute value.
+    #[inline]
+    #[must_use]
+    pub const fn abs(self) -> Self {
+        Self(self.0.abs())
+    }
+    /// Returns the minimum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn min(self, other: Self) -> Self {
+        Self(self.0.min(other.0))
+    }
+    /// Returns the maximum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn max(self, other: Self) -> Self {
+        Self(self.0.max(other.0))
+    }
+    /// Restrict a value to a certain interval unless it is NaN.
+    ///
+    /// # Panics
+    /// Panics if `min > max`, `min` is NaN, or `max` is NaN.
+    #[inline]
+    #[must_use]
+    pub const fn clamp(self, min: Self, max: Self) -> Self {
+        Self(self.0.clamp(min.0, max.0))
+    }
+}
+/// Unit consts.
+impl SquareMeters {
+    /// Zero square meters.
+    pub const ZERO: Self = Self(0.0_f32);
+    /// The unit symbol.
+    pub const SYMBOL: &'static str = "m²";
+}
+impl Area for SquareMeters {
+    #[inline]
+    fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareMeters::as_square_kilometers(self)
+    }
+    #[inline]
+    fn as_square_meters(&self) -> SquareMeters {
+        *self
+    }
+    #[inline]
+    fn as_square_yards(&self) -> SquareYards {
+        SquareMeters::as_square_yards(self)
+    }
+    #[inline]
+    fn as_square_feet(&self) -> SquareFeet {
+        SquareMeters::as_square_feet(self)
+    }
+    #[inline]
+    fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareMeters::as_square_centimeters(self)
+    }
+    #[inline]
+    fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareMeters::as_square_millimeters(self)
+    }
+    #[inline]
+    fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareMeters::as_square_micrometers(self)
+    }
+    #[inline]
+    fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareMeters::as_square_nanometers(self)
+    }
+    #[inline]
+    fn into_square_kilometers(self) -> SquareKilometers {
+        SquareMeters::into_square_kilometers(self)
+    }
+    #[inline]
+    fn into_square_meters(self) -> SquareMeters {
+        self
+    }
+    #[inline]
+    fn into_square_yards(self) -> SquareYards {
+        SquareMeters::into_square_yards(self)
+    }
+    #[inline]
+    fn into_square_feet(self) -> SquareFeet {
+        SquareMeters::into_square_feet(self)
+    }
+    #[inline]
+    fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareMeters::into_square_centimeters(self)
+    }
+    #[inline]
+    fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareMeters::into_square_millimeters(self)
+    }
+    #[inline]
+    fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareMeters::into_square_micrometers(self)
+    }
+    #[inline]
+    fn into_square_nanometers(self) -> SquareNanometers {
+        SquareMeters::into_square_nanometers(self)
+    }
+}
+impl ::core::convert::From<SquareMeters> for f32 {
+    #[inline]
+    fn from(value: SquareMeters) -> f32 {
+        value.into_f32()
+    }
+}
+impl ::core::convert::From<SquareMeters> for SquareKilometers {
+    #[inline]
+    fn from(value: SquareMeters) -> SquareKilometers {
+        value.into_square_kilometers()
+    }
+}
+impl ::core::convert::From<SquareMeters> for SquareYards {
+    #[inline]
+    fn from(value: SquareMeters) -> SquareYards {
+        value.into_square_yards()
+    }
+}
+impl ::core::convert::From<SquareMeters> for SquareFeet {
+    #[inline]
+    fn from(value: SquareMeters) -> SquareFeet {
+        value.into_square_feet()
+    }
+}
+impl ::core::convert::From<SquareMeters> for SquareCentimeters {
+    #[inline]
+    fn from(value: SquareMeters) -> SquareCentimeters {
+        value.into_square_centimeters()
+    }
+}
+impl ::core::convert::From<SquareMeters> for SquareMillimeters {
+    #[inline]
+    fn from(value: SquareMeters) -> SquareMillimeters {
+        value.into_square_millimeters()
+    }
+}
+impl ::core::convert::From<SquareMeters> for SquareMicrometers {
+    #[inline]
+    fn from(value: SquareMeters) -> SquareMicrometers {
+        value.into_square_micrometers()
+    }
+}
+impl ::core::convert::From<SquareMeters> for SquareNanometers {
+    #[inline]
+    fn from(value: SquareMeters) -> SquareNanometers {
+        value.into_square_nanometers()
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Add<R> for SquareMeters
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: R) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Sub<R> for SquareMeters
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: R) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Rem<R> for SquareMeters
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: R) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Neg for SquareMeters {
+    type Output = Self;
+    #[inline]
+    fn neg(self) -> Self {
+        Self(-self.0)
+    }
+}
+impl ::core::ops::AddAssign for SquareMeters {
+    #[inline]
+    fn add_assign(&mut self, rhs: Self) {
+        self.0 += rhs.0;
+    }
+}
+impl ::core::ops::SubAssign for SquareMeters {
+    #[inline]
+    fn sub_assign(&mut self, rhs: Self) {
+        self.0 -= rhs.0;
+    }
+}
+impl ::core::ops::MulAssign<f32> for SquareMeters {
+    #[inline]
+    fn mul_assign(&mut self, rhs: f32) {
+        self.0 *= rhs;
+    }
+}
+impl ::core::ops::DivAssign<f32> for SquareMeters {
+    #[inline]
+    fn div_assign(&mut self, rhs: f32) {
+        self.0 /= rhs;
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Mul<R> for SquareMeters
+where
+    Self: crate::internal::MulBy<R>,
+{
+    type Output = <Self as crate::internal::MulBy<R>>::Output;
+    #[inline]
+    fn mul(self, rhs: R) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Div<R> for SquareMeters
+where
+    Self: crate::internal::DivBy<R>,
+{
+    type Output = <Self as crate::internal::DivBy<R>>::Output;
+    #[inline]
+    fn div(self, rhs: R) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::ops::Add<SquareMeters> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareMeters,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: SquareMeters) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl ::core::ops::Sub<SquareMeters> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareMeters,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: SquareMeters) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl ::core::ops::Rem<SquareMeters> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareMeters,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: SquareMeters) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Mul<SquareMeters> for f32 {
+    type Output = <f32 as crate::internal::MulBy<SquareMeters>>::Output;
+    #[inline]
+    fn mul(self, rhs: SquareMeters) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl ::core::ops::Div<SquareMeters> for f32 {
+    type Output = <f32 as crate::internal::DivBy<SquareMeters>>::Output;
+    #[inline]
+    fn div(self, rhs: SquareMeters) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::iter::Sum for SquareMeters {
+    fn sum<I: ::core::iter::Iterator<Item = Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl<'a> ::core::iter::Sum<&'a SquareMeters> for SquareMeters {
+    fn sum<I: ::core::iter::Iterator<Item = &'a Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl ::core::fmt::Display for SquareMeters {
+    /// Formats as `<value> <symbol>`. Format options (`{:.2}`) apply to the value.
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        ::core::fmt::Display::fmt(&self.0, f)?;
+        f.write_str(" m²")
+    }
+}
+impl crate::Unit for SquareMeters {}
+#[cfg(feature = "defmt")]
+impl ::defmt::Format for SquareMeters {
+    fn format(&self, f: ::defmt::Formatter<'_>) {
+        ::defmt::write!(f, "{=f32} {=str}", self.0, "m²");
+    }
+}
+/// Represents an `f32` in units of square kilometers.
+///
+/// This type is just an `f32`, but with stronger typing and built-in conversion methods. You can unwrap/type-erase it
+///          with the zero-cost [Self::into_f32] and [Self::as_f32] methods.
+///
+/// # Notes
+/// * You can
+///          use this type in arithmetic with other unit types. The type system will output the correct resulting
+///          type of an operation. However, if an operation doesn't have a resulting strong-type, the result
+///          will be an [`UnknownUnit`](crate::UnknownUnit).
+///
+/// * No conversions will ever be performed implicitly/under-the-hood for this
+///          type. You must explicitly call a conversion method if you want to make a conversion. Again, this type
+///          should just be thought of as an `f32`.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, PartialOrd, Default, Debug)]
+pub struct SquareKilometers(f32);
+unsafe impl crate::internal::Raw for SquareKilometers {}
+impl crate::internal::UnitInternal for SquareKilometers {
+    type Dim = dim::Area;
+    type Scale = crate::internal::Exp<6>;
+    const SYMBOL: &'static str = "km²";
+}
+impl crate::internal::Named<crate::internal::Exp<6>> for dim::Area {
+    type T = SquareKilometers;
+}
+/// Basic methods.
+impl SquareKilometers {
+    /// Types `value` as square kilometers. This is a zero-cost operation.
+    ///
+    /// # Parameters
+    /// * `value` - Raw `f32`. Should be in square kilometers.
+    #[inline]
+    #[must_use]
+    pub const fn new(value: f32) -> Self {
+        Self(value)
+    }
+    /// Gets the raw `f32` value (in square kilometers).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn as_f32(&self) -> f32 {
+        self.0
+    }
+    /// Gets the raw `f32` value (in square kilometers).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn into_f32(self) -> f32 {
+        self.0
+    }
+}
+/// Non-consuming scalers.
+impl SquareKilometers {
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self * 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_meters(&self) -> SquareMeters {
+        SquareMeters(self.0 * 1000000.0)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self * 1195990.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_yards(&self) -> SquareYards {
+        SquareYards(self.0 * 1195990.0)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self * 10763910.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_feet(&self) -> SquareFeet {
+        SquareFeet(self.0 * 10763910.0)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self * 10000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareCentimeters(self.0 * 10000000000.0)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self * 1000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareMillimeters(self.0 * 1000000000000.0)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self * 1e18`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareMicrometers(self.0 * 1e18)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 1e24`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareNanometers(self.0 * 1e24)
+    }
+}
+/// Consuming scalers.
+impl SquareKilometers {
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self * 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_meters(self) -> SquareMeters {
+        SquareMeters(self.0 * 1000000.0)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self * 1195990.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_yards(self) -> SquareYards {
+        SquareYards(self.0 * 1195990.0)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self * 10763910.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_feet(self) -> SquareFeet {
+        SquareFeet(self.0 * 10763910.0)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self * 10000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareCentimeters(self.0 * 10000000000.0)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self * 1000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareMillimeters(self.0 * 1000000000000.0)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self * 1e18`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareMicrometers(self.0 * 1e18)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 1e24`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_nanometers(self) -> SquareNanometers {
+        SquareNanometers(self.0 * 1e24)
+    }
+}
+/// Arithmetic.
+impl SquareKilometers {
+    /// `self + rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn add<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpAdd>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+    {
+        crate::internal::add(self, rhs)
+    }
+    /// `self - rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn sub<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpSub>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+    {
+        crate::internal::sub(self, rhs)
+    }
+    /// `self % rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn rem<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpRem>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+    {
+        crate::internal::rem(self, rhs)
+    }
+    /// `-self` but usable in `const`.
+    #[inline]
+    #[must_use]
+    pub const fn neg(self) -> Self {
+        Self(-self.0)
+    }
+    /// `self * rhs` but usable in `const`.
+    ///
+    /// ### Parameters
+    /// * `rhs` - Value to multiply. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn mul<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::MulBy<R>>::Output
+    where
+        Self: crate::internal::MulBy<R>,
+    {
+        crate::internal::mul(self, rhs)
+    }
+    /// `self / rhs` but usable in `const`.
+    ///
+    /// # Parameters
+    /// * `rhs` - Value to divide. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn div<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::DivBy<R>>::Output
+    where
+        Self: crate::internal::DivBy<R>,
+    {
+        crate::internal::div(self, rhs)
+    }
+    /// Absolute value.
+    #[inline]
+    #[must_use]
+    pub const fn abs(self) -> Self {
+        Self(self.0.abs())
+    }
+    /// Returns the minimum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn min(self, other: Self) -> Self {
+        Self(self.0.min(other.0))
+    }
+    /// Returns the maximum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn max(self, other: Self) -> Self {
+        Self(self.0.max(other.0))
+    }
+    /// Restrict a value to a certain interval unless it is NaN.
+    ///
+    /// # Panics
+    /// Panics if `min > max`, `min` is NaN, or `max` is NaN.
+    #[inline]
+    #[must_use]
+    pub const fn clamp(self, min: Self, max: Self) -> Self {
+        Self(self.0.clamp(min.0, max.0))
+    }
+}
+/// Unit consts.
+impl SquareKilometers {
+    /// Zero square kilometers.
+    pub const ZERO: Self = Self(0.0_f32);
+    /// The unit symbol.
+    pub const SYMBOL: &'static str = "km²";
+}
+impl Area for SquareKilometers {
+    #[inline]
+    fn as_square_kilometers(&self) -> SquareKilometers {
+        *self
+    }
+    #[inline]
+    fn as_square_meters(&self) -> SquareMeters {
+        SquareKilometers::as_square_meters(self)
+    }
+    #[inline]
+    fn as_square_yards(&self) -> SquareYards {
+        SquareKilometers::as_square_yards(self)
+    }
+    #[inline]
+    fn as_square_feet(&self) -> SquareFeet {
+        SquareKilometers::as_square_feet(self)
+    }
+    #[inline]
+    fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareKilometers::as_square_centimeters(self)
+    }
+    #[inline]
+    fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareKilometers::as_square_millimeters(self)
+    }
+    #[inline]
+    fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareKilometers::as_square_micrometers(self)
+    }
+    #[inline]
+    fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareKilometers::as_square_nanometers(self)
+    }
+    #[inline]
+    fn into_square_kilometers(self) -> SquareKilometers {
+        self
+    }
+    #[inline]
+    fn into_square_meters(self) -> SquareMeters {
+        SquareKilometers::into_square_meters(self)
+    }
+    #[inline]
+    fn into_square_yards(self) -> SquareYards {
+        SquareKilometers::into_square_yards(self)
+    }
+    #[inline]
+    fn into_square_feet(self) -> SquareFeet {
+        SquareKilometers::into_square_feet(self)
+    }
+    #[inline]
+    fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareKilometers::into_square_centimeters(self)
+    }
+    #[inline]
+    fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareKilometers::into_square_millimeters(self)
+    }
+    #[inline]
+    fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareKilometers::into_square_micrometers(self)
+    }
+    #[inline]
+    fn into_square_nanometers(self) -> SquareNanometers {
+        SquareKilometers::into_square_nanometers(self)
+    }
+}
+impl ::core::convert::From<SquareKilometers> for f32 {
+    #[inline]
+    fn from(value: SquareKilometers) -> f32 {
+        value.into_f32()
+    }
+}
+impl ::core::convert::From<SquareKilometers> for SquareMeters {
+    #[inline]
+    fn from(value: SquareKilometers) -> SquareMeters {
+        value.into_square_meters()
+    }
+}
+impl ::core::convert::From<SquareKilometers> for SquareYards {
+    #[inline]
+    fn from(value: SquareKilometers) -> SquareYards {
+        value.into_square_yards()
+    }
+}
+impl ::core::convert::From<SquareKilometers> for SquareFeet {
+    #[inline]
+    fn from(value: SquareKilometers) -> SquareFeet {
+        value.into_square_feet()
+    }
+}
+impl ::core::convert::From<SquareKilometers> for SquareCentimeters {
+    #[inline]
+    fn from(value: SquareKilometers) -> SquareCentimeters {
+        value.into_square_centimeters()
+    }
+}
+impl ::core::convert::From<SquareKilometers> for SquareMillimeters {
+    #[inline]
+    fn from(value: SquareKilometers) -> SquareMillimeters {
+        value.into_square_millimeters()
+    }
+}
+impl ::core::convert::From<SquareKilometers> for SquareMicrometers {
+    #[inline]
+    fn from(value: SquareKilometers) -> SquareMicrometers {
+        value.into_square_micrometers()
+    }
+}
+impl ::core::convert::From<SquareKilometers> for SquareNanometers {
+    #[inline]
+    fn from(value: SquareKilometers) -> SquareNanometers {
+        value.into_square_nanometers()
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Add<R> for SquareKilometers
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: R) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Sub<R> for SquareKilometers
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: R) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Rem<R> for SquareKilometers
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: R) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Neg for SquareKilometers {
+    type Output = Self;
+    #[inline]
+    fn neg(self) -> Self {
+        Self(-self.0)
+    }
+}
+impl ::core::ops::AddAssign for SquareKilometers {
+    #[inline]
+    fn add_assign(&mut self, rhs: Self) {
+        self.0 += rhs.0;
+    }
+}
+impl ::core::ops::SubAssign for SquareKilometers {
+    #[inline]
+    fn sub_assign(&mut self, rhs: Self) {
+        self.0 -= rhs.0;
+    }
+}
+impl ::core::ops::MulAssign<f32> for SquareKilometers {
+    #[inline]
+    fn mul_assign(&mut self, rhs: f32) {
+        self.0 *= rhs;
+    }
+}
+impl ::core::ops::DivAssign<f32> for SquareKilometers {
+    #[inline]
+    fn div_assign(&mut self, rhs: f32) {
+        self.0 /= rhs;
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Mul<R> for SquareKilometers
+where
+    Self: crate::internal::MulBy<R>,
+{
+    type Output = <Self as crate::internal::MulBy<R>>::Output;
+    #[inline]
+    fn mul(self, rhs: R) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Div<R> for SquareKilometers
+where
+    Self: crate::internal::DivBy<R>,
+{
+    type Output = <Self as crate::internal::DivBy<R>>::Output;
+    #[inline]
+    fn div(self, rhs: R) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::ops::Add<SquareKilometers> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareKilometers,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: SquareKilometers) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl ::core::ops::Sub<SquareKilometers> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareKilometers,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: SquareKilometers) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl ::core::ops::Rem<SquareKilometers> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareKilometers,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: SquareKilometers) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Mul<SquareKilometers> for f32 {
+    type Output = <f32 as crate::internal::MulBy<SquareKilometers>>::Output;
+    #[inline]
+    fn mul(self, rhs: SquareKilometers) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl ::core::ops::Div<SquareKilometers> for f32 {
+    type Output = <f32 as crate::internal::DivBy<SquareKilometers>>::Output;
+    #[inline]
+    fn div(self, rhs: SquareKilometers) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::iter::Sum for SquareKilometers {
+    fn sum<I: ::core::iter::Iterator<Item = Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl<'a> ::core::iter::Sum<&'a SquareKilometers> for SquareKilometers {
+    fn sum<I: ::core::iter::Iterator<Item = &'a Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl ::core::fmt::Display for SquareKilometers {
+    /// Formats as `<value> <symbol>`. Format options (`{:.2}`) apply to the value.
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        ::core::fmt::Display::fmt(&self.0, f)?;
+        f.write_str(" km²")
+    }
+}
+impl crate::Unit for SquareKilometers {}
+#[cfg(feature = "defmt")]
+impl ::defmt::Format for SquareKilometers {
+    fn format(&self, f: ::defmt::Formatter<'_>) {
+        ::defmt::write!(f, "{=f32} {=str}", self.0, "km²");
+    }
+}
+/// Represents an `f32` in units of square centimeters.
+///
+/// This type is just an `f32`, but with stronger typing and built-in conversion methods. You can unwrap/type-erase it
+///          with the zero-cost [Self::into_f32] and [Self::as_f32] methods.
+///
+/// # Notes
+/// * You can
+///          use this type in arithmetic with other unit types. The type system will output the correct resulting
+///          type of an operation. However, if an operation doesn't have a resulting strong-type, the result
+///          will be an [`UnknownUnit`](crate::UnknownUnit).
+///
+/// * No conversions will ever be performed implicitly/under-the-hood for this
+///          type. You must explicitly call a conversion method if you want to make a conversion. Again, this type
+///          should just be thought of as an `f32`.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, PartialOrd, Default, Debug)]
+pub struct SquareCentimeters(f32);
+unsafe impl crate::internal::Raw for SquareCentimeters {}
+impl crate::internal::UnitInternal for SquareCentimeters {
+    type Dim = dim::Area;
+    type Scale = crate::internal::ExpNeg<4>;
+    const SYMBOL: &'static str = "cm²";
+}
+impl crate::internal::Named<crate::internal::ExpNeg<4>> for dim::Area {
+    type T = SquareCentimeters;
+}
+/// Basic methods.
+impl SquareCentimeters {
+    /// Types `value` as square centimeters. This is a zero-cost operation.
+    ///
+    /// # Parameters
+    /// * `value` - Raw `f32`. Should be in square centimeters.
+    #[inline]
+    #[must_use]
+    pub const fn new(value: f32) -> Self {
+        Self(value)
+    }
+    /// Gets the raw `f32` value (in square centimeters).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn as_f32(&self) -> f32 {
+        self.0
+    }
+    /// Gets the raw `f32` value (in square centimeters).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn into_f32(self) -> f32 {
+        self.0
+    }
+}
+/// Non-consuming scalers.
+impl SquareCentimeters {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self / 10000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareKilometers(self.0 / 10000000000.0)
+    }
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self / 10000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_meters(&self) -> SquareMeters {
+        SquareMeters(self.0 / 10000.0)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self * 0.000119599004`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_yards(&self) -> SquareYards {
+        SquareYards(self.0 * 0.000119599004)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self * 0.0010763911`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_feet(&self) -> SquareFeet {
+        SquareFeet(self.0 * 0.0010763911)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self * 100.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareMillimeters(self.0 * 100.0)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self * 100000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareMicrometers(self.0 * 100000000.0)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 100000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareNanometers(self.0 * 100000000000000.0)
+    }
+}
+/// Consuming scalers.
+impl SquareCentimeters {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self / 10000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_kilometers(self) -> SquareKilometers {
+        SquareKilometers(self.0 / 10000000000.0)
+    }
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self / 10000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_meters(self) -> SquareMeters {
+        SquareMeters(self.0 / 10000.0)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self * 0.000119599004`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_yards(self) -> SquareYards {
+        SquareYards(self.0 * 0.000119599004)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self * 0.0010763911`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_feet(self) -> SquareFeet {
+        SquareFeet(self.0 * 0.0010763911)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self * 100.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareMillimeters(self.0 * 100.0)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self * 100000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareMicrometers(self.0 * 100000000.0)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 100000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_nanometers(self) -> SquareNanometers {
+        SquareNanometers(self.0 * 100000000000000.0)
+    }
+}
+/// Arithmetic.
+impl SquareCentimeters {
+    /// `self + rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn add<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpAdd>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+    {
+        crate::internal::add(self, rhs)
+    }
+    /// `self - rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn sub<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpSub>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+    {
+        crate::internal::sub(self, rhs)
+    }
+    /// `self % rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn rem<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpRem>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+    {
+        crate::internal::rem(self, rhs)
+    }
+    /// `-self` but usable in `const`.
+    #[inline]
+    #[must_use]
+    pub const fn neg(self) -> Self {
+        Self(-self.0)
+    }
+    /// `self * rhs` but usable in `const`.
+    ///
+    /// ### Parameters
+    /// * `rhs` - Value to multiply. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn mul<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::MulBy<R>>::Output
+    where
+        Self: crate::internal::MulBy<R>,
+    {
+        crate::internal::mul(self, rhs)
+    }
+    /// `self / rhs` but usable in `const`.
+    ///
+    /// # Parameters
+    /// * `rhs` - Value to divide. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn div<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::DivBy<R>>::Output
+    where
+        Self: crate::internal::DivBy<R>,
+    {
+        crate::internal::div(self, rhs)
+    }
+    /// Absolute value.
+    #[inline]
+    #[must_use]
+    pub const fn abs(self) -> Self {
+        Self(self.0.abs())
+    }
+    /// Returns the minimum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn min(self, other: Self) -> Self {
+        Self(self.0.min(other.0))
+    }
+    /// Returns the maximum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn max(self, other: Self) -> Self {
+        Self(self.0.max(other.0))
+    }
+    /// Restrict a value to a certain interval unless it is NaN.
+    ///
+    /// # Panics
+    /// Panics if `min > max`, `min` is NaN, or `max` is NaN.
+    #[inline]
+    #[must_use]
+    pub const fn clamp(self, min: Self, max: Self) -> Self {
+        Self(self.0.clamp(min.0, max.0))
+    }
+}
+/// Unit consts.
+impl SquareCentimeters {
+    /// Zero square centimeters.
+    pub const ZERO: Self = Self(0.0_f32);
+    /// The unit symbol.
+    pub const SYMBOL: &'static str = "cm²";
+}
+impl Area for SquareCentimeters {
+    #[inline]
+    fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareCentimeters::as_square_kilometers(self)
+    }
+    #[inline]
+    fn as_square_meters(&self) -> SquareMeters {
+        SquareCentimeters::as_square_meters(self)
+    }
+    #[inline]
+    fn as_square_yards(&self) -> SquareYards {
+        SquareCentimeters::as_square_yards(self)
+    }
+    #[inline]
+    fn as_square_feet(&self) -> SquareFeet {
+        SquareCentimeters::as_square_feet(self)
+    }
+    #[inline]
+    fn as_square_centimeters(&self) -> SquareCentimeters {
+        *self
+    }
+    #[inline]
+    fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareCentimeters::as_square_millimeters(self)
+    }
+    #[inline]
+    fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareCentimeters::as_square_micrometers(self)
+    }
+    #[inline]
+    fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareCentimeters::as_square_nanometers(self)
+    }
+    #[inline]
+    fn into_square_kilometers(self) -> SquareKilometers {
+        SquareCentimeters::into_square_kilometers(self)
+    }
+    #[inline]
+    fn into_square_meters(self) -> SquareMeters {
+        SquareCentimeters::into_square_meters(self)
+    }
+    #[inline]
+    fn into_square_yards(self) -> SquareYards {
+        SquareCentimeters::into_square_yards(self)
+    }
+    #[inline]
+    fn into_square_feet(self) -> SquareFeet {
+        SquareCentimeters::into_square_feet(self)
+    }
+    #[inline]
+    fn into_square_centimeters(self) -> SquareCentimeters {
+        self
+    }
+    #[inline]
+    fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareCentimeters::into_square_millimeters(self)
+    }
+    #[inline]
+    fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareCentimeters::into_square_micrometers(self)
+    }
+    #[inline]
+    fn into_square_nanometers(self) -> SquareNanometers {
+        SquareCentimeters::into_square_nanometers(self)
+    }
+}
+impl ::core::convert::From<SquareCentimeters> for f32 {
+    #[inline]
+    fn from(value: SquareCentimeters) -> f32 {
+        value.into_f32()
+    }
+}
+impl ::core::convert::From<SquareCentimeters> for SquareKilometers {
+    #[inline]
+    fn from(value: SquareCentimeters) -> SquareKilometers {
+        value.into_square_kilometers()
+    }
+}
+impl ::core::convert::From<SquareCentimeters> for SquareMeters {
+    #[inline]
+    fn from(value: SquareCentimeters) -> SquareMeters {
+        value.into_square_meters()
+    }
+}
+impl ::core::convert::From<SquareCentimeters> for SquareYards {
+    #[inline]
+    fn from(value: SquareCentimeters) -> SquareYards {
+        value.into_square_yards()
+    }
+}
+impl ::core::convert::From<SquareCentimeters> for SquareFeet {
+    #[inline]
+    fn from(value: SquareCentimeters) -> SquareFeet {
+        value.into_square_feet()
+    }
+}
+impl ::core::convert::From<SquareCentimeters> for SquareMillimeters {
+    #[inline]
+    fn from(value: SquareCentimeters) -> SquareMillimeters {
+        value.into_square_millimeters()
+    }
+}
+impl ::core::convert::From<SquareCentimeters> for SquareMicrometers {
+    #[inline]
+    fn from(value: SquareCentimeters) -> SquareMicrometers {
+        value.into_square_micrometers()
+    }
+}
+impl ::core::convert::From<SquareCentimeters> for SquareNanometers {
+    #[inline]
+    fn from(value: SquareCentimeters) -> SquareNanometers {
+        value.into_square_nanometers()
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Add<R> for SquareCentimeters
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: R) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Sub<R> for SquareCentimeters
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: R) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Rem<R> for SquareCentimeters
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: R) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Neg for SquareCentimeters {
+    type Output = Self;
+    #[inline]
+    fn neg(self) -> Self {
+        Self(-self.0)
+    }
+}
+impl ::core::ops::AddAssign for SquareCentimeters {
+    #[inline]
+    fn add_assign(&mut self, rhs: Self) {
+        self.0 += rhs.0;
+    }
+}
+impl ::core::ops::SubAssign for SquareCentimeters {
+    #[inline]
+    fn sub_assign(&mut self, rhs: Self) {
+        self.0 -= rhs.0;
+    }
+}
+impl ::core::ops::MulAssign<f32> for SquareCentimeters {
+    #[inline]
+    fn mul_assign(&mut self, rhs: f32) {
+        self.0 *= rhs;
+    }
+}
+impl ::core::ops::DivAssign<f32> for SquareCentimeters {
+    #[inline]
+    fn div_assign(&mut self, rhs: f32) {
+        self.0 /= rhs;
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Mul<R> for SquareCentimeters
+where
+    Self: crate::internal::MulBy<R>,
+{
+    type Output = <Self as crate::internal::MulBy<R>>::Output;
+    #[inline]
+    fn mul(self, rhs: R) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Div<R> for SquareCentimeters
+where
+    Self: crate::internal::DivBy<R>,
+{
+    type Output = <Self as crate::internal::DivBy<R>>::Output;
+    #[inline]
+    fn div(self, rhs: R) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::ops::Add<SquareCentimeters> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareCentimeters,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: SquareCentimeters) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl ::core::ops::Sub<SquareCentimeters> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareCentimeters,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: SquareCentimeters) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl ::core::ops::Rem<SquareCentimeters> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareCentimeters,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: SquareCentimeters) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Mul<SquareCentimeters> for f32 {
+    type Output = <f32 as crate::internal::MulBy<SquareCentimeters>>::Output;
+    #[inline]
+    fn mul(self, rhs: SquareCentimeters) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl ::core::ops::Div<SquareCentimeters> for f32 {
+    type Output = <f32 as crate::internal::DivBy<SquareCentimeters>>::Output;
+    #[inline]
+    fn div(self, rhs: SquareCentimeters) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::iter::Sum for SquareCentimeters {
+    fn sum<I: ::core::iter::Iterator<Item = Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl<'a> ::core::iter::Sum<&'a SquareCentimeters> for SquareCentimeters {
+    fn sum<I: ::core::iter::Iterator<Item = &'a Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl ::core::fmt::Display for SquareCentimeters {
+    /// Formats as `<value> <symbol>`. Format options (`{:.2}`) apply to the value.
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        ::core::fmt::Display::fmt(&self.0, f)?;
+        f.write_str(" cm²")
+    }
+}
+impl crate::Unit for SquareCentimeters {}
+#[cfg(feature = "defmt")]
+impl ::defmt::Format for SquareCentimeters {
+    fn format(&self, f: ::defmt::Formatter<'_>) {
+        ::defmt::write!(f, "{=f32} {=str}", self.0, "cm²");
+    }
+}
+/// Represents an `f32` in units of square millimeters.
+///
+/// This type is just an `f32`, but with stronger typing and built-in conversion methods. You can unwrap/type-erase it
+///          with the zero-cost [Self::into_f32] and [Self::as_f32] methods.
+///
+/// # Notes
+/// * You can
+///          use this type in arithmetic with other unit types. The type system will output the correct resulting
+///          type of an operation. However, if an operation doesn't have a resulting strong-type, the result
+///          will be an [`UnknownUnit`](crate::UnknownUnit).
+///
+/// * No conversions will ever be performed implicitly/under-the-hood for this
+///          type. You must explicitly call a conversion method if you want to make a conversion. Again, this type
+///          should just be thought of as an `f32`.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, PartialOrd, Default, Debug)]
+pub struct SquareMillimeters(f32);
+unsafe impl crate::internal::Raw for SquareMillimeters {}
+impl crate::internal::UnitInternal for SquareMillimeters {
+    type Dim = dim::Area;
+    type Scale = crate::internal::ExpNeg<6>;
+    const SYMBOL: &'static str = "mm²";
+}
+impl crate::internal::Named<crate::internal::ExpNeg<6>> for dim::Area {
+    type T = SquareMillimeters;
+}
+/// Basic methods.
+impl SquareMillimeters {
+    /// Types `value` as square millimeters. This is a zero-cost operation.
+    ///
+    /// # Parameters
+    /// * `value` - Raw `f32`. Should be in square millimeters.
+    #[inline]
+    #[must_use]
+    pub const fn new(value: f32) -> Self {
+        Self(value)
+    }
+    /// Gets the raw `f32` value (in square millimeters).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn as_f32(&self) -> f32 {
+        self.0
+    }
+    /// Gets the raw `f32` value (in square millimeters).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn into_f32(self) -> f32 {
+        self.0
+    }
+}
+/// Non-consuming scalers.
+impl SquareMillimeters {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self / 1000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareKilometers(self.0 / 1000000000000.0)
+    }
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self / 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_meters(&self) -> SquareMeters {
+        SquareMeters(self.0 / 1000000.0)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self * 1.1959901e-6`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_yards(&self) -> SquareYards {
+        SquareYards(self.0 * 1.1959901e-6)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self * 1.0763911e-5`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_feet(&self) -> SquareFeet {
+        SquareFeet(self.0 * 1.0763911e-5)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self / 100.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareCentimeters(self.0 / 100.0)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self * 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareMicrometers(self.0 * 1000000.0)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 1000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareNanometers(self.0 * 1000000000000.0)
+    }
+}
+/// Consuming scalers.
+impl SquareMillimeters {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self / 1000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_kilometers(self) -> SquareKilometers {
+        SquareKilometers(self.0 / 1000000000000.0)
+    }
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self / 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_meters(self) -> SquareMeters {
+        SquareMeters(self.0 / 1000000.0)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self * 1.1959901e-6`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_yards(self) -> SquareYards {
+        SquareYards(self.0 * 1.1959901e-6)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self * 1.0763911e-5`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_feet(self) -> SquareFeet {
+        SquareFeet(self.0 * 1.0763911e-5)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self / 100.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareCentimeters(self.0 / 100.0)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self * 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareMicrometers(self.0 * 1000000.0)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 1000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_nanometers(self) -> SquareNanometers {
+        SquareNanometers(self.0 * 1000000000000.0)
+    }
+}
+/// Arithmetic.
+impl SquareMillimeters {
+    /// `self + rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn add<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpAdd>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+    {
+        crate::internal::add(self, rhs)
+    }
+    /// `self - rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn sub<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpSub>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+    {
+        crate::internal::sub(self, rhs)
+    }
+    /// `self % rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn rem<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpRem>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+    {
+        crate::internal::rem(self, rhs)
+    }
+    /// `-self` but usable in `const`.
+    #[inline]
+    #[must_use]
+    pub const fn neg(self) -> Self {
+        Self(-self.0)
+    }
+    /// `self * rhs` but usable in `const`.
+    ///
+    /// ### Parameters
+    /// * `rhs` - Value to multiply. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn mul<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::MulBy<R>>::Output
+    where
+        Self: crate::internal::MulBy<R>,
+    {
+        crate::internal::mul(self, rhs)
+    }
+    /// `self / rhs` but usable in `const`.
+    ///
+    /// # Parameters
+    /// * `rhs` - Value to divide. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn div<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::DivBy<R>>::Output
+    where
+        Self: crate::internal::DivBy<R>,
+    {
+        crate::internal::div(self, rhs)
+    }
+    /// Absolute value.
+    #[inline]
+    #[must_use]
+    pub const fn abs(self) -> Self {
+        Self(self.0.abs())
+    }
+    /// Returns the minimum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn min(self, other: Self) -> Self {
+        Self(self.0.min(other.0))
+    }
+    /// Returns the maximum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn max(self, other: Self) -> Self {
+        Self(self.0.max(other.0))
+    }
+    /// Restrict a value to a certain interval unless it is NaN.
+    ///
+    /// # Panics
+    /// Panics if `min > max`, `min` is NaN, or `max` is NaN.
+    #[inline]
+    #[must_use]
+    pub const fn clamp(self, min: Self, max: Self) -> Self {
+        Self(self.0.clamp(min.0, max.0))
+    }
+}
+/// Unit consts.
+impl SquareMillimeters {
+    /// Zero square millimeters.
+    pub const ZERO: Self = Self(0.0_f32);
+    /// The unit symbol.
+    pub const SYMBOL: &'static str = "mm²";
+}
+impl Area for SquareMillimeters {
+    #[inline]
+    fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareMillimeters::as_square_kilometers(self)
+    }
+    #[inline]
+    fn as_square_meters(&self) -> SquareMeters {
+        SquareMillimeters::as_square_meters(self)
+    }
+    #[inline]
+    fn as_square_yards(&self) -> SquareYards {
+        SquareMillimeters::as_square_yards(self)
+    }
+    #[inline]
+    fn as_square_feet(&self) -> SquareFeet {
+        SquareMillimeters::as_square_feet(self)
+    }
+    #[inline]
+    fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareMillimeters::as_square_centimeters(self)
+    }
+    #[inline]
+    fn as_square_millimeters(&self) -> SquareMillimeters {
+        *self
+    }
+    #[inline]
+    fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareMillimeters::as_square_micrometers(self)
+    }
+    #[inline]
+    fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareMillimeters::as_square_nanometers(self)
+    }
+    #[inline]
+    fn into_square_kilometers(self) -> SquareKilometers {
+        SquareMillimeters::into_square_kilometers(self)
+    }
+    #[inline]
+    fn into_square_meters(self) -> SquareMeters {
+        SquareMillimeters::into_square_meters(self)
+    }
+    #[inline]
+    fn into_square_yards(self) -> SquareYards {
+        SquareMillimeters::into_square_yards(self)
+    }
+    #[inline]
+    fn into_square_feet(self) -> SquareFeet {
+        SquareMillimeters::into_square_feet(self)
+    }
+    #[inline]
+    fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareMillimeters::into_square_centimeters(self)
+    }
+    #[inline]
+    fn into_square_millimeters(self) -> SquareMillimeters {
+        self
+    }
+    #[inline]
+    fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareMillimeters::into_square_micrometers(self)
+    }
+    #[inline]
+    fn into_square_nanometers(self) -> SquareNanometers {
+        SquareMillimeters::into_square_nanometers(self)
+    }
+}
+impl ::core::convert::From<SquareMillimeters> for f32 {
+    #[inline]
+    fn from(value: SquareMillimeters) -> f32 {
+        value.into_f32()
+    }
+}
+impl ::core::convert::From<SquareMillimeters> for SquareKilometers {
+    #[inline]
+    fn from(value: SquareMillimeters) -> SquareKilometers {
+        value.into_square_kilometers()
+    }
+}
+impl ::core::convert::From<SquareMillimeters> for SquareMeters {
+    #[inline]
+    fn from(value: SquareMillimeters) -> SquareMeters {
+        value.into_square_meters()
+    }
+}
+impl ::core::convert::From<SquareMillimeters> for SquareYards {
+    #[inline]
+    fn from(value: SquareMillimeters) -> SquareYards {
+        value.into_square_yards()
+    }
+}
+impl ::core::convert::From<SquareMillimeters> for SquareFeet {
+    #[inline]
+    fn from(value: SquareMillimeters) -> SquareFeet {
+        value.into_square_feet()
+    }
+}
+impl ::core::convert::From<SquareMillimeters> for SquareCentimeters {
+    #[inline]
+    fn from(value: SquareMillimeters) -> SquareCentimeters {
+        value.into_square_centimeters()
+    }
+}
+impl ::core::convert::From<SquareMillimeters> for SquareMicrometers {
+    #[inline]
+    fn from(value: SquareMillimeters) -> SquareMicrometers {
+        value.into_square_micrometers()
+    }
+}
+impl ::core::convert::From<SquareMillimeters> for SquareNanometers {
+    #[inline]
+    fn from(value: SquareMillimeters) -> SquareNanometers {
+        value.into_square_nanometers()
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Add<R> for SquareMillimeters
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: R) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Sub<R> for SquareMillimeters
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: R) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Rem<R> for SquareMillimeters
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: R) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Neg for SquareMillimeters {
+    type Output = Self;
+    #[inline]
+    fn neg(self) -> Self {
+        Self(-self.0)
+    }
+}
+impl ::core::ops::AddAssign for SquareMillimeters {
+    #[inline]
+    fn add_assign(&mut self, rhs: Self) {
+        self.0 += rhs.0;
+    }
+}
+impl ::core::ops::SubAssign for SquareMillimeters {
+    #[inline]
+    fn sub_assign(&mut self, rhs: Self) {
+        self.0 -= rhs.0;
+    }
+}
+impl ::core::ops::MulAssign<f32> for SquareMillimeters {
+    #[inline]
+    fn mul_assign(&mut self, rhs: f32) {
+        self.0 *= rhs;
+    }
+}
+impl ::core::ops::DivAssign<f32> for SquareMillimeters {
+    #[inline]
+    fn div_assign(&mut self, rhs: f32) {
+        self.0 /= rhs;
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Mul<R> for SquareMillimeters
+where
+    Self: crate::internal::MulBy<R>,
+{
+    type Output = <Self as crate::internal::MulBy<R>>::Output;
+    #[inline]
+    fn mul(self, rhs: R) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Div<R> for SquareMillimeters
+where
+    Self: crate::internal::DivBy<R>,
+{
+    type Output = <Self as crate::internal::DivBy<R>>::Output;
+    #[inline]
+    fn div(self, rhs: R) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::ops::Add<SquareMillimeters> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareMillimeters,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: SquareMillimeters) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl ::core::ops::Sub<SquareMillimeters> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareMillimeters,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: SquareMillimeters) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl ::core::ops::Rem<SquareMillimeters> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareMillimeters,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: SquareMillimeters) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Mul<SquareMillimeters> for f32 {
+    type Output = <f32 as crate::internal::MulBy<SquareMillimeters>>::Output;
+    #[inline]
+    fn mul(self, rhs: SquareMillimeters) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl ::core::ops::Div<SquareMillimeters> for f32 {
+    type Output = <f32 as crate::internal::DivBy<SquareMillimeters>>::Output;
+    #[inline]
+    fn div(self, rhs: SquareMillimeters) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::iter::Sum for SquareMillimeters {
+    fn sum<I: ::core::iter::Iterator<Item = Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl<'a> ::core::iter::Sum<&'a SquareMillimeters> for SquareMillimeters {
+    fn sum<I: ::core::iter::Iterator<Item = &'a Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl ::core::fmt::Display for SquareMillimeters {
+    /// Formats as `<value> <symbol>`. Format options (`{:.2}`) apply to the value.
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        ::core::fmt::Display::fmt(&self.0, f)?;
+        f.write_str(" mm²")
+    }
+}
+impl crate::Unit for SquareMillimeters {}
+#[cfg(feature = "defmt")]
+impl ::defmt::Format for SquareMillimeters {
+    fn format(&self, f: ::defmt::Formatter<'_>) {
+        ::defmt::write!(f, "{=f32} {=str}", self.0, "mm²");
+    }
+}
+/// Represents an `f32` in units of square micrometers.
+///
+/// This type is just an `f32`, but with stronger typing and built-in conversion methods. You can unwrap/type-erase it
+///          with the zero-cost [Self::into_f32] and [Self::as_f32] methods.
+///
+/// # Notes
+/// * You can
+///          use this type in arithmetic with other unit types. The type system will output the correct resulting
+///          type of an operation. However, if an operation doesn't have a resulting strong-type, the result
+///          will be an [`UnknownUnit`](crate::UnknownUnit).
+///
+/// * No conversions will ever be performed implicitly/under-the-hood for this
+///          type. You must explicitly call a conversion method if you want to make a conversion. Again, this type
+///          should just be thought of as an `f32`.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, PartialOrd, Default, Debug)]
+pub struct SquareMicrometers(f32);
+unsafe impl crate::internal::Raw for SquareMicrometers {}
+impl crate::internal::UnitInternal for SquareMicrometers {
+    type Dim = dim::Area;
+    type Scale = crate::internal::ExpNeg<12>;
+    const SYMBOL: &'static str = "µm²";
+}
+impl crate::internal::Named<crate::internal::ExpNeg<12>> for dim::Area {
+    type T = SquareMicrometers;
+}
+/// Basic methods.
+impl SquareMicrometers {
+    /// Types `value` as square micrometers. This is a zero-cost operation.
+    ///
+    /// # Parameters
+    /// * `value` - Raw `f32`. Should be in square micrometers.
+    #[inline]
+    #[must_use]
+    pub const fn new(value: f32) -> Self {
+        Self(value)
+    }
+    /// Gets the raw `f32` value (in square micrometers).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn as_f32(&self) -> f32 {
+        self.0
+    }
+    /// Gets the raw `f32` value (in square micrometers).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn into_f32(self) -> f32 {
+        self.0
+    }
+}
+/// Non-consuming scalers.
+impl SquareMicrometers {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self / 1e18`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareKilometers(self.0 / 1e18)
+    }
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self / 1000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_meters(&self) -> SquareMeters {
+        SquareMeters(self.0 / 1000000000000.0)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self / 836127360000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_yards(&self) -> SquareYards {
+        SquareYards(self.0 / 836127360000.0)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self / 92903040000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_feet(&self) -> SquareFeet {
+        SquareFeet(self.0 / 92903040000.0)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self / 100000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareCentimeters(self.0 / 100000000.0)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self / 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareMillimeters(self.0 / 1000000.0)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareNanometers(self.0 * 1000000.0)
+    }
+}
+/// Consuming scalers.
+impl SquareMicrometers {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self / 1e18`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_kilometers(self) -> SquareKilometers {
+        SquareKilometers(self.0 / 1e18)
+    }
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self / 1000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_meters(self) -> SquareMeters {
+        SquareMeters(self.0 / 1000000000000.0)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self / 836127360000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_yards(self) -> SquareYards {
+        SquareYards(self.0 / 836127360000.0)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self / 92903040000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_feet(self) -> SquareFeet {
+        SquareFeet(self.0 / 92903040000.0)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self / 100000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareCentimeters(self.0 / 100000000.0)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self / 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareMillimeters(self.0 / 1000000.0)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_nanometers(self) -> SquareNanometers {
+        SquareNanometers(self.0 * 1000000.0)
+    }
+}
+/// Arithmetic.
+impl SquareMicrometers {
+    /// `self + rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn add<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpAdd>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+    {
+        crate::internal::add(self, rhs)
+    }
+    /// `self - rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn sub<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpSub>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+    {
+        crate::internal::sub(self, rhs)
+    }
+    /// `self % rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn rem<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpRem>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+    {
+        crate::internal::rem(self, rhs)
+    }
+    /// `-self` but usable in `const`.
+    #[inline]
+    #[must_use]
+    pub const fn neg(self) -> Self {
+        Self(-self.0)
+    }
+    /// `self * rhs` but usable in `const`.
+    ///
+    /// ### Parameters
+    /// * `rhs` - Value to multiply. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn mul<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::MulBy<R>>::Output
+    where
+        Self: crate::internal::MulBy<R>,
+    {
+        crate::internal::mul(self, rhs)
+    }
+    /// `self / rhs` but usable in `const`.
+    ///
+    /// # Parameters
+    /// * `rhs` - Value to divide. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn div<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::DivBy<R>>::Output
+    where
+        Self: crate::internal::DivBy<R>,
+    {
+        crate::internal::div(self, rhs)
+    }
+    /// Absolute value.
+    #[inline]
+    #[must_use]
+    pub const fn abs(self) -> Self {
+        Self(self.0.abs())
+    }
+    /// Returns the minimum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn min(self, other: Self) -> Self {
+        Self(self.0.min(other.0))
+    }
+    /// Returns the maximum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn max(self, other: Self) -> Self {
+        Self(self.0.max(other.0))
+    }
+    /// Restrict a value to a certain interval unless it is NaN.
+    ///
+    /// # Panics
+    /// Panics if `min > max`, `min` is NaN, or `max` is NaN.
+    #[inline]
+    #[must_use]
+    pub const fn clamp(self, min: Self, max: Self) -> Self {
+        Self(self.0.clamp(min.0, max.0))
+    }
+}
+/// Unit consts.
+impl SquareMicrometers {
+    /// Zero square micrometers.
+    pub const ZERO: Self = Self(0.0_f32);
+    /// The unit symbol.
+    pub const SYMBOL: &'static str = "µm²";
+}
+impl Area for SquareMicrometers {
+    #[inline]
+    fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareMicrometers::as_square_kilometers(self)
+    }
+    #[inline]
+    fn as_square_meters(&self) -> SquareMeters {
+        SquareMicrometers::as_square_meters(self)
+    }
+    #[inline]
+    fn as_square_yards(&self) -> SquareYards {
+        SquareMicrometers::as_square_yards(self)
+    }
+    #[inline]
+    fn as_square_feet(&self) -> SquareFeet {
+        SquareMicrometers::as_square_feet(self)
+    }
+    #[inline]
+    fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareMicrometers::as_square_centimeters(self)
+    }
+    #[inline]
+    fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareMicrometers::as_square_millimeters(self)
+    }
+    #[inline]
+    fn as_square_micrometers(&self) -> SquareMicrometers {
+        *self
+    }
+    #[inline]
+    fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareMicrometers::as_square_nanometers(self)
+    }
+    #[inline]
+    fn into_square_kilometers(self) -> SquareKilometers {
+        SquareMicrometers::into_square_kilometers(self)
+    }
+    #[inline]
+    fn into_square_meters(self) -> SquareMeters {
+        SquareMicrometers::into_square_meters(self)
+    }
+    #[inline]
+    fn into_square_yards(self) -> SquareYards {
+        SquareMicrometers::into_square_yards(self)
+    }
+    #[inline]
+    fn into_square_feet(self) -> SquareFeet {
+        SquareMicrometers::into_square_feet(self)
+    }
+    #[inline]
+    fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareMicrometers::into_square_centimeters(self)
+    }
+    #[inline]
+    fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareMicrometers::into_square_millimeters(self)
+    }
+    #[inline]
+    fn into_square_micrometers(self) -> SquareMicrometers {
+        self
+    }
+    #[inline]
+    fn into_square_nanometers(self) -> SquareNanometers {
+        SquareMicrometers::into_square_nanometers(self)
+    }
+}
+impl ::core::convert::From<SquareMicrometers> for f32 {
+    #[inline]
+    fn from(value: SquareMicrometers) -> f32 {
+        value.into_f32()
+    }
+}
+impl ::core::convert::From<SquareMicrometers> for SquareKilometers {
+    #[inline]
+    fn from(value: SquareMicrometers) -> SquareKilometers {
+        value.into_square_kilometers()
+    }
+}
+impl ::core::convert::From<SquareMicrometers> for SquareMeters {
+    #[inline]
+    fn from(value: SquareMicrometers) -> SquareMeters {
+        value.into_square_meters()
+    }
+}
+impl ::core::convert::From<SquareMicrometers> for SquareYards {
+    #[inline]
+    fn from(value: SquareMicrometers) -> SquareYards {
+        value.into_square_yards()
+    }
+}
+impl ::core::convert::From<SquareMicrometers> for SquareFeet {
+    #[inline]
+    fn from(value: SquareMicrometers) -> SquareFeet {
+        value.into_square_feet()
+    }
+}
+impl ::core::convert::From<SquareMicrometers> for SquareCentimeters {
+    #[inline]
+    fn from(value: SquareMicrometers) -> SquareCentimeters {
+        value.into_square_centimeters()
+    }
+}
+impl ::core::convert::From<SquareMicrometers> for SquareMillimeters {
+    #[inline]
+    fn from(value: SquareMicrometers) -> SquareMillimeters {
+        value.into_square_millimeters()
+    }
+}
+impl ::core::convert::From<SquareMicrometers> for SquareNanometers {
+    #[inline]
+    fn from(value: SquareMicrometers) -> SquareNanometers {
+        value.into_square_nanometers()
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Add<R> for SquareMicrometers
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: R) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Sub<R> for SquareMicrometers
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: R) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Rem<R> for SquareMicrometers
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: R) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Neg for SquareMicrometers {
+    type Output = Self;
+    #[inline]
+    fn neg(self) -> Self {
+        Self(-self.0)
+    }
+}
+impl ::core::ops::AddAssign for SquareMicrometers {
+    #[inline]
+    fn add_assign(&mut self, rhs: Self) {
+        self.0 += rhs.0;
+    }
+}
+impl ::core::ops::SubAssign for SquareMicrometers {
+    #[inline]
+    fn sub_assign(&mut self, rhs: Self) {
+        self.0 -= rhs.0;
+    }
+}
+impl ::core::ops::MulAssign<f32> for SquareMicrometers {
+    #[inline]
+    fn mul_assign(&mut self, rhs: f32) {
+        self.0 *= rhs;
+    }
+}
+impl ::core::ops::DivAssign<f32> for SquareMicrometers {
+    #[inline]
+    fn div_assign(&mut self, rhs: f32) {
+        self.0 /= rhs;
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Mul<R> for SquareMicrometers
+where
+    Self: crate::internal::MulBy<R>,
+{
+    type Output = <Self as crate::internal::MulBy<R>>::Output;
+    #[inline]
+    fn mul(self, rhs: R) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Div<R> for SquareMicrometers
+where
+    Self: crate::internal::DivBy<R>,
+{
+    type Output = <Self as crate::internal::DivBy<R>>::Output;
+    #[inline]
+    fn div(self, rhs: R) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::ops::Add<SquareMicrometers> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareMicrometers,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: SquareMicrometers) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl ::core::ops::Sub<SquareMicrometers> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareMicrometers,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: SquareMicrometers) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl ::core::ops::Rem<SquareMicrometers> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareMicrometers,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: SquareMicrometers) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Mul<SquareMicrometers> for f32 {
+    type Output = <f32 as crate::internal::MulBy<SquareMicrometers>>::Output;
+    #[inline]
+    fn mul(self, rhs: SquareMicrometers) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl ::core::ops::Div<SquareMicrometers> for f32 {
+    type Output = <f32 as crate::internal::DivBy<SquareMicrometers>>::Output;
+    #[inline]
+    fn div(self, rhs: SquareMicrometers) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::iter::Sum for SquareMicrometers {
+    fn sum<I: ::core::iter::Iterator<Item = Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl<'a> ::core::iter::Sum<&'a SquareMicrometers> for SquareMicrometers {
+    fn sum<I: ::core::iter::Iterator<Item = &'a Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl ::core::fmt::Display for SquareMicrometers {
+    /// Formats as `<value> <symbol>`. Format options (`{:.2}`) apply to the value.
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        ::core::fmt::Display::fmt(&self.0, f)?;
+        f.write_str(" µm²")
+    }
+}
+impl crate::Unit for SquareMicrometers {}
+#[cfg(feature = "defmt")]
+impl ::defmt::Format for SquareMicrometers {
+    fn format(&self, f: ::defmt::Formatter<'_>) {
+        ::defmt::write!(f, "{=f32} {=str}", self.0, "µm²");
+    }
+}
+/// Represents an `f32` in units of square nanometers.
+///
+/// This type is just an `f32`, but with stronger typing and built-in conversion methods. You can unwrap/type-erase it
+///          with the zero-cost [Self::into_f32] and [Self::as_f32] methods.
+///
+/// # Notes
+/// * You can
+///          use this type in arithmetic with other unit types. The type system will output the correct resulting
+///          type of an operation. However, if an operation doesn't have a resulting strong-type, the result
+///          will be an [`UnknownUnit`](crate::UnknownUnit).
+///
+/// * No conversions will ever be performed implicitly/under-the-hood for this
+///          type. You must explicitly call a conversion method if you want to make a conversion. Again, this type
+///          should just be thought of as an `f32`.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, PartialOrd, Default, Debug)]
+pub struct SquareNanometers(f32);
+unsafe impl crate::internal::Raw for SquareNanometers {}
+impl crate::internal::UnitInternal for SquareNanometers {
+    type Dim = dim::Area;
+    type Scale = crate::internal::ExpNeg<18>;
+    const SYMBOL: &'static str = "nm²";
+}
+impl crate::internal::Named<crate::internal::ExpNeg<18>> for dim::Area {
+    type T = SquareNanometers;
+}
+/// Basic methods.
+impl SquareNanometers {
+    /// Types `value` as square nanometers. This is a zero-cost operation.
+    ///
+    /// # Parameters
+    /// * `value` - Raw `f32`. Should be in square nanometers.
+    #[inline]
+    #[must_use]
+    pub const fn new(value: f32) -> Self {
+        Self(value)
+    }
+    /// Gets the raw `f32` value (in square nanometers).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn as_f32(&self) -> f32 {
+        self.0
+    }
+    /// Gets the raw `f32` value (in square nanometers).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn into_f32(self) -> f32 {
+        self.0
+    }
+}
+/// Non-consuming scalers.
+impl SquareNanometers {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self / 1e24`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareKilometers(self.0 / 1e24)
+    }
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self / 1e18`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_meters(&self) -> SquareMeters {
+        SquareMeters(self.0 / 1e18)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self / 8.361273e17`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_yards(&self) -> SquareYards {
+        SquareYards(self.0 / 8.361273e17)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self / 9.290304e16`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_feet(&self) -> SquareFeet {
+        SquareFeet(self.0 / 9.290304e16)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self / 100000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareCentimeters(self.0 / 100000000000000.0)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self / 1000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareMillimeters(self.0 / 1000000000000.0)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self / 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareMicrometers(self.0 / 1000000.0)
+    }
+}
+/// Consuming scalers.
+impl SquareNanometers {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self / 1e24`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_kilometers(self) -> SquareKilometers {
+        SquareKilometers(self.0 / 1e24)
+    }
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self / 1e18`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_meters(self) -> SquareMeters {
+        SquareMeters(self.0 / 1e18)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self / 8.361273e17`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_yards(self) -> SquareYards {
+        SquareYards(self.0 / 8.361273e17)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self / 9.290304e16`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_feet(self) -> SquareFeet {
+        SquareFeet(self.0 / 9.290304e16)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self / 100000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareCentimeters(self.0 / 100000000000000.0)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self / 1000000000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareMillimeters(self.0 / 1000000000000.0)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self / 1000000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareMicrometers(self.0 / 1000000.0)
+    }
+}
+/// Arithmetic.
+impl SquareNanometers {
+    /// `self + rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn add<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpAdd>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+    {
+        crate::internal::add(self, rhs)
+    }
+    /// `self - rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn sub<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpSub>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+    {
+        crate::internal::sub(self, rhs)
+    }
+    /// `self % rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn rem<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpRem>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+    {
+        crate::internal::rem(self, rhs)
+    }
+    /// `-self` but usable in `const`.
+    #[inline]
+    #[must_use]
+    pub const fn neg(self) -> Self {
+        Self(-self.0)
+    }
+    /// `self * rhs` but usable in `const`.
+    ///
+    /// ### Parameters
+    /// * `rhs` - Value to multiply. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn mul<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::MulBy<R>>::Output
+    where
+        Self: crate::internal::MulBy<R>,
+    {
+        crate::internal::mul(self, rhs)
+    }
+    /// `self / rhs` but usable in `const`.
+    ///
+    /// # Parameters
+    /// * `rhs` - Value to divide. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn div<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::DivBy<R>>::Output
+    where
+        Self: crate::internal::DivBy<R>,
+    {
+        crate::internal::div(self, rhs)
+    }
+    /// Absolute value.
+    #[inline]
+    #[must_use]
+    pub const fn abs(self) -> Self {
+        Self(self.0.abs())
+    }
+    /// Returns the minimum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn min(self, other: Self) -> Self {
+        Self(self.0.min(other.0))
+    }
+    /// Returns the maximum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn max(self, other: Self) -> Self {
+        Self(self.0.max(other.0))
+    }
+    /// Restrict a value to a certain interval unless it is NaN.
+    ///
+    /// # Panics
+    /// Panics if `min > max`, `min` is NaN, or `max` is NaN.
+    #[inline]
+    #[must_use]
+    pub const fn clamp(self, min: Self, max: Self) -> Self {
+        Self(self.0.clamp(min.0, max.0))
+    }
+}
+/// Unit consts.
+impl SquareNanometers {
+    /// Zero square nanometers.
+    pub const ZERO: Self = Self(0.0_f32);
+    /// The unit symbol.
+    pub const SYMBOL: &'static str = "nm²";
+}
+impl Area for SquareNanometers {
+    #[inline]
+    fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareNanometers::as_square_kilometers(self)
+    }
+    #[inline]
+    fn as_square_meters(&self) -> SquareMeters {
+        SquareNanometers::as_square_meters(self)
+    }
+    #[inline]
+    fn as_square_yards(&self) -> SquareYards {
+        SquareNanometers::as_square_yards(self)
+    }
+    #[inline]
+    fn as_square_feet(&self) -> SquareFeet {
+        SquareNanometers::as_square_feet(self)
+    }
+    #[inline]
+    fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareNanometers::as_square_centimeters(self)
+    }
+    #[inline]
+    fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareNanometers::as_square_millimeters(self)
+    }
+    #[inline]
+    fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareNanometers::as_square_micrometers(self)
+    }
+    #[inline]
+    fn as_square_nanometers(&self) -> SquareNanometers {
+        *self
+    }
+    #[inline]
+    fn into_square_kilometers(self) -> SquareKilometers {
+        SquareNanometers::into_square_kilometers(self)
+    }
+    #[inline]
+    fn into_square_meters(self) -> SquareMeters {
+        SquareNanometers::into_square_meters(self)
+    }
+    #[inline]
+    fn into_square_yards(self) -> SquareYards {
+        SquareNanometers::into_square_yards(self)
+    }
+    #[inline]
+    fn into_square_feet(self) -> SquareFeet {
+        SquareNanometers::into_square_feet(self)
+    }
+    #[inline]
+    fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareNanometers::into_square_centimeters(self)
+    }
+    #[inline]
+    fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareNanometers::into_square_millimeters(self)
+    }
+    #[inline]
+    fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareNanometers::into_square_micrometers(self)
+    }
+    #[inline]
+    fn into_square_nanometers(self) -> SquareNanometers {
+        self
+    }
+}
+impl ::core::convert::From<SquareNanometers> for f32 {
+    #[inline]
+    fn from(value: SquareNanometers) -> f32 {
+        value.into_f32()
+    }
+}
+impl ::core::convert::From<SquareNanometers> for SquareKilometers {
+    #[inline]
+    fn from(value: SquareNanometers) -> SquareKilometers {
+        value.into_square_kilometers()
+    }
+}
+impl ::core::convert::From<SquareNanometers> for SquareMeters {
+    #[inline]
+    fn from(value: SquareNanometers) -> SquareMeters {
+        value.into_square_meters()
+    }
+}
+impl ::core::convert::From<SquareNanometers> for SquareYards {
+    #[inline]
+    fn from(value: SquareNanometers) -> SquareYards {
+        value.into_square_yards()
+    }
+}
+impl ::core::convert::From<SquareNanometers> for SquareFeet {
+    #[inline]
+    fn from(value: SquareNanometers) -> SquareFeet {
+        value.into_square_feet()
+    }
+}
+impl ::core::convert::From<SquareNanometers> for SquareCentimeters {
+    #[inline]
+    fn from(value: SquareNanometers) -> SquareCentimeters {
+        value.into_square_centimeters()
+    }
+}
+impl ::core::convert::From<SquareNanometers> for SquareMillimeters {
+    #[inline]
+    fn from(value: SquareNanometers) -> SquareMillimeters {
+        value.into_square_millimeters()
+    }
+}
+impl ::core::convert::From<SquareNanometers> for SquareMicrometers {
+    #[inline]
+    fn from(value: SquareNanometers) -> SquareMicrometers {
+        value.into_square_micrometers()
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Add<R> for SquareNanometers
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: R) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Sub<R> for SquareNanometers
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: R) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Rem<R> for SquareNanometers
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: R) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Neg for SquareNanometers {
+    type Output = Self;
+    #[inline]
+    fn neg(self) -> Self {
+        Self(-self.0)
+    }
+}
+impl ::core::ops::AddAssign for SquareNanometers {
+    #[inline]
+    fn add_assign(&mut self, rhs: Self) {
+        self.0 += rhs.0;
+    }
+}
+impl ::core::ops::SubAssign for SquareNanometers {
+    #[inline]
+    fn sub_assign(&mut self, rhs: Self) {
+        self.0 -= rhs.0;
+    }
+}
+impl ::core::ops::MulAssign<f32> for SquareNanometers {
+    #[inline]
+    fn mul_assign(&mut self, rhs: f32) {
+        self.0 *= rhs;
+    }
+}
+impl ::core::ops::DivAssign<f32> for SquareNanometers {
+    #[inline]
+    fn div_assign(&mut self, rhs: f32) {
+        self.0 /= rhs;
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Mul<R> for SquareNanometers
+where
+    Self: crate::internal::MulBy<R>,
+{
+    type Output = <Self as crate::internal::MulBy<R>>::Output;
+    #[inline]
+    fn mul(self, rhs: R) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Div<R> for SquareNanometers
+where
+    Self: crate::internal::DivBy<R>,
+{
+    type Output = <Self as crate::internal::DivBy<R>>::Output;
+    #[inline]
+    fn div(self, rhs: R) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::ops::Add<SquareNanometers> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareNanometers,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: SquareNanometers) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl ::core::ops::Sub<SquareNanometers> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareNanometers,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: SquareNanometers) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl ::core::ops::Rem<SquareNanometers> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareNanometers,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: SquareNanometers) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Mul<SquareNanometers> for f32 {
+    type Output = <f32 as crate::internal::MulBy<SquareNanometers>>::Output;
+    #[inline]
+    fn mul(self, rhs: SquareNanometers) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl ::core::ops::Div<SquareNanometers> for f32 {
+    type Output = <f32 as crate::internal::DivBy<SquareNanometers>>::Output;
+    #[inline]
+    fn div(self, rhs: SquareNanometers) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::iter::Sum for SquareNanometers {
+    fn sum<I: ::core::iter::Iterator<Item = Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl<'a> ::core::iter::Sum<&'a SquareNanometers> for SquareNanometers {
+    fn sum<I: ::core::iter::Iterator<Item = &'a Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl ::core::fmt::Display for SquareNanometers {
+    /// Formats as `<value> <symbol>`. Format options (`{:.2}`) apply to the value.
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        ::core::fmt::Display::fmt(&self.0, f)?;
+        f.write_str(" nm²")
+    }
+}
+impl crate::Unit for SquareNanometers {}
+#[cfg(feature = "defmt")]
+impl ::defmt::Format for SquareNanometers {
+    fn format(&self, f: ::defmt::Formatter<'_>) {
+        ::defmt::write!(f, "{=f32} {=str}", self.0, "nm²");
+    }
+}
+/// Represents an `f32` in units of square feet.
+///
+/// This type is just an `f32`, but with stronger typing and built-in conversion methods. You can unwrap/type-erase it
+///          with the zero-cost [Self::into_f32] and [Self::as_f32] methods.
+///
+/// # Notes
+/// * You can
+///          use this type in arithmetic with other unit types. The type system will output the correct resulting
+///          type of an operation. However, if an operation doesn't have a resulting strong-type, the result
+///          will be an [`UnknownUnit`](crate::UnknownUnit).
+///
+/// * No conversions will ever be performed implicitly/under-the-hood for this
+///          type. You must explicitly call a conversion method if you want to make a conversion. Again, this type
+///          should just be thought of as an `f32`.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, PartialOrd, Default, Debug)]
+pub struct SquareFeet(f32);
+unsafe impl crate::internal::Raw for SquareFeet {}
+impl crate::internal::UnitInternal for SquareFeet {
+    type Dim = dim::Area;
+    type Scale = scale::SquareFeetScale;
+    const SYMBOL: &'static str = "ft²";
+}
+impl crate::internal::Named<scale::SquareFeetScale> for dim::Area {
+    type T = SquareFeet;
+}
+/// Basic methods.
+impl SquareFeet {
+    /// Types `value` as square feet. This is a zero-cost operation.
+    ///
+    /// # Parameters
+    /// * `value` - Raw `f32`. Should be in square feet.
+    #[inline]
+    #[must_use]
+    pub const fn new(value: f32) -> Self {
+        Self(value)
+    }
+    /// Gets the raw `f32` value (in square feet).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn as_f32(&self) -> f32 {
+        self.0
+    }
+    /// Gets the raw `f32` value (in square feet).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn into_f32(self) -> f32 {
+        self.0
+    }
+}
+/// Non-consuming scalers.
+impl SquareFeet {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self * 9.290304e-8`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareKilometers(self.0 * 9.290304e-8)
+    }
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self * 0.09290304`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_meters(&self) -> SquareMeters {
+        SquareMeters(self.0 * 0.09290304)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self / 9.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_yards(&self) -> SquareYards {
+        SquareYards(self.0 / 9.0)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self * 929.0304`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareCentimeters(self.0 * 929.0304)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self * 92903.04`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareMillimeters(self.0 * 92903.04)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self * 92903040000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareMicrometers(self.0 * 92903040000.0)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 9.290304e16`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareNanometers(self.0 * 9.290304e16)
+    }
+}
+/// Consuming scalers.
+impl SquareFeet {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self * 9.290304e-8`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_kilometers(self) -> SquareKilometers {
+        SquareKilometers(self.0 * 9.290304e-8)
+    }
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self * 0.09290304`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_meters(self) -> SquareMeters {
+        SquareMeters(self.0 * 0.09290304)
+    }
+    /// Converts to [`SquareYards`](crate::SquareYards) (`yd²`).
+    ///
+    /// Computes `self / 9.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_yards(self) -> SquareYards {
+        SquareYards(self.0 / 9.0)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self * 929.0304`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareCentimeters(self.0 * 929.0304)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self * 92903.04`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareMillimeters(self.0 * 92903.04)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self * 92903040000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareMicrometers(self.0 * 92903040000.0)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 9.290304e16`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_nanometers(self) -> SquareNanometers {
+        SquareNanometers(self.0 * 9.290304e16)
+    }
+}
+/// Arithmetic.
+impl SquareFeet {
+    /// `self + rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn add<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpAdd>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+    {
+        crate::internal::add(self, rhs)
+    }
+    /// `self - rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn sub<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpSub>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+    {
+        crate::internal::sub(self, rhs)
+    }
+    /// `self % rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn rem<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpRem>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+    {
+        crate::internal::rem(self, rhs)
+    }
+    /// `-self` but usable in `const`.
+    #[inline]
+    #[must_use]
+    pub const fn neg(self) -> Self {
+        Self(-self.0)
+    }
+    /// `self * rhs` but usable in `const`.
+    ///
+    /// ### Parameters
+    /// * `rhs` - Value to multiply. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn mul<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::MulBy<R>>::Output
+    where
+        Self: crate::internal::MulBy<R>,
+    {
+        crate::internal::mul(self, rhs)
+    }
+    /// `self / rhs` but usable in `const`.
+    ///
+    /// # Parameters
+    /// * `rhs` - Value to divide. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn div<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::DivBy<R>>::Output
+    where
+        Self: crate::internal::DivBy<R>,
+    {
+        crate::internal::div(self, rhs)
+    }
+    /// Absolute value.
+    #[inline]
+    #[must_use]
+    pub const fn abs(self) -> Self {
+        Self(self.0.abs())
+    }
+    /// Returns the minimum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn min(self, other: Self) -> Self {
+        Self(self.0.min(other.0))
+    }
+    /// Returns the maximum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn max(self, other: Self) -> Self {
+        Self(self.0.max(other.0))
+    }
+    /// Restrict a value to a certain interval unless it is NaN.
+    ///
+    /// # Panics
+    /// Panics if `min > max`, `min` is NaN, or `max` is NaN.
+    #[inline]
+    #[must_use]
+    pub const fn clamp(self, min: Self, max: Self) -> Self {
+        Self(self.0.clamp(min.0, max.0))
+    }
+}
+/// Unit consts.
+impl SquareFeet {
+    /// Zero square feet.
+    pub const ZERO: Self = Self(0.0_f32);
+    /// The unit symbol.
+    pub const SYMBOL: &'static str = "ft²";
+}
+impl Area for SquareFeet {
+    #[inline]
+    fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareFeet::as_square_kilometers(self)
+    }
+    #[inline]
+    fn as_square_meters(&self) -> SquareMeters {
+        SquareFeet::as_square_meters(self)
+    }
+    #[inline]
+    fn as_square_yards(&self) -> SquareYards {
+        SquareFeet::as_square_yards(self)
+    }
+    #[inline]
+    fn as_square_feet(&self) -> SquareFeet {
+        *self
+    }
+    #[inline]
+    fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareFeet::as_square_centimeters(self)
+    }
+    #[inline]
+    fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareFeet::as_square_millimeters(self)
+    }
+    #[inline]
+    fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareFeet::as_square_micrometers(self)
+    }
+    #[inline]
+    fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareFeet::as_square_nanometers(self)
+    }
+    #[inline]
+    fn into_square_kilometers(self) -> SquareKilometers {
+        SquareFeet::into_square_kilometers(self)
+    }
+    #[inline]
+    fn into_square_meters(self) -> SquareMeters {
+        SquareFeet::into_square_meters(self)
+    }
+    #[inline]
+    fn into_square_yards(self) -> SquareYards {
+        SquareFeet::into_square_yards(self)
+    }
+    #[inline]
+    fn into_square_feet(self) -> SquareFeet {
+        self
+    }
+    #[inline]
+    fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareFeet::into_square_centimeters(self)
+    }
+    #[inline]
+    fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareFeet::into_square_millimeters(self)
+    }
+    #[inline]
+    fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareFeet::into_square_micrometers(self)
+    }
+    #[inline]
+    fn into_square_nanometers(self) -> SquareNanometers {
+        SquareFeet::into_square_nanometers(self)
+    }
+}
+impl ::core::convert::From<SquareFeet> for f32 {
+    #[inline]
+    fn from(value: SquareFeet) -> f32 {
+        value.into_f32()
+    }
+}
+impl ::core::convert::From<SquareFeet> for SquareKilometers {
+    #[inline]
+    fn from(value: SquareFeet) -> SquareKilometers {
+        value.into_square_kilometers()
+    }
+}
+impl ::core::convert::From<SquareFeet> for SquareMeters {
+    #[inline]
+    fn from(value: SquareFeet) -> SquareMeters {
+        value.into_square_meters()
+    }
+}
+impl ::core::convert::From<SquareFeet> for SquareYards {
+    #[inline]
+    fn from(value: SquareFeet) -> SquareYards {
+        value.into_square_yards()
+    }
+}
+impl ::core::convert::From<SquareFeet> for SquareCentimeters {
+    #[inline]
+    fn from(value: SquareFeet) -> SquareCentimeters {
+        value.into_square_centimeters()
+    }
+}
+impl ::core::convert::From<SquareFeet> for SquareMillimeters {
+    #[inline]
+    fn from(value: SquareFeet) -> SquareMillimeters {
+        value.into_square_millimeters()
+    }
+}
+impl ::core::convert::From<SquareFeet> for SquareMicrometers {
+    #[inline]
+    fn from(value: SquareFeet) -> SquareMicrometers {
+        value.into_square_micrometers()
+    }
+}
+impl ::core::convert::From<SquareFeet> for SquareNanometers {
+    #[inline]
+    fn from(value: SquareFeet) -> SquareNanometers {
+        value.into_square_nanometers()
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Add<R> for SquareFeet
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: R) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Sub<R> for SquareFeet
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: R) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Rem<R> for SquareFeet
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: R) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Neg for SquareFeet {
+    type Output = Self;
+    #[inline]
+    fn neg(self) -> Self {
+        Self(-self.0)
+    }
+}
+impl ::core::ops::AddAssign for SquareFeet {
+    #[inline]
+    fn add_assign(&mut self, rhs: Self) {
+        self.0 += rhs.0;
+    }
+}
+impl ::core::ops::SubAssign for SquareFeet {
+    #[inline]
+    fn sub_assign(&mut self, rhs: Self) {
+        self.0 -= rhs.0;
+    }
+}
+impl ::core::ops::MulAssign<f32> for SquareFeet {
+    #[inline]
+    fn mul_assign(&mut self, rhs: f32) {
+        self.0 *= rhs;
+    }
+}
+impl ::core::ops::DivAssign<f32> for SquareFeet {
+    #[inline]
+    fn div_assign(&mut self, rhs: f32) {
+        self.0 /= rhs;
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Mul<R> for SquareFeet
+where
+    Self: crate::internal::MulBy<R>,
+{
+    type Output = <Self as crate::internal::MulBy<R>>::Output;
+    #[inline]
+    fn mul(self, rhs: R) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Div<R> for SquareFeet
+where
+    Self: crate::internal::DivBy<R>,
+{
+    type Output = <Self as crate::internal::DivBy<R>>::Output;
+    #[inline]
+    fn div(self, rhs: R) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::ops::Add<SquareFeet> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareFeet,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: SquareFeet) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl ::core::ops::Sub<SquareFeet> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareFeet,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: SquareFeet) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl ::core::ops::Rem<SquareFeet> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareFeet,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: SquareFeet) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Mul<SquareFeet> for f32 {
+    type Output = <f32 as crate::internal::MulBy<SquareFeet>>::Output;
+    #[inline]
+    fn mul(self, rhs: SquareFeet) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl ::core::ops::Div<SquareFeet> for f32 {
+    type Output = <f32 as crate::internal::DivBy<SquareFeet>>::Output;
+    #[inline]
+    fn div(self, rhs: SquareFeet) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::iter::Sum for SquareFeet {
+    fn sum<I: ::core::iter::Iterator<Item = Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl<'a> ::core::iter::Sum<&'a SquareFeet> for SquareFeet {
+    fn sum<I: ::core::iter::Iterator<Item = &'a Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl ::core::fmt::Display for SquareFeet {
+    /// Formats as `<value> <symbol>`. Format options (`{:.2}`) apply to the value.
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        ::core::fmt::Display::fmt(&self.0, f)?;
+        f.write_str(" ft²")
+    }
+}
+impl crate::Unit for SquareFeet {}
+#[cfg(feature = "defmt")]
+impl ::defmt::Format for SquareFeet {
+    fn format(&self, f: ::defmt::Formatter<'_>) {
+        ::defmt::write!(f, "{=f32} {=str}", self.0, "ft²");
+    }
+}
+/// Represents an `f32` in units of square yards.
+///
+/// This type is just an `f32`, but with stronger typing and built-in conversion methods. You can unwrap/type-erase it
+///          with the zero-cost [Self::into_f32] and [Self::as_f32] methods.
+///
+/// # Notes
+/// * You can
+///          use this type in arithmetic with other unit types. The type system will output the correct resulting
+///          type of an operation. However, if an operation doesn't have a resulting strong-type, the result
+///          will be an [`UnknownUnit`](crate::UnknownUnit).
+///
+/// * No conversions will ever be performed implicitly/under-the-hood for this
+///          type. You must explicitly call a conversion method if you want to make a conversion. Again, this type
+///          should just be thought of as an `f32`.
+#[repr(transparent)]
+#[derive(Clone, Copy, PartialEq, PartialOrd, Default, Debug)]
+pub struct SquareYards(f32);
+unsafe impl crate::internal::Raw for SquareYards {}
+impl crate::internal::UnitInternal for SquareYards {
+    type Dim = dim::Area;
+    type Scale = scale::SquareYardsScale;
+    const SYMBOL: &'static str = "yd²";
+}
+impl crate::internal::Named<scale::SquareYardsScale> for dim::Area {
+    type T = SquareYards;
+}
+/// Basic methods.
+impl SquareYards {
+    /// Types `value` as square yards. This is a zero-cost operation.
+    ///
+    /// # Parameters
+    /// * `value` - Raw `f32`. Should be in square yards.
+    #[inline]
+    #[must_use]
+    pub const fn new(value: f32) -> Self {
+        Self(value)
+    }
+    /// Gets the raw `f32` value (in square yards).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn as_f32(&self) -> f32 {
+        self.0
+    }
+    /// Gets the raw `f32` value (in square yards).
+    ///
+    /// This does not perform any conversions. It is a zero-cost operation.
+    #[inline]
+    #[must_use]
+    pub const fn into_f32(self) -> f32 {
+        self.0
+    }
+}
+/// Non-consuming scalers.
+impl SquareYards {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self * 8.3612736e-7`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareKilometers(self.0 * 8.3612736e-7)
+    }
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self * 0.83612734`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_meters(&self) -> SquareMeters {
+        SquareMeters(self.0 * 0.83612734)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self * 9.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_feet(&self) -> SquareFeet {
+        SquareFeet(self.0 * 9.0)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self * 8361.273`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareCentimeters(self.0 * 8361.273)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self * 836127.4`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareMillimeters(self.0 * 836127.4)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self * 836127360000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareMicrometers(self.0 * 836127360000.0)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 8.361273e17`.
+    #[inline]
+    #[must_use]
+    pub const fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareNanometers(self.0 * 8.361273e17)
+    }
+}
+/// Consuming scalers.
+impl SquareYards {
+    /// Converts to [`SquareKilometers`](crate::SquareKilometers) (`km²`).
+    ///
+    /// Computes `self * 8.3612736e-7`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_kilometers(self) -> SquareKilometers {
+        SquareKilometers(self.0 * 8.3612736e-7)
+    }
+    /// Converts to [`SquareMeters`](crate::SquareMeters) (`m²`).
+    ///
+    /// Computes `self * 0.83612734`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_meters(self) -> SquareMeters {
+        SquareMeters(self.0 * 0.83612734)
+    }
+    /// Converts to [`SquareFeet`](crate::SquareFeet) (`ft²`).
+    ///
+    /// Computes `self * 9.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_feet(self) -> SquareFeet {
+        SquareFeet(self.0 * 9.0)
+    }
+    /// Converts to [`SquareCentimeters`](crate::SquareCentimeters) (`cm²`).
+    ///
+    /// Computes `self * 8361.273`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareCentimeters(self.0 * 8361.273)
+    }
+    /// Converts to [`SquareMillimeters`](crate::SquareMillimeters) (`mm²`).
+    ///
+    /// Computes `self * 836127.4`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareMillimeters(self.0 * 836127.4)
+    }
+    /// Converts to [`SquareMicrometers`](crate::SquareMicrometers) (`µm²`).
+    ///
+    /// Computes `self * 836127360000.0`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareMicrometers(self.0 * 836127360000.0)
+    }
+    /// Converts to [`SquareNanometers`](crate::SquareNanometers) (`nm²`).
+    ///
+    /// Computes `self * 8.361273e17`.
+    #[inline]
+    #[must_use]
+    pub const fn into_square_nanometers(self) -> SquareNanometers {
+        SquareNanometers(self.0 * 8.361273e17)
+    }
+}
+/// Arithmetic.
+impl SquareYards {
+    /// `self + rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn add<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpAdd>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+    {
+        crate::internal::add(self, rhs)
+    }
+    /// `self - rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn sub<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpSub>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+    {
+        crate::internal::sub(self, rhs)
+    }
+    /// `self % rhs` but usable in `const`. `rhs` can be any unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn rem<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::CombineBy<R, crate::internal::OpRem>>::Output
+    where
+        Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+    {
+        crate::internal::rem(self, rhs)
+    }
+    /// `-self` but usable in `const`.
+    #[inline]
+    #[must_use]
+    pub const fn neg(self) -> Self {
+        Self(-self.0)
+    }
+    /// `self * rhs` but usable in `const`.
+    ///
+    /// ### Parameters
+    /// * `rhs` - Value to multiply. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn mul<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::MulBy<R>>::Output
+    where
+        Self: crate::internal::MulBy<R>,
+    {
+        crate::internal::mul(self, rhs)
+    }
+    /// `self / rhs` but usable in `const`.
+    ///
+    /// # Parameters
+    /// * `rhs` - Value to divide. Can be another unit or a plain `f32`.
+    #[inline]
+    #[must_use]
+    pub const fn div<R: crate::internal::Operand>(
+        self,
+        rhs: R,
+    ) -> <Self as crate::internal::DivBy<R>>::Output
+    where
+        Self: crate::internal::DivBy<R>,
+    {
+        crate::internal::div(self, rhs)
+    }
+    /// Absolute value.
+    #[inline]
+    #[must_use]
+    pub const fn abs(self) -> Self {
+        Self(self.0.abs())
+    }
+    /// Returns the minimum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn min(self, other: Self) -> Self {
+        Self(self.0.min(other.0))
+    }
+    /// Returns the maximum of the two numbers, ignoring NaN.
+    #[inline]
+    #[must_use]
+    pub const fn max(self, other: Self) -> Self {
+        Self(self.0.max(other.0))
+    }
+    /// Restrict a value to a certain interval unless it is NaN.
+    ///
+    /// # Panics
+    /// Panics if `min > max`, `min` is NaN, or `max` is NaN.
+    #[inline]
+    #[must_use]
+    pub const fn clamp(self, min: Self, max: Self) -> Self {
+        Self(self.0.clamp(min.0, max.0))
+    }
+}
+/// Unit consts.
+impl SquareYards {
+    /// Zero square yards.
+    pub const ZERO: Self = Self(0.0_f32);
+    /// The unit symbol.
+    pub const SYMBOL: &'static str = "yd²";
+}
+impl Area for SquareYards {
+    #[inline]
+    fn as_square_kilometers(&self) -> SquareKilometers {
+        SquareYards::as_square_kilometers(self)
+    }
+    #[inline]
+    fn as_square_meters(&self) -> SquareMeters {
+        SquareYards::as_square_meters(self)
+    }
+    #[inline]
+    fn as_square_yards(&self) -> SquareYards {
+        *self
+    }
+    #[inline]
+    fn as_square_feet(&self) -> SquareFeet {
+        SquareYards::as_square_feet(self)
+    }
+    #[inline]
+    fn as_square_centimeters(&self) -> SquareCentimeters {
+        SquareYards::as_square_centimeters(self)
+    }
+    #[inline]
+    fn as_square_millimeters(&self) -> SquareMillimeters {
+        SquareYards::as_square_millimeters(self)
+    }
+    #[inline]
+    fn as_square_micrometers(&self) -> SquareMicrometers {
+        SquareYards::as_square_micrometers(self)
+    }
+    #[inline]
+    fn as_square_nanometers(&self) -> SquareNanometers {
+        SquareYards::as_square_nanometers(self)
+    }
+    #[inline]
+    fn into_square_kilometers(self) -> SquareKilometers {
+        SquareYards::into_square_kilometers(self)
+    }
+    #[inline]
+    fn into_square_meters(self) -> SquareMeters {
+        SquareYards::into_square_meters(self)
+    }
+    #[inline]
+    fn into_square_yards(self) -> SquareYards {
+        self
+    }
+    #[inline]
+    fn into_square_feet(self) -> SquareFeet {
+        SquareYards::into_square_feet(self)
+    }
+    #[inline]
+    fn into_square_centimeters(self) -> SquareCentimeters {
+        SquareYards::into_square_centimeters(self)
+    }
+    #[inline]
+    fn into_square_millimeters(self) -> SquareMillimeters {
+        SquareYards::into_square_millimeters(self)
+    }
+    #[inline]
+    fn into_square_micrometers(self) -> SquareMicrometers {
+        SquareYards::into_square_micrometers(self)
+    }
+    #[inline]
+    fn into_square_nanometers(self) -> SquareNanometers {
+        SquareYards::into_square_nanometers(self)
+    }
+}
+impl ::core::convert::From<SquareYards> for f32 {
+    #[inline]
+    fn from(value: SquareYards) -> f32 {
+        value.into_f32()
+    }
+}
+impl ::core::convert::From<SquareYards> for SquareKilometers {
+    #[inline]
+    fn from(value: SquareYards) -> SquareKilometers {
+        value.into_square_kilometers()
+    }
+}
+impl ::core::convert::From<SquareYards> for SquareMeters {
+    #[inline]
+    fn from(value: SquareYards) -> SquareMeters {
+        value.into_square_meters()
+    }
+}
+impl ::core::convert::From<SquareYards> for SquareFeet {
+    #[inline]
+    fn from(value: SquareYards) -> SquareFeet {
+        value.into_square_feet()
+    }
+}
+impl ::core::convert::From<SquareYards> for SquareCentimeters {
+    #[inline]
+    fn from(value: SquareYards) -> SquareCentimeters {
+        value.into_square_centimeters()
+    }
+}
+impl ::core::convert::From<SquareYards> for SquareMillimeters {
+    #[inline]
+    fn from(value: SquareYards) -> SquareMillimeters {
+        value.into_square_millimeters()
+    }
+}
+impl ::core::convert::From<SquareYards> for SquareMicrometers {
+    #[inline]
+    fn from(value: SquareYards) -> SquareMicrometers {
+        value.into_square_micrometers()
+    }
+}
+impl ::core::convert::From<SquareYards> for SquareNanometers {
+    #[inline]
+    fn from(value: SquareYards) -> SquareNanometers {
+        value.into_square_nanometers()
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Add<R> for SquareYards
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpAdd>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: R) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Sub<R> for SquareYards
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpSub>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: R) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Rem<R> for SquareYards
+where
+    Self: crate::internal::CombineBy<R, crate::internal::OpRem>,
+{
+    type Output = <Self as crate::internal::CombineBy<
+        R,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: R) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Neg for SquareYards {
+    type Output = Self;
+    #[inline]
+    fn neg(self) -> Self {
+        Self(-self.0)
+    }
+}
+impl ::core::ops::AddAssign for SquareYards {
+    #[inline]
+    fn add_assign(&mut self, rhs: Self) {
+        self.0 += rhs.0;
+    }
+}
+impl ::core::ops::SubAssign for SquareYards {
+    #[inline]
+    fn sub_assign(&mut self, rhs: Self) {
+        self.0 -= rhs.0;
+    }
+}
+impl ::core::ops::MulAssign<f32> for SquareYards {
+    #[inline]
+    fn mul_assign(&mut self, rhs: f32) {
+        self.0 *= rhs;
+    }
+}
+impl ::core::ops::DivAssign<f32> for SquareYards {
+    #[inline]
+    fn div_assign(&mut self, rhs: f32) {
+        self.0 /= rhs;
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Mul<R> for SquareYards
+where
+    Self: crate::internal::MulBy<R>,
+{
+    type Output = <Self as crate::internal::MulBy<R>>::Output;
+    #[inline]
+    fn mul(self, rhs: R) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl<R: crate::internal::Operand> ::core::ops::Div<R> for SquareYards
+where
+    Self: crate::internal::DivBy<R>,
+{
+    type Output = <Self as crate::internal::DivBy<R>>::Output;
+    #[inline]
+    fn div(self, rhs: R) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::ops::Add<SquareYards> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareYards,
+        crate::internal::OpAdd,
+    >>::Output;
+    #[inline]
+    fn add(self, rhs: SquareYards) -> Self::Output {
+        crate::internal::add(self, rhs)
+    }
+}
+impl ::core::ops::Sub<SquareYards> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareYards,
+        crate::internal::OpSub,
+    >>::Output;
+    #[inline]
+    fn sub(self, rhs: SquareYards) -> Self::Output {
+        crate::internal::sub(self, rhs)
+    }
+}
+impl ::core::ops::Rem<SquareYards> for f32 {
+    type Output = <f32 as crate::internal::CombineBy<
+        SquareYards,
+        crate::internal::OpRem,
+    >>::Output;
+    #[inline]
+    fn rem(self, rhs: SquareYards) -> Self::Output {
+        crate::internal::rem(self, rhs)
+    }
+}
+impl ::core::ops::Mul<SquareYards> for f32 {
+    type Output = <f32 as crate::internal::MulBy<SquareYards>>::Output;
+    #[inline]
+    fn mul(self, rhs: SquareYards) -> Self::Output {
+        crate::internal::mul(self, rhs)
+    }
+}
+impl ::core::ops::Div<SquareYards> for f32 {
+    type Output = <f32 as crate::internal::DivBy<SquareYards>>::Output;
+    #[inline]
+    fn div(self, rhs: SquareYards) -> Self::Output {
+        crate::internal::div(self, rhs)
+    }
+}
+impl ::core::iter::Sum for SquareYards {
+    fn sum<I: ::core::iter::Iterator<Item = Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl<'a> ::core::iter::Sum<&'a SquareYards> for SquareYards {
+    fn sum<I: ::core::iter::Iterator<Item = &'a Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, |acc, v| Self(acc.0 + v.0))
+    }
+}
+impl ::core::fmt::Display for SquareYards {
+    /// Formats as `<value> <symbol>`. Format options (`{:.2}`) apply to the value.
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        ::core::fmt::Display::fmt(&self.0, f)?;
+        f.write_str(" yd²")
+    }
+}
+impl crate::Unit for SquareYards {}
+#[cfg(feature = "defmt")]
+impl ::defmt::Format for SquareYards {
+    fn format(&self, f: ::defmt::Formatter<'_>) {
+        ::defmt::write!(f, "{=f32} {=str}", self.0, "yd²");
+    }
+}

@@ -1,0 +1,156 @@
+// PLACE WHERE WE DEFINE ALL THE UNITS!
+//
+// To add a unit, quantity, or relation, edit the list below and then run `cargo run` inside `units-codegen/` to regenerate
+// `src/quantities/`. The syntax is documented in `units-codegen/src/main.rs`.
+
+/// Electric potential difference.
+quantity Voltage {
+    Volts "V", prefixes: all;
+}
+
+/// Electric current.
+quantity Current {
+    Amps "A", prefixes: all;
+}
+
+/// Electrical resistance.
+quantity Resistance {
+    Ohms "Ω", prefixes: all;
+}
+
+/// Power.
+quantity Power {
+    Watts "W", prefixes: all;
+}
+
+/// Duration.
+quantity Time {
+    Seconds "s", prefixes: all;
+    Hours "h" = x * 3600;
+}
+
+/// Electric charge.
+quantity Charge {
+    Coulombs "C", prefixes: all;
+    AmpHours "Ah" = Amps * Hours, prefixes: [atto, femto, pico, nano, micro, milli, centi, deci, deca, hecto, kilo, mega, giga, tera, peta];
+}
+
+/// Thermodynamic temperature.
+quantity Temperature {
+    Kelvin "K", prefixes: all;
+    Celsius "°C" = x + 273.15, prefixes: all;
+    Fahrenheit "°F" = (x + 459.67) * 5 / 9;
+}
+
+/// Length.
+quantity Length {
+    Meters "m", prefixes: all;
+    Feet "ft" = x * 0.3048;
+    Yards "yd" = x * 0.9144;
+    Miles "mi" = x * 1609.344;
+
+    /// Imperial unit of length equal to 0.001 in.
+    Mils "mils" = x * 25.4e-6;
+}
+
+/// Area.
+quantity Area {
+    SquareMeters "m²" = Meters * Meters;
+    SquareKilometers "km²" = Kilometers * Kilometers;
+    SquareCentimeters "cm²" = Centimeters * Centimeters;
+    SquareMillimeters "mm²" = Millimeters * Millimeters;
+    SquareMicrometers "µm²" = Micrometers * Micrometers;
+    SquareNanometers "nm²" = Nanometers * Nanometers;
+    SquareFeet "ft²" = Feet * Feet;
+    SquareYards "yd²" = Yards * Yards;
+}
+
+/// Speed.
+quantity Speed {
+    MetersPerSecond "m/s" = Meters / Seconds;
+    KilometersPerHour "km/h" = Kilometers / Hours;
+    MilesPerHour "mph" = Miles / Hours;
+}
+
+/// Electrical resistance per unit length.
+quantity ResistancePerLength {
+    OhmsPerMeter "Ω/m" = Ohms / Meters, prefixes: all;
+    OhmsPerKilometer "Ω/km" = Ohms / Kilometers;
+    OhmsPerCentimeter "Ω/cm" = Ohms / Centimeters;
+    OhmsPerMillimeter "Ω/mm" = Ohms / Millimeters;
+    OhmsPerMicrometer "Ω/µm" = Ohms / Micrometers;
+    OhmsPerFoot "Ω/ft" = Ohms / Feet, prefixes: [milli, micro];
+    OhmsPerMile "Ω/mi" = Ohms / Miles;
+}
+
+/// Electrical resistivity.
+quantity Resistivity {
+    OhmMeters "Ω⋅m" = Ohms * Meters, prefixes: [milli, micro, nano];
+    OhmCentimeters "Ω⋅cm" = Ohms * Centimeters, prefixes: [milli, micro];
+    OhmMillimeters "Ω⋅mm" = Ohms * Millimeters;
+}
+
+/// Energy.
+quantity Energy {
+    Joules "J", prefixes: [giga, mega, kilo, milli, micro, nano];
+    WattHours "Wh" = Watts * Hours, prefixes: [giga, mega, kilo, milli];
+}
+
+/// Capacitance.
+quantity Capacitance {
+    Farads "F", prefixes: [milli, micro, nano, pico, femto];
+}
+
+/// Force.
+quantity Force {
+    Newtons "N", prefixes: [mega, kilo, milli, micro];
+    PoundsForce "lbf" = x * 4.4482216152605;
+}
+
+/// Mass.
+quantity Mass {
+    Grams "g" = x * 1e-3, prefixes: all;    // The SI base unit is kilograms (not grams). so that is why this is like this
+    Ounces "oz" = x * 0.028349523125;
+    Pounds "lb" = x * 0.45359237;
+}
+
+/// Acceleration.
+quantity Acceleration {
+    MetersPerSecondSquared "m/s²" = MetersPerSecond / Seconds;
+    StandardGravities "g₀" = x * 9.80665;
+}
+
+/// Mass per unit area, also known as area density. Not the same as normal Density (since that is mass per volume).
+quantity MassPerArea {
+    KilogramsPerSquareMeter "kg/m²" = Kilograms / SquareMeters;
+    GramsPerSquareMeter "g/m²" = Grams / SquareMeters;
+    GramsPerSquareCentimeter "g/cm²" = Grams / SquareCentimeters, prefixes: [milli, micro];
+    OuncesPerSquareFoot "oz/ft²" = Ounces / SquareFeet;
+    OuncesPerSquareYard "oz/yd²" = Ounces / SquareYards;
+    PoundsPerSquareFoot "lb/ft²" = Pounds / SquareFeet;
+}
+
+/// Mass per unit volume.
+quantity Density {
+    KilogramsPerCubicMeter "kg/m³";
+    GramsPerCubicCentimeter "g/cm³" = x * 1e3;
+}
+
+relation Voltage = Current * Resistance;
+relation Energy = Charge * Voltage;
+relation Time = Capacitance * Resistance;
+relation Power = Force * Speed;
+relation Charge = Capacitance * Voltage;
+relation Energy = Power * Time;
+relation Energy = Force * Length;
+relation Power = Voltage * Current;
+relation Charge = Current * Time;
+relation Area = Length * Length;
+relation Speed = Length / Time;
+relation ResistancePerLength = Resistance / Length;
+relation Resistivity = Resistance * Length;
+relation Resistivity = ResistancePerLength * Area;
+relation Acceleration = Speed / Time;
+relation Force = Mass * Acceleration;
+relation MassPerArea = Mass / Area;
+relation MassPerArea = Density * Length;

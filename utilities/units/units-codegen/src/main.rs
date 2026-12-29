@@ -1,0 +1,240 @@
+//! This is an internal crate that handles codegen for the `units` crate.
+//!
+//! It reads the quantities/units/relations defined in `quantities.units` and generates Rust code inside `src/quantities/`
+//! in the `units` crate. `quantities.units` is a file that originated as a proc-macro, so it uses rust-like syntax for defining
+//! formulas and such. You can see the full syntax below in the `Syntax` section.
+//!
+//! # Usage
+//! From inside `units-codegen/` (Cargo only picks up this crate's `.cargo/config.toml`, which builds for the host, when run from here):
+//! ```text
+//! cargo run             # Regenerate `src/quantities/`
+//! cargo run -- --check  # Don't write anything, just fail if `src/quantities/` is out of date (for CI)
+//! ```
+//!
+//! # Syntax
+//! The following section shows the syntax for the `quantities.units` file.
+//! ```text
+//! /// Doc comment for the quantity (goes on its dimension marker).
+//! quantity Voltage {
+//!     /// Optional extra docs for this unit.
+//!     Volts "V", prefixes: all;                    // Normal SI unit. <Unit Name>, <Symbol>, <Prefixes to generate>
+//! }
+//! quantity Length {
+//!     Meters "m", prefixes: [kilo, centi, milli];  // Normal SI unit, but only generate a subset of prefixes
+//!     Feet "ft" = x * 0.3048;                      // We can define non-SI units with the snytax "SI Value = x * <conversion factor>". This line specifically means "Meters = Feet * 0.3048".
+//!                                                  // The codegen infers that `Meters` is the SI unit because it does not have a `= ...` definition.
+//! }
+//! quantity Temperature {
+//!     Kelvin "K", prefixes: all;
+//!     Celsius "°C" = x + 273.15, prefixes: all;    // Affine units can be defined as well. You can also use `prefixes` with units that have `= ...` definitions.
+//!     Fahrenheit "°F" = (x + 459.67) * 5 / 9;
+//! }
+//! quantity ResistancePerLength {
+//!     OhmsPerMeter "Ω/m" = Ohms / Meters, prefixes: [kilo, milli];  // Units can be defined as a quotient of two units that are declared above. This needs a matching `relation` (see below).
+//!     OhmsPerMillimeter "Ω/mm" = Ohms / Millimeters;                // Quotient units are allowed to have the same scale as another unit (this one is the same as `KiloohmsPerMeter`).
+//!                                                                   // They are still separate types though. `Ohms / Millimeters` outputs a `OhmsPerMillimeter` value, and `Kiloohms / Meters` outputs a `KiloohmsPerMeter` value.
+//!                                                                   // If there isn't a unit for an exact division (e.g., `Milliohms / Millimeters`), the first unit with the right scale will be used (`OhmsPerMeter`).
+//! }
+//! quantity Resistivity {
+//!     OhmMeters "Ω⋅m" = Ohms * Meters, prefixes: [milli];           // Units can also be defined as a product of two units. These work the same way as quotient units.
+//!     OhmMillimeters "Ω⋅mm" = Ohms * Millimeters;                   // This has the same scale as `MilliohmMeters`, but it's a separate type. Order doesn't matter (`Millimeters * Ohms` also outputs `OhmMillimeters`).
+//! }
+//! quantity Speed {
+//!     // Products and quotients can also have prefixes on the right-hand unit. This generates every combination (`MetersPerSecond`, `KilometersPerSecond`,
+//!     // `MetersPerMillisecond`, and `KilometersPerMillisecond`). For quotients, the name must have `Per` in it and the symbol must have `/` in it.
+//!     // For products, use `prefixes: [...] * [...]`. The name and symbol must end with the right-hand unit's name and symbol (e.g., `OhmMeters "Ω⋅m" = Ohms * Meters`).
+//!     // NOTE: Each unit gets conversions to every other unit in the quantity. As such, the generated code will get big very fast. You should probably avoid doing `all / all`.
+//!     MetersPerSecond "m/s" = Meters / Seconds, prefixes: [kilo] / [milli];
+//! }
+//!
+//! // You can define relations between quantities. This allows the type system to map the correct units onto the results of certain operations.
+//! relation Voltage = Current * Resistance;
+//! relation Power = Voltage * Current;
+//! relation Charge = Current * Time;
+//! relation Area = Length * Length;
+//! relation Speed = Length / Time;
+//! relation ResistancePerLength = Resistance / Length;
+//! relation Resistivity = Resistance * Length;
+//! ```
+
+mod emit;
+mod exponents;
+mod model;
+mod parse;
+mod rational;
+
+use std::collections::BTreeMap;
+use std::path::Path;
+use std::process::ExitCode;
+use std::{fs, io};
+
+use syn::visit_mut::VisitMut;
+
+/// Header on first line of generated files.
+const HEADER: &str = "// @generated from `units-codegen/quantities.units` by running `cargo run` inside `units-codegen/`. Do not edit by hand.";
+
+/// Handler to split `#[doc]` strings with `\n` into multiple `///` lines rather than a big `/** */` block
+struct SplitDocs;
+
+impl VisitMut for SplitDocs {
+    fn visit_attributes_mut(&mut self, attrs: &mut Vec<syn::Attribute>) {
+        *attrs = std::mem::take(attrs)
+            .into_iter()
+            .flat_map(split_doc)
+            .collect();
+    }
+}
+
+fn split_doc(attr: syn::Attribute) -> Vec<syn::Attribute> {
+    let syn::Meta::NameValue(meta) = &attr.meta else {
+        return vec![attr];
+    };
+    let syn::Expr::Lit(syn::ExprLit {
+        lit: syn::Lit::Str(text),
+        ..
+    }) = &meta.value
+    else {
+        return vec![attr];
+    };
+    if !meta.path.is_ident("doc") {
+        return vec![attr];
+    }
+    let text = text.value();
+
+    // Text from a `///` doc already starts with a space but text from `emit` doesn't so we need to add a space if needed
+    let needs_space = text
+        .lines()
+        .any(|line| !line.is_empty() && !line.starts_with(' '));
+    text.trim_end_matches('\n')
+        .split('\n')
+        .map(|line| {
+            let line = if needs_space && !line.is_empty() {
+                format!(" {line}")
+            } else {
+                line.to_owned()
+            };
+            syn::parse_quote!(#[doc = #line])
+        })
+        .collect()
+}
+
+/// Turns the contents of `quantities.units` into generated files. Returns BTreeMap<file_name, contents>
+fn generate(source: &str) -> syn::Result<BTreeMap<String, String>> {
+    let model = model::Model::build(syn::parse_str(source)?)?;
+    emit::emit(&model)
+        .into_iter()
+        .map(|(module, tokens)| {
+            let mut file: syn::File = syn::parse2(tokens)?;
+            SplitDocs.visit_file_mut(&mut file);
+            Ok((
+                format!("{module}.rs"),
+                format!("{HEADER}\n\n{}", prettyplease::unparse(&file)),
+            ))
+        })
+        .collect()
+}
+
+/// Reads all the generated files that currently exist in `dir`. Returns `BTreeMap<file_name, contents>`.
+fn read_generated(dir: &Path) -> io::Result<BTreeMap<String, String>> {
+    let mut files = BTreeMap::new();
+    if dir.exists() {
+        for entry in fs::read_dir(dir)? {
+            let entry = entry?;
+            let contents = fs::read_to_string(entry.path())?;
+            if contents.starts_with(HEADER) {
+                files.insert(entry.file_name().to_string_lossy().into_owned(), contents);
+            }
+        }
+    }
+    Ok(files)
+}
+
+fn run(check: bool) -> Result<(), String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let input = root.join("quantities.units");
+    let dir = root.with_file_name("src").join("quantities");
+
+    let source = fs::read_to_string(&input)
+        .map_err(|e| format!("couldn't read {}: {e}", input.display()))?;
+    let new = generate(&source).map_err(|e| {
+        let start = e.span().start();
+        format!(
+            "{e}\n  --> {}:{}:{}",
+            input.display(),
+            start.line,
+            start.column + 1
+        )
+    })?;
+    let io_error = |e: io::Error| format!("couldn't update {}: {e}", dir.display());
+    let old = read_generated(&dir).map_err(io_error)?;
+
+    if old == new {
+        return Ok(());
+    }
+    if check {
+        return Err("`src/quantities/` is out of date. Run `cargo run` inside `units-codegen/` to regenerate.".to_owned());
+    }
+    fs::create_dir_all(&dir).map_err(io_error)?;
+    for name in old.keys().filter(|name| !new.contains_key(*name)) {
+        fs::remove_file(dir.join(name)).map_err(io_error)?;
+    }
+    for (name, contents) in &new {
+        fs::write(dir.join(name), contents).map_err(io_error)?;
+    }
+    Ok(())
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let result = match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        [] => run(false),
+        ["--check"] => run(true),
+        _ => Err("usage (from inside `units-codegen/`): cargo run [-- --check]".to_owned()),
+    };
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Generates code from `source` and checks that the `units` crate compiles with it.
+    fn assert_compiles(name: &str, source: &str) {
+        let src = Path::new(env!("CARGO_MANIFEST_DIR")).with_file_name("src");
+        let dir = std::env::temp_dir().join(format!("units-codegen-{name}-{}", std::process::id()));
+        fs::create_dir_all(dir.join("quantities")).unwrap();
+        for file in ["lib.rs", "exponents.rs", "internal.rs", "unknown.rs"] {
+            fs::copy(src.join(file), dir.join(file)).unwrap();
+        }
+        for (file, contents) in generate(source).unwrap() {
+            fs::write(dir.join("quantities").join(file), contents).unwrap();
+        }
+        let output = std::process::Command::new("rustc")
+            .args([
+                "--edition=2024",
+                "--crate-type=lib",
+                "--emit=metadata",
+                "--out-dir",
+            ])
+            .args([&dir, &dir.join("lib.rs")])
+            .output()
+            .unwrap();
+        fs::remove_dir_all(&dir).unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+
+    #[test]
+    fn single_scale_compiles() {
+        assert_compiles("single-scale", r#"quantity Time { Seconds "s"; }"#);
+    }
+}
