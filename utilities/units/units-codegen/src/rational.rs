@@ -24,7 +24,8 @@ impl Rational {
     pub const ONE: Rational = Rational { num: 1, den: 1 };
 
     pub fn new(num: i128, den: i128) -> Option<Rational> {
-        if den == 0 {
+        // Very small edge case: We need to reject `i128::MIN` because it doesn't have a positive counterpart (so `abs()` and negation would overflow)
+        if den == 0 || num == i128::MIN || den == i128::MIN {
             return None;
         }
         let g = gcd(num, den);
@@ -352,6 +353,14 @@ mod tests {
         assert_eq!(r(27315, 100).exact_f32(), None); // 273.15
         assert_eq!(r(-160, 9).exact_f32(), None); // -17.777…
         assert_eq!(r(16_777_217, 1).exact_f32(), None); // 2^24 + 1
+    }
+
+    #[test]
+    fn new_rejects_i128_min() {
+        assert_eq!(Rational::new(i128::MIN, 1), None);
+        assert_eq!(Rational::new(1, i128::MIN), None);
+        assert_eq!(r(-i128::MAX, 1).sub(Rational::ONE), None);
+        assert_eq!(r(i128::MAX, -1).num, -i128::MAX);
     }
 
     #[test]
