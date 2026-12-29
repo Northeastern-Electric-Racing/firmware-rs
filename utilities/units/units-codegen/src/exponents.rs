@@ -135,8 +135,9 @@ type Entry = (Vec<(i32, TokenStream)>, TokenStream);
 /// Generates the search tree for `entries`. The entries must all start with the same digits up to `depth`. Appends the nodes to `nodes`, and returns the root.
 fn tree_tokens(prefix: &str, entries: &[&Entry], depth: usize, nodes: &mut Vec<TokenStream>) -> TokenStream {
     match entries {
-        [] => return quote!(crate::exponents::Miss),
-        [(digits, found)] => {
+        // The root always needs a node (even if there's only one entry) because the `units` crate refers to it by name.
+        [] if depth > 0 => return quote!(crate::exponents::Miss),
+        [(digits, found)] if depth > 0 => {
             let rest = exponents_tokens(&digits[depth..]);
             return quote!(crate::exponents::Exactly<#rest, #found>);
         }

@@ -170,3 +170,33 @@ fn main() -> ExitCode {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Generates code from `source` and checks that the `units` crate compiles with it.
+    fn assert_compiles(name: &str, source: &str) {
+        let src = Path::new(env!("CARGO_MANIFEST_DIR")).with_file_name("src");
+        let dir = std::env::temp_dir().join(format!("units-codegen-{name}-{}", std::process::id()));
+        fs::create_dir_all(dir.join("quantities")).unwrap();
+        for file in ["lib.rs", "exponents.rs", "internal.rs", "unknown.rs"] {
+            fs::copy(src.join(file), dir.join(file)).unwrap();
+        }
+        for (file, contents) in generate(source).unwrap() {
+            fs::write(dir.join("quantities").join(file), contents).unwrap();
+        }
+        let output = std::process::Command::new("rustc")
+            .args(["--edition=2024", "--crate-type=lib", "--emit=metadata", "--out-dir"])
+            .args([&dir, &dir.join("lib.rs")])
+            .output()
+            .unwrap();
+        fs::remove_dir_all(&dir).unwrap();
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    }
+
+    #[test]
+    fn single_scale_compiles() {
+        assert_compiles("single-scale", r#"quantity Time { Seconds "s"; }"#);
+    }
+}
