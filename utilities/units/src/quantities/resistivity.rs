@@ -333,6 +333,12 @@ impl OhmMeters {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl OhmMeters {
@@ -885,6 +891,12 @@ impl MilliohmMeters {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -1439,6 +1451,12 @@ impl MicroohmMeters {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl MicroohmMeters {
@@ -1991,6 +2009,12 @@ impl NanoohmMeters {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -2545,6 +2569,12 @@ impl OhmCentimeters {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl OhmCentimeters {
@@ -3097,6 +3127,12 @@ impl MilliohmCentimeters {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -3651,6 +3687,12 @@ impl MicroohmCentimeters {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl MicroohmCentimeters {
@@ -4203,6 +4245,12 @@ impl OhmMillimeters {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
