@@ -388,3 +388,45 @@ pub const fn sub<Lhs: CombineBy<Rhs, OpSub>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -
 pub const fn rem<Lhs: CombineBy<Rhs, OpRem>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -> Lhs::Output {
     from_raw(raw(lhs) % raw(rhs))
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// `embassy-time` CONVERSIONS
+//
+// These use raw ticks instead of the `Duration::from_...()` methods since those methods only take ints which would truncate for our types
+//
+// `NUM / DEN` is the size of the unit in seconds (e.g., `1 / 1000` for `Milliseconds`).
+
+/// Returns `(mul, div)`, where `value * mul / div` converts from a unit that is `num / den` seconds long to ticks.
+///
+/// Since one of `num` or `den` is always 1, converting will only round once.
+#[cfg(feature = "embassy-time")]
+const fn tick_scale(num: u64, den: u64) -> (f32, f32) {
+    let (ticks, den) = (embassy_time::TICK_HZ as u128 * num as u128, den as u128);
+    if ticks >= den {
+        (ticks as f32 / den as f32, 1.0_f32)
+    } else {
+        (1.0_f32, den as f32 / ticks as f32)
+    }
+}
+
+/// Converts `value` to a `Duration` (rounded to the nearest tick).
+#[cfg(feature = "embassy-time")]
+#[inline]
+pub const fn to_duration<const NUM: u64, const DEN: u64>(value: f32) -> embassy_time::Duration {
+    let (mul, div) = const { tick_scale(NUM, DEN) };
+    let ticks = value * mul / div;
+    // `f32::round` isn't available in `core`. (Casting to `u64` saturates, and NaN becomes 0).
+    let whole = ticks as u64;
+    let round_up = ticks - whole as f32 >= 0.5;
+    embassy_time::Duration::from_ticks(whole.saturating_add(round_up as u64))
+}
+
+/// Converts `duration` to a raw value in a unit that is `NUM / DEN` seconds long.
+#[cfg(feature = "embassy-time")]
+#[inline]
+pub const fn from_duration<const NUM: u64, const DEN: u64>(
+    duration: embassy_time::Duration,
+) -> f32 {
+    let (mul, div) = const { tick_scale(NUM, DEN) };
+    duration.as_ticks() as f32 * div / mul
+}

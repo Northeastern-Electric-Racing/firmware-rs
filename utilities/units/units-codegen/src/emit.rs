@@ -653,6 +653,7 @@ fn unit_tokens(m: &Model, u: &Unit, siblings: &[usize]) -> TokenStream {
     let attrs = &u.attrs;
     let plural = words(&name.to_string());
     let _proc_macroquantity_words = words(&dim.to_string());
+    let embassy_time = (dim == "Time").then(|| embassy_time_tokens(u));
 
     let doc = format!(
         "Represents an `f32` in units of {plural}.\n\n\
@@ -1082,10 +1083,76 @@ fn unit_tokens(m: &Model, u: &Unit, siblings: &[usize]) -> TokenStream {
 
         impl crate::Unit for #name { }
 
+        #embassy_time
+
         #[cfg(feature = "defmt")]
         impl ::defmt::Format for #name {
             fn format(&self, f: ::defmt::Formatter<'_>) {
                 ::defmt::write!(f, "{=f32} {=str}", self.0, #symbol);
+            }
+        }
+    }
+}
+
+/// Generates conversions between time unit `u` and `embassy_time::Duration`. These are only available with the `embassy-time` feature.
+fn embassy_time_tokens(u: &Unit) -> TokenStream {
+    let name = &u.name;
+    let (Ok(num), Ok(den)) = (u64::try_from(u.factor.num), u64::try_from(u.factor.den)) else {
+        let msg = format!("the size of `{name}` in seconds doesn't fit in a `u64` fraction");
+        return quote!(::core::compile_error!(#msg););
+    };
+    let (num, den) = (
+        proc_macro2::Literal::u64_unsuffixed(num),
+        proc_macro2::Literal::u64_unsuffixed(den),
+    );
+    let to_doc = "Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).\n\n\
+        # Notes\n\
+        * Any value shorter than half a tick will become zero.\n\
+        * Any negative or NaN values become zero.\n\
+        * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).";
+    let from_doc = "Converts from an [`embassy_time::Duration`].\n\n\
+        # Notes\n\
+        * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+          So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.";
+    quote! {
+        /// Conversions to/from [`embassy_time::Duration`].
+        #[cfg(feature = "embassy-time")]
+        impl #name {
+            #[doc = #to_doc]
+            #[inline]
+            #[must_use]
+            pub const fn as_duration(&self) -> ::embassy_time::Duration {
+                crate::internal::to_duration::<#num, #den>(self.0)
+            }
+
+            #[doc = #to_doc]
+            #[inline]
+            #[must_use]
+            pub const fn into_duration(self) -> ::embassy_time::Duration {
+                crate::internal::to_duration::<#num, #den>(self.0)
+            }
+
+            #[doc = #from_doc]
+            #[inline]
+            #[must_use]
+            pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+                Self(crate::internal::from_duration::<#num, #den>(duration))
+            }
+        }
+
+        #[cfg(feature = "embassy-time")]
+        impl ::core::convert::From<#name> for ::embassy_time::Duration {
+            #[inline]
+            fn from(value: #name) -> ::embassy_time::Duration {
+                value.into_duration()
+            }
+        }
+
+        #[cfg(feature = "embassy-time")]
+        impl ::core::convert::From<::embassy_time::Duration> for #name {
+            #[inline]
+            fn from(value: ::embassy_time::Duration) -> #name {
+                #name::from_duration(value)
             }
         }
     }

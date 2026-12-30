@@ -5,9 +5,11 @@ edition = "2024"
 
 [dependencies]
 defmt = { version = "1", optional = true }
+embassy-time = { version = "0.5.1", optional = true }
 
 [features]
 defmt = ["dep:defmt"]
+embassy-time = ["dep:embassy-time"]
 
 [lints]
 workspace = true
