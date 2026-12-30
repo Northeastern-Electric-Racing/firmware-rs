@@ -10,6 +10,7 @@ use std::{
 
 use anyhow::{Context, Result, bail, ensure};
 use clap::{Args, Parser, Subcommand};
+use crc::{CRC_32_MPEG_2, Crc};
 use object::{
     LittleEndian,
     elf::{EM_ARM, FileHeader32, PT_LOAD},
@@ -246,6 +247,7 @@ fn flash(args: CanFlash) -> Result<()> {
         .with_context(|| format!("{} is not a valid ARM ELF file", elf.display()))?;
     let filename = elf.with_extension("bin");
     let filename = filename.file_name().context("missing ELF file name")?;
+    let crc32 = Crc::<u32>::new(&CRC_32_MPEG_2).checksum(&bin);
     let file = multipart::Part::bytes(bin).file_name(filename.to_string_lossy().into_owned());
 
     let form = multipart::Form::new()
@@ -256,6 +258,8 @@ fn flash(args: CanFlash) -> Result<()> {
         )
         // Lets the server check that the firmware was built for the right address.
         .text("address", format!("0x{address:08X}"))
+        // Lets the server check that it received the firmware intact.
+        .text("crc32", format!("0x{crc32:08X}"))
         .part("file", file);
     let client = Client::builder()
         .connect_timeout(Duration::from_secs(10))
