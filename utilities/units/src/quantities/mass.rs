@@ -573,6 +573,12 @@ impl Grams {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Grams {
@@ -1455,6 +1461,12 @@ impl Exagrams {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -2339,6 +2351,12 @@ impl Petagrams {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Petagrams {
@@ -3221,6 +3239,12 @@ impl Teragrams {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -4105,6 +4129,12 @@ impl Gigagrams {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Gigagrams {
@@ -4987,6 +5017,12 @@ impl Megagrams {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -5871,6 +5907,12 @@ impl Kilograms {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Kilograms {
@@ -6753,6 +6795,12 @@ impl Hectograms {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -7637,6 +7685,12 @@ impl Decagrams {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Decagrams {
@@ -8519,6 +8573,12 @@ impl Decigrams {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -9403,6 +9463,12 @@ impl Centigrams {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Centigrams {
@@ -10285,6 +10351,12 @@ impl Milligrams {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -11169,6 +11241,12 @@ impl Micrograms {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Micrograms {
@@ -12051,6 +12129,12 @@ impl Nanograms {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -12935,6 +13019,12 @@ impl Picograms {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Picograms {
@@ -13817,6 +13907,12 @@ impl Femtograms {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -14701,6 +14797,12 @@ impl Attograms {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Attograms {
@@ -15584,6 +15686,12 @@ impl Ounces {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Ounces {
@@ -16466,6 +16574,12 @@ impl Pounds {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.

@@ -419,6 +419,12 @@ impl Joules {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Joules {
@@ -1091,6 +1097,12 @@ impl Gigajoules {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -1765,6 +1777,12 @@ impl Megajoules {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Megajoules {
@@ -2437,6 +2455,12 @@ impl Kilojoules {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -3111,6 +3135,12 @@ impl Millijoules {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Millijoules {
@@ -3783,6 +3813,12 @@ impl Microjoules {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -4457,6 +4493,12 @@ impl Nanojoules {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl Nanojoules {
@@ -5129,6 +5171,12 @@ impl WattHours {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -5803,6 +5851,12 @@ impl GigawattHours {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl GigawattHours {
@@ -6475,6 +6529,12 @@ impl MegawattHours {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.
@@ -7149,6 +7209,12 @@ impl KilowattHours {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
     }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
+    }
 }
 /// Unit consts.
 impl KilowattHours {
@@ -7821,6 +7887,12 @@ impl MilliwattHours {
     #[must_use]
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         Self(self.0.clamp(min.0, max.0))
+    }
+    /// Indicates if this value is between `min` and `max` (inclusive). This will always be `false` for NaN.
+    #[inline]
+    #[must_use]
+    pub const fn is_in_range(self, min: Self, max: Self) -> bool {
+        self.0 >= min.0 && self.0 <= max.0
     }
 }
 /// Unit consts.

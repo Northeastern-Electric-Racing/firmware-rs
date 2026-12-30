@@ -156,6 +156,13 @@ fn helpers() {
     assert_eq!(lo.min(hi), lo);
     assert_eq!(lo.max(hi), hi);
     assert_eq!(Volts::new(5.0).clamp(lo, hi), hi);
+    const IN_RANGE: bool = Volts::new(3.0).is_in_range(Volts::new(2.5), Volts::new(4.2));
+    assert!(IN_RANGE);
+    assert!(lo.is_in_range(lo, hi));
+    assert!(hi.is_in_range(lo, hi));
+    assert!(!Volts::new(2.0).is_in_range(lo, hi));
+    assert!(!Volts::new(5.0).is_in_range(lo, hi));
+    assert!(!Volts::new(f32::NAN).is_in_range(lo, hi));
     assert!(lo < hi);
     assert_eq!(Volts::default(), Volts::ZERO);
     let cells = [Volts::new(3.6), Volts::new(3.7), Volts::new(3.8)];
