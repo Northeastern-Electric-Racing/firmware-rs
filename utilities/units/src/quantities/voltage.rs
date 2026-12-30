@@ -535,6 +535,14 @@ impl Volts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Volts {
@@ -1363,6 +1371,14 @@ impl Exavolts {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -2193,6 +2209,14 @@ impl Petavolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Petavolts {
@@ -3021,6 +3045,14 @@ impl Teravolts {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -3851,6 +3883,14 @@ impl Gigavolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Gigavolts {
@@ -4679,6 +4719,14 @@ impl Megavolts {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -5509,6 +5557,14 @@ impl Kilovolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Kilovolts {
@@ -6337,6 +6393,14 @@ impl Hectovolts {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -7167,6 +7231,14 @@ impl Decavolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Decavolts {
@@ -7995,6 +8067,14 @@ impl Decivolts {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -8825,6 +8905,14 @@ impl Centivolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Centivolts {
@@ -9653,6 +9741,14 @@ impl Millivolts {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -10483,6 +10579,14 @@ impl Microvolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Microvolts {
@@ -11311,6 +11415,14 @@ impl Nanovolts {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -12141,6 +12253,14 @@ impl Picovolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Picovolts {
@@ -12970,6 +13090,14 @@ impl Femtovolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Femtovolts {
@@ -13798,6 +13926,14 @@ impl Attovolts {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
