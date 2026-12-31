@@ -409,13 +409,9 @@ const fn tick_ratio(num: u64, den: u64) -> (u128, u128) {
     (mul / gcd, div / gcd)
 }
 
-/// Converts `value` to a `Duration` (rounded to the nearest tick).
-///
-/// This uses integer math because `f32` cannot represent every tick count above 2^24.
+/// Internal impl of `to_duration()` (non generic)
 #[cfg(feature = "embassy-time")]
-#[inline]
-pub const fn to_duration<const NUM: u64, const DEN: u64>(value: f32) -> embassy_time::Duration {
-    let (mul, div) = const { tick_ratio(NUM, DEN) };
+const fn to_duration_precise_(value: f32, (mul, div): (u128, u128)) -> embassy_time::Duration {
     // (NaN also fails this comparison).
     if !(value > 0.0) {
         return embassy_time::Duration::MIN;
@@ -444,13 +440,27 @@ pub const fn to_duration<const NUM: u64, const DEN: u64>(value: f32) -> embassy_
     embassy_time::Duration::from_ticks(ticks as u64)
 }
 
+/// Converts `value` to a `Duration` (rounded to the nearest tick).
+///
+/// This uses integer math because `f32` cannot represent every tick count above 2^24.
+#[cfg(feature = "embassy-time")]
+#[inline]
+pub const fn to_duration_precise<const NUM: u64, const DEN: u64>(value: f32) -> embassy_time::Duration {
+    to_duration_(value, const { tick_ratio(NUM, DEN) })
+}
+
+/// Internal impl of `from_duration()` (non generic)
+#[cfg(feature = "embassy-time")]
+const fn from_duration_precise_(duration: embassy_time::Duration, (mul, div): (u128, u128)) -> f32 {
+    let scaled = duration.as_ticks() as u128 * div;
+    (scaled / mul) as f32 + (scaled % mul) as f32 / mul as f32
+}
+
 /// Converts `duration` to a raw value in a unit that is `NUM / DEN` seconds long.
 #[cfg(feature = "embassy-time")]
 #[inline]
-pub const fn from_duration<const NUM: u64, const DEN: u64>(
+pub const fn from_duration_precise<const NUM: u64, const DEN: u64>(
     duration: embassy_time::Duration,
 ) -> f32 {
-    let (mul, div) = const { tick_ratio(NUM, DEN) };
-    let scaled = duration.as_ticks() as u128 * div;
-    (scaled / mul) as f32 + (scaled % mul) as f32 / mul as f32
+    from_duration_(duration, const { tick_ratio(NUM, DEN) })
 }
