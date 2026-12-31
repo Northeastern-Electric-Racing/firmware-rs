@@ -417,7 +417,9 @@ const fn tick_ratio(num: u64, den: u64) -> (u128, u128) {
 pub const fn to_duration<const NUM: u64, const DEN: u64>(value: f32) -> embassy_time::Duration {
     let (mul, div) = const { tick_ratio(NUM, DEN) };
     // (NaN also fails this comparison).
-    if !(value > 0.0) { return embassy_time::Duration::MIN; }
+    if !(value > 0.0) {
+        return embassy_time::Duration::MIN;
+    }
     // `value` is `mantissa * 2^exponent`. (except for subnormals but those are always far below half a tick)
     let bits = value.to_bits();
     let mantissa = (bits & 0x7F_FFFF) | 0x80_0000;
@@ -445,7 +447,9 @@ pub const fn to_duration<const NUM: u64, const DEN: u64>(value: f32) -> embassy_
 /// Converts `duration` to a raw value in a unit that is `NUM / DEN` seconds long.
 #[cfg(feature = "embassy-time")]
 #[inline]
-pub const fn from_duration<const NUM: u64, const DEN: u64>(duration: embassy_time::Duration) -> f32 {
+pub const fn from_duration<const NUM: u64, const DEN: u64>(
+    duration: embassy_time::Duration,
+) -> f32 {
     let (mul, div) = const { tick_ratio(NUM, DEN) };
     let scaled = duration.as_ticks() as u128 * div;
     (scaled / mul) as f32 + (scaled % mul) as f32 / mul as f32
