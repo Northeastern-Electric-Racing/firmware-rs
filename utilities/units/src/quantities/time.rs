@@ -982,27 +982,37 @@ impl crate::Unit for Seconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Seconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1, 1).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1, 1).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -1012,7 +1022,42 @@ impl Seconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1, 1>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1, 1>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -1899,27 +1944,37 @@ impl crate::Unit for Exaseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Exaseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1000000000000000000, 1).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1000000000000000000, 1).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1000000000000000000, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1000000000000000000, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -1929,7 +1984,42 @@ impl Exaseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1000000000000000000, 1>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1000000000000000000, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1000000000000000000, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1000000000000000000, 1>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -2816,27 +2906,37 @@ impl crate::Unit for Petaseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Petaseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1000000000000000, 1).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1000000000000000, 1).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1000000000000000, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1000000000000000, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -2846,7 +2946,42 @@ impl Petaseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1000000000000000, 1>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1000000000000000, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1000000000000000, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1000000000000000, 1>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -3733,27 +3868,37 @@ impl crate::Unit for Teraseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Teraseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1000000000000, 1).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1000000000000, 1).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1000000000000, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1000000000000, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -3763,7 +3908,42 @@ impl Teraseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1000000000000, 1>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1000000000000, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1000000000000, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1000000000000, 1>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -4650,27 +4830,37 @@ impl crate::Unit for Gigaseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Gigaseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1000000000, 1).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1000000000, 1).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1000000000, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1000000000, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -4680,7 +4870,42 @@ impl Gigaseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1000000000, 1>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1000000000, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1000000000, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1000000000, 1>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -5567,27 +5792,37 @@ impl crate::Unit for Megaseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Megaseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1000000, 1).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1000000, 1).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1000000, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1000000, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -5597,7 +5832,42 @@ impl Megaseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1000000, 1>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1000000, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1000000, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1000000, 1>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -6484,27 +6754,37 @@ impl crate::Unit for Kiloseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Kiloseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1000, 1).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1000, 1).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1000, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1000, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -6514,7 +6794,42 @@ impl Kiloseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1000, 1>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1000, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1000, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1000, 1>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -7401,27 +7716,37 @@ impl crate::Unit for Hectoseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Hectoseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(100, 1).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(100, 1).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<100, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<100, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -7431,7 +7756,42 @@ impl Hectoseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<100, 1>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<100, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<100, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<100, 1>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -8318,27 +8678,37 @@ impl crate::Unit for Decaseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Decaseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(10, 1).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(10, 1).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<10, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<10, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -8348,7 +8718,42 @@ impl Decaseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<10, 1>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<10, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<10, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<10, 1>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -9235,27 +9640,37 @@ impl crate::Unit for Deciseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Deciseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1, 10).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1, 10).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 10>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 10>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -9265,7 +9680,42 @@ impl Deciseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1, 10>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 10>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 10>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1, 10>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -10152,27 +10602,37 @@ impl crate::Unit for Centiseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Centiseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1, 100).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1, 100).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 100>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 100>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -10182,7 +10642,42 @@ impl Centiseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1, 100>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 100>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 100>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1, 100>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -11069,27 +11564,37 @@ impl crate::Unit for Milliseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Milliseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1, 1000).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1, 1000).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1000>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1000>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -11099,7 +11604,42 @@ impl Milliseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1, 1000>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1000>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1000>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1, 1000>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -11986,27 +12526,37 @@ impl crate::Unit for Microseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Microseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1, 1000000).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1, 1000000).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1000000>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1000000>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -12016,7 +12566,42 @@ impl Microseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1, 1000000>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1000000>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1000000>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1, 1000000>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -12903,27 +13488,37 @@ impl crate::Unit for Nanoseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Nanoseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1, 1000000000).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1, 1000000000).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1000000000>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1000000000>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -12933,7 +13528,42 @@ impl Nanoseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1, 1000000000>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1000000000>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1000000000>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1, 1000000000>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -13820,27 +14450,37 @@ impl crate::Unit for Picoseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Picoseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1, 1000000000000).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1, 1000000000000).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1000000000000>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1000000000000>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -13850,7 +14490,42 @@ impl Picoseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1, 1000000000000>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1000000000000>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1000000000000>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1, 1000000000000>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -14737,27 +15412,37 @@ impl crate::Unit for Femtoseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Femtoseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1, 1000000000000000).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1, 1000000000000000).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1000000000000000>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1000000000000000>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -14767,7 +15452,42 @@ impl Femtoseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1, 1000000000000000>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1000000000000000>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1000000000000000>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1, 1000000000000000>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -15654,27 +16374,37 @@ impl crate::Unit for Attoseconds {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Attoseconds {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(1, 1000000000000000000).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(1, 1000000000000000000).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1000000000000000000>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<1, 1000000000000000000>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -15684,7 +16414,42 @@ impl Attoseconds {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<1, 1000000000000000000>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1000000000000000000>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<1, 1000000000000000000>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<1, 1000000000000000000>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]
@@ -16571,27 +17336,37 @@ impl crate::Unit for Hours {}
 /// Conversions to/from [`embassy_time::Duration`].
 #[cfg(feature = "embassy-time")]
 impl Hours {
+    /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+    const TICK_MUL: f32 = crate::internal::tick_ratio(3600, 1).0 as f32;
+    const TICK_DIV: f32 = crate::internal::tick_ratio(3600, 1).1 as f32;
+    const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn as_duration(&self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<3600, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
     ///
     /// # Notes
+    /// * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to be just as correct in most cases.
     /// * Any value shorter than half a tick will become zero.
     /// * Any negative or NaN values become zero.
     /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
     #[inline]
     #[must_use]
     pub const fn into_duration(self) -> ::embassy_time::Duration {
-        crate::internal::to_duration::<3600, 1>(self.0)
+        ::embassy_time::Duration::from_ticks(
+            (self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64,
+        )
     }
     /// Converts from an [`embassy_time::Duration`].
     ///
@@ -16601,7 +17376,42 @@ impl Hours {
     #[inline]
     #[must_use]
     pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-        Self(crate::internal::from_duration::<3600, 1>(duration))
+        Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<3600, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).
+    ///
+    /// # Notes
+    /// * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration_precise::<3600, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    /// * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration_precise::<3600, 1>(duration))
     }
 }
 #[cfg(feature = "embassy-time")]

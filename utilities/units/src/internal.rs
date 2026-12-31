@@ -400,7 +400,7 @@ pub const fn rem<Lhs: CombineBy<Rhs, OpRem>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -
 ///
 /// This is an exact ratio in lowest terms.
 #[cfg(feature = "embassy-time")]
-const fn tick_ratio(num: u64, den: u64) -> (u128, u128) {
+pub const fn tick_ratio(num: u64, den: u64) -> (u128, u128) {
     let (mul, div) = (embassy_time::TICK_HZ as u128 * num as u128, den as u128);
     let (mut gcd, mut rem) = (mul, div);
     while rem != 0 {
@@ -409,7 +409,13 @@ const fn tick_ratio(num: u64, den: u64) -> (u128, u128) {
     (mul / gcd, div / gcd)
 }
 
-/// Internal impl of `to_duration()` (non generic)
+/// Added to a tick count before truncating it so that it rounds to the nearest tick.
+///
+/// This is the largest `f32` below `0.5`. If we used `0.5` directly it would round odd tick counts between 2^23 and 2^24 up to the next tick, which is not good.
+#[cfg(feature = "embassy-time")]
+pub const ALMOST_HALF: f32 = 0.5_f32.next_down();
+
+/// Internal impl of `to_duration_precise()` (non generic)
 #[cfg(feature = "embassy-time")]
 const fn to_duration_precise_(value: f32, (mul, div): (u128, u128)) -> embassy_time::Duration {
     // (NaN also fails this comparison).
@@ -445,11 +451,13 @@ const fn to_duration_precise_(value: f32, (mul, div): (u128, u128)) -> embassy_t
 /// This uses integer math because `f32` cannot represent every tick count above 2^24.
 #[cfg(feature = "embassy-time")]
 #[inline]
-pub const fn to_duration_precise<const NUM: u64, const DEN: u64>(value: f32) -> embassy_time::Duration {
-    to_duration_(value, const { tick_ratio(NUM, DEN) })
+pub const fn to_duration_precise<const NUM: u64, const DEN: u64>(
+    value: f32,
+) -> embassy_time::Duration {
+    to_duration_precise_(value, const { tick_ratio(NUM, DEN) })
 }
 
-/// Internal impl of `from_duration()` (non generic)
+/// Internal impl of `from_duration_precise()` (non generic)
 #[cfg(feature = "embassy-time")]
 const fn from_duration_precise_(duration: embassy_time::Duration, (mul, div): (u128, u128)) -> f32 {
     let scaled = duration.as_ticks() as u128 * div;
@@ -462,5 +470,5 @@ const fn from_duration_precise_(duration: embassy_time::Duration, (mul, div): (u
 pub const fn from_duration_precise<const NUM: u64, const DEN: u64>(
     duration: embassy_time::Duration,
 ) -> f32 {
-    from_duration_(duration, const { tick_ratio(NUM, DEN) })
+    from_duration_precise_(duration, const { tick_ratio(NUM, DEN) })
 }

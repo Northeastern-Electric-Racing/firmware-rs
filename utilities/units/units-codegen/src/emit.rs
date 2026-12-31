@@ -1107,6 +1107,16 @@ fn embassy_time_tokens(u: &Unit) -> TokenStream {
     );
     let to_doc = "Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).\n\n\
         # Notes\n\
+        * This method uses fast `f32` math. This means that in some cases, the result can be off by a tick (or more once the duration is longer than about 2^23 ticks). \
+        If you really really need the exact nearest tick, you can use [`Self::into_duration_precise`]. However, that method is quite a bit slower, and this method is going to \
+        be just as correct in most cases.\n\
+        * Any value shorter than half a tick will become zero.\n\
+        * Any negative or NaN values become zero.\n\
+        * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).";
+    let to_precise_doc = "Converts to an [`embassy_time::Duration`] (rounded to the exact nearest tick).\n\n\
+        # Notes\n\
+        * This method can be a bit more accurate than [Self::into_duration]. However, this method uses 128-bit integer math, so it is much slower than [`Self::into_duration`] at runtime. \
+        Obviously though, that does not really matter in a `const` context.\n\
         * Any value shorter than half a tick will become zero.\n\
         * Any negative or NaN values become zero.\n\
         * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).";
@@ -1114,29 +1124,59 @@ fn embassy_time_tokens(u: &Unit) -> TokenStream {
         # Notes\n\
         * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.";
+    let from_precise_doc = format!(
+        "{from_doc}\n\
+        * This method uses 128-bit integer math, so it is much slower than [`Self::from_duration`] at runtime. Obviously though, that does not really matter in a `const` context."
+    );
     quote! {
         /// Conversions to/from [`embassy_time::Duration`].
         #[cfg(feature = "embassy-time")]
         impl #name {
+            /// `value * TICK_MUL / TICK_DIV` converts to ticks.
+            const TICK_MUL: f32 = crate::internal::tick_ratio(#num, #den).0 as f32;
+            const TICK_DIV: f32 = crate::internal::tick_ratio(#num, #den).1 as f32;
+            const TICKS_PER_UNIT: f32 = Self::TICK_MUL / Self::TICK_DIV;
+
             #[doc = #to_doc]
             #[inline]
             #[must_use]
             pub const fn as_duration(&self) -> ::embassy_time::Duration {
-                crate::internal::to_duration::<#num, #den>(self.0)
+                ::embassy_time::Duration::from_ticks((self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64)
             }
 
             #[doc = #to_doc]
             #[inline]
             #[must_use]
             pub const fn into_duration(self) -> ::embassy_time::Duration {
-                crate::internal::to_duration::<#num, #den>(self.0)
+                ::embassy_time::Duration::from_ticks((self.0 * Self::TICKS_PER_UNIT + crate::internal::ALMOST_HALF) as u64)
             }
 
             #[doc = #from_doc]
             #[inline]
             #[must_use]
             pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
-                Self(crate::internal::from_duration::<#num, #den>(duration))
+                Self(duration.as_ticks() as f32 * Self::TICK_DIV / Self::TICK_MUL)
+            }
+
+            #[doc = #to_precise_doc]
+            #[inline]
+            #[must_use]
+            pub const fn as_duration_precise(&self) -> ::embassy_time::Duration {
+                crate::internal::to_duration_precise::<#num, #den>(self.0)
+            }
+
+            #[doc = #to_precise_doc]
+            #[inline]
+            #[must_use]
+            pub const fn into_duration_precise(self) -> ::embassy_time::Duration {
+                crate::internal::to_duration_precise::<#num, #den>(self.0)
+            }
+
+            #[doc = #from_precise_doc]
+            #[inline]
+            #[must_use]
+            pub const fn from_duration_precise(duration: ::embassy_time::Duration) -> Self {
+                Self(crate::internal::from_duration_precise::<#num, #den>(duration))
             }
         }
 
