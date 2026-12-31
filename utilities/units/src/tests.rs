@@ -783,6 +783,26 @@ mod embassy_time_conversions {
     }
 
     #[test]
+    fn whole_seconds_are_exact() {
+        for s in 1..=u16::MAX {
+            let d = Duration::from_secs(u64::from(s));
+            let t = Seconds::new(f32::from(s));
+            assert_eq!(t.into_duration(), d);
+            assert_eq!(Seconds::from_duration(d), t);
+        }
+    }
+
+    #[test]
+    fn whole_milliseconds_round_to_nearest_tick() {
+        // `Duration::from_millis()` rounds up so it isn't always the nearest tick.
+        for ms in 1..=1_000_000_u32 {
+            let expected = (u64::from(ms) * TICK_HZ * 2 + 1000) / 2000;
+            let t = Milliseconds::new(ms as f32);
+            assert_eq!(t.into_duration(), Duration::from_ticks(expected));
+        }
+    }
+
+    #[test]
     fn saturates() {
         assert_eq!(Seconds::new(-1.0).into_duration(), Duration::MIN);
         assert_eq!(Seconds::new(f32::NAN).into_duration(), Duration::MIN);
