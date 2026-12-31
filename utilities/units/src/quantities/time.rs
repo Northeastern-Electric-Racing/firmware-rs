@@ -557,6 +557,14 @@ impl Seconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Seconds {
@@ -971,6 +979,56 @@ impl ::core::fmt::Display for Seconds {
     }
 }
 impl crate::Unit for Seconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Seconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1, 1>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Seconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Seconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Seconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Seconds {
+        Seconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Seconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -1416,6 +1474,14 @@ impl Exaseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Exaseconds {
@@ -1830,6 +1896,56 @@ impl ::core::fmt::Display for Exaseconds {
     }
 }
 impl crate::Unit for Exaseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Exaseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1000000000000000000, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1000000000000000000, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1000000000000000000, 1>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Exaseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Exaseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Exaseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Exaseconds {
+        Exaseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Exaseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -2275,6 +2391,14 @@ impl Petaseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Petaseconds {
@@ -2689,6 +2813,56 @@ impl ::core::fmt::Display for Petaseconds {
     }
 }
 impl crate::Unit for Petaseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Petaseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1000000000000000, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1000000000000000, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1000000000000000, 1>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Petaseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Petaseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Petaseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Petaseconds {
+        Petaseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Petaseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -3134,6 +3308,14 @@ impl Teraseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Teraseconds {
@@ -3548,6 +3730,56 @@ impl ::core::fmt::Display for Teraseconds {
     }
 }
 impl crate::Unit for Teraseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Teraseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1000000000000, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1000000000000, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1000000000000, 1>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Teraseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Teraseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Teraseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Teraseconds {
+        Teraseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Teraseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -3993,6 +4225,14 @@ impl Gigaseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Gigaseconds {
@@ -4407,6 +4647,56 @@ impl ::core::fmt::Display for Gigaseconds {
     }
 }
 impl crate::Unit for Gigaseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Gigaseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1000000000, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1000000000, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1000000000, 1>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Gigaseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Gigaseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Gigaseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Gigaseconds {
+        Gigaseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Gigaseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -4852,6 +5142,14 @@ impl Megaseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Megaseconds {
@@ -5266,6 +5564,56 @@ impl ::core::fmt::Display for Megaseconds {
     }
 }
 impl crate::Unit for Megaseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Megaseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1000000, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1000000, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1000000, 1>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Megaseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Megaseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Megaseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Megaseconds {
+        Megaseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Megaseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -5711,6 +6059,14 @@ impl Kiloseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Kiloseconds {
@@ -6125,6 +6481,56 @@ impl ::core::fmt::Display for Kiloseconds {
     }
 }
 impl crate::Unit for Kiloseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Kiloseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1000, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1000, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1000, 1>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Kiloseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Kiloseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Kiloseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Kiloseconds {
+        Kiloseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Kiloseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -6570,6 +6976,14 @@ impl Hectoseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Hectoseconds {
@@ -6984,6 +7398,56 @@ impl ::core::fmt::Display for Hectoseconds {
     }
 }
 impl crate::Unit for Hectoseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Hectoseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<100, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<100, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<100, 1>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Hectoseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Hectoseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Hectoseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Hectoseconds {
+        Hectoseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Hectoseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -7429,6 +7893,14 @@ impl Decaseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Decaseconds {
@@ -7843,6 +8315,56 @@ impl ::core::fmt::Display for Decaseconds {
     }
 }
 impl crate::Unit for Decaseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Decaseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<10, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<10, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<10, 1>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Decaseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Decaseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Decaseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Decaseconds {
+        Decaseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Decaseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -8288,6 +8810,14 @@ impl Deciseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Deciseconds {
@@ -8702,6 +9232,56 @@ impl ::core::fmt::Display for Deciseconds {
     }
 }
 impl crate::Unit for Deciseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Deciseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 10>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 10>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1, 10>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Deciseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Deciseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Deciseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Deciseconds {
+        Deciseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Deciseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -9147,6 +9727,14 @@ impl Centiseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Centiseconds {
@@ -9561,6 +10149,56 @@ impl ::core::fmt::Display for Centiseconds {
     }
 }
 impl crate::Unit for Centiseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Centiseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 100>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 100>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1, 100>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Centiseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Centiseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Centiseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Centiseconds {
+        Centiseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Centiseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -10006,6 +10644,14 @@ impl Milliseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Milliseconds {
@@ -10420,6 +11066,56 @@ impl ::core::fmt::Display for Milliseconds {
     }
 }
 impl crate::Unit for Milliseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Milliseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1000>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1000>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1, 1000>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Milliseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Milliseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Milliseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Milliseconds {
+        Milliseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Milliseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -10865,6 +11561,14 @@ impl Microseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Microseconds {
@@ -11279,6 +11983,56 @@ impl ::core::fmt::Display for Microseconds {
     }
 }
 impl crate::Unit for Microseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Microseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1000000>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1000000>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1, 1000000>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Microseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Microseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Microseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Microseconds {
+        Microseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Microseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -11724,6 +12478,14 @@ impl Nanoseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Nanoseconds {
@@ -12138,6 +12900,56 @@ impl ::core::fmt::Display for Nanoseconds {
     }
 }
 impl crate::Unit for Nanoseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Nanoseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1000000000>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1000000000>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1, 1000000000>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Nanoseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Nanoseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Nanoseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Nanoseconds {
+        Nanoseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Nanoseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -12583,6 +13395,14 @@ impl Picoseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Picoseconds {
@@ -12997,6 +13817,56 @@ impl ::core::fmt::Display for Picoseconds {
     }
 }
 impl crate::Unit for Picoseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Picoseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1000000000000>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1000000000000>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1, 1000000000000>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Picoseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Picoseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Picoseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Picoseconds {
+        Picoseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Picoseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -13442,6 +14312,14 @@ impl Femtoseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Femtoseconds {
@@ -13856,6 +14734,56 @@ impl ::core::fmt::Display for Femtoseconds {
     }
 }
 impl crate::Unit for Femtoseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Femtoseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1000000000000000>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1000000000000000>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1, 1000000000000000>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Femtoseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Femtoseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Femtoseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Femtoseconds {
+        Femtoseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Femtoseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -14301,6 +15229,14 @@ impl Attoseconds {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Attoseconds {
@@ -14715,6 +15651,56 @@ impl ::core::fmt::Display for Attoseconds {
     }
 }
 impl crate::Unit for Attoseconds {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Attoseconds {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1000000000000000000>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<1, 1000000000000000000>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<1, 1000000000000000000>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Attoseconds> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Attoseconds) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Attoseconds {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Attoseconds {
+        Attoseconds::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Attoseconds {
     fn format(&self, f: ::defmt::Formatter<'_>) {
@@ -15160,6 +16146,14 @@ impl Hours {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Hours {
@@ -15574,6 +16568,56 @@ impl ::core::fmt::Display for Hours {
     }
 }
 impl crate::Unit for Hours {}
+/// Conversions to/from [`embassy_time::Duration`].
+#[cfg(feature = "embassy-time")]
+impl Hours {
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn as_duration(&self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<3600, 1>(self.0)
+    }
+    /// Converts to an [`embassy_time::Duration`] (rounded to the nearest tick).
+    ///
+    /// # Notes
+    /// * Any value shorter than half a tick will become zero.
+    /// * Any negative or NaN values become zero.
+    /// * Values that are too large become [`Duration::MAX`](::embassy_time::Duration::MAX).
+    #[inline]
+    #[must_use]
+    pub const fn into_duration(self) -> ::embassy_time::Duration {
+        crate::internal::to_duration::<3600, 1>(self.0)
+    }
+    /// Converts from an [`embassy_time::Duration`].
+    ///
+    /// # Notes
+    /// * This unit type represents values via an `f32` internally. An `f32` can only represent every tick count up to 2^24 (about 16.8 seconds at 1 MHz).
+    ///           So, if the `Duration` is longer than that, it will be rounded or otherwise lose a bit of precision. Even then, the precision loss will probably not be that much unless the duration is very long.
+    #[inline]
+    #[must_use]
+    pub const fn from_duration(duration: ::embassy_time::Duration) -> Self {
+        Self(crate::internal::from_duration::<3600, 1>(duration))
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<Hours> for ::embassy_time::Duration {
+    #[inline]
+    fn from(value: Hours) -> ::embassy_time::Duration {
+        value.into_duration()
+    }
+}
+#[cfg(feature = "embassy-time")]
+impl ::core::convert::From<::embassy_time::Duration> for Hours {
+    #[inline]
+    fn from(value: ::embassy_time::Duration) -> Hours {
+        Hours::from_duration(value)
+    }
+}
 #[cfg(feature = "defmt")]
 impl ::defmt::Format for Hours {
     fn format(&self, f: ::defmt::Formatter<'_>) {

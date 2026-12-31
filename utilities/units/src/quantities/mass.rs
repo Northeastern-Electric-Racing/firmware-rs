@@ -579,6 +579,14 @@ impl Grams {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Grams {
@@ -1467,6 +1475,14 @@ impl Exagrams {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -2357,6 +2373,14 @@ impl Petagrams {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Petagrams {
@@ -3245,6 +3269,14 @@ impl Teragrams {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -4135,6 +4167,14 @@ impl Gigagrams {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Gigagrams {
@@ -5023,6 +5063,14 @@ impl Megagrams {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -5913,6 +5961,14 @@ impl Kilograms {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Kilograms {
@@ -6801,6 +6857,14 @@ impl Hectograms {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -7691,6 +7755,14 @@ impl Decagrams {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Decagrams {
@@ -8579,6 +8651,14 @@ impl Decigrams {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -9469,6 +9549,14 @@ impl Centigrams {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Centigrams {
@@ -10357,6 +10445,14 @@ impl Milligrams {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -11247,6 +11343,14 @@ impl Micrograms {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Micrograms {
@@ -12135,6 +12239,14 @@ impl Nanograms {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -13025,6 +13137,14 @@ impl Picograms {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Picograms {
@@ -13913,6 +14033,14 @@ impl Femtograms {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -14803,6 +14931,14 @@ impl Attograms {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Attograms {
@@ -15692,6 +15828,14 @@ impl Ounces {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl Ounces {
@@ -16580,6 +16724,14 @@ impl Pounds {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.

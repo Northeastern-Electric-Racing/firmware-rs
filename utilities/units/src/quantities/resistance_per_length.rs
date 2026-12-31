@@ -713,6 +713,14 @@ impl OhmsPerMeter {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl OhmsPerMeter {
@@ -1781,6 +1789,14 @@ impl ExaohmsPerMeter {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -2851,6 +2867,14 @@ impl PetaohmsPerMeter {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl PetaohmsPerMeter {
@@ -3919,6 +3943,14 @@ impl TeraohmsPerMeter {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -4989,6 +5021,14 @@ impl GigaohmsPerMeter {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl GigaohmsPerMeter {
@@ -6057,6 +6097,14 @@ impl MegaohmsPerMeter {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -7127,6 +7175,14 @@ impl KiloohmsPerMeter {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl KiloohmsPerMeter {
@@ -8195,6 +8251,14 @@ impl HectoohmsPerMeter {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -9265,6 +9329,14 @@ impl DecaohmsPerMeter {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl DecaohmsPerMeter {
@@ -10333,6 +10405,14 @@ impl DeciohmsPerMeter {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -11403,6 +11483,14 @@ impl CentiohmsPerMeter {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl CentiohmsPerMeter {
@@ -12471,6 +12559,14 @@ impl MilliohmsPerMeter {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -13541,6 +13637,14 @@ impl MicroohmsPerMeter {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl MicroohmsPerMeter {
@@ -14609,6 +14713,14 @@ impl NanoohmsPerMeter {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -15679,6 +15791,14 @@ impl PicoohmsPerMeter {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl PicoohmsPerMeter {
@@ -16747,6 +16867,14 @@ impl FemtoohmsPerMeter {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -17817,6 +17945,14 @@ impl AttoohmsPerMeter {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl AttoohmsPerMeter {
@@ -18885,6 +19021,14 @@ impl OhmsPerKilometer {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -19955,6 +20099,14 @@ impl OhmsPerCentimeter {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl OhmsPerCentimeter {
@@ -21023,6 +21175,14 @@ impl OhmsPerMillimeter {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -22093,6 +22253,14 @@ impl OhmsPerMicrometer {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl OhmsPerMicrometer {
@@ -23161,6 +23329,14 @@ impl OhmsPerFoot {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.
@@ -24231,6 +24407,14 @@ impl MilliohmsPerFoot {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl MilliohmsPerFoot {
@@ -25300,6 +25484,14 @@ impl MicroohmsPerFoot {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
+    }
 }
 /// Unit consts.
 impl MicroohmsPerFoot {
@@ -26368,6 +26560,14 @@ impl OhmsPerMile {
     #[must_use]
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
+    }
+    /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
+    ///
+    /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
+    #[inline]
+    #[must_use]
+    pub fn total_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+        self.0.total_cmp(&other.0)
     }
 }
 /// Unit consts.

@@ -59,4 +59,6 @@ fn main() {
         topm.into_ohms_per_millimeter()
     };
     println!("{UNIT_RES}");
+
+    let s = Microseconds::new(10.0);
 }

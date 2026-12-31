@@ -388,3 +388,69 @@ pub const fn sub<Lhs: CombineBy<Rhs, OpSub>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -
 pub const fn rem<Lhs: CombineBy<Rhs, OpRem>, Rhs: Operand>(lhs: Lhs, rhs: Rhs) -> Lhs::Output {
     from_raw(raw(lhs) % raw(rhs))
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// `embassy-time` CONVERSIONS
+//
+// These use raw ticks instead of the `Duration::from_...()` methods since those methods only take ints which would truncate for our types
+//
+// `NUM / DEN` is the size of the unit in seconds (e.g., `1 / 1000` for `Milliseconds`).
+
+/// Returns `(mul, div)`, where `value * mul / div` converts from a unit that is `num / den` seconds long to ticks.
+///
+/// This is an exact ratio in lowest terms.
+#[cfg(feature = "embassy-time")]
+const fn tick_ratio(num: u64, den: u64) -> (u128, u128) {
+    let (mul, div) = (embassy_time::TICK_HZ as u128 * num as u128, den as u128);
+    let (mut gcd, mut rem) = (mul, div);
+    while rem != 0 {
+        (gcd, rem) = (rem, gcd % rem);
+    }
+    (mul / gcd, div / gcd)
+}
+
+/// Converts `value` to a `Duration` (rounded to the nearest tick).
+///
+/// This uses integer math because `f32` cannot represent every tick count above 2^24.
+#[cfg(feature = "embassy-time")]
+#[inline]
+pub const fn to_duration<const NUM: u64, const DEN: u64>(value: f32) -> embassy_time::Duration {
+    let (mul, div) = const { tick_ratio(NUM, DEN) };
+    // (NaN also fails this comparison).
+    if !(value > 0.0) {
+        return embassy_time::Duration::MIN;
+    }
+    // `value` is `mantissa * 2^exponent`. (except for subnormals but those are always far below half a tick)
+    let bits = value.to_bits();
+    let mantissa = (bits & 0x7F_FFFF) | 0x80_0000;
+    let exponent = (bits >> 23_i32) as i32 - 150_i32;
+    // Count in half ticks so that you can just use `div_ceil(2)` to round to the nearest tick
+    let scaled = mantissa as u128 * mul;
+    let shift = exponent + 1_i32;
+    let half_ticks = if shift < 0_i32 {
+        match (scaled / div).checked_shr(shift.unsigned_abs()) {
+            Some(half_ticks) => half_ticks,
+            None => 0,
+        }
+    } else if shift.unsigned_abs() <= scaled.leading_zeros() {
+        (scaled << shift) / div
+    } else {
+        u128::MAX
+    };
+    let ticks = half_ticks.div_ceil(2);
+    if ticks > u64::MAX as u128 {
+        return embassy_time::Duration::MAX;
+    }
+    embassy_time::Duration::from_ticks(ticks as u64)
+}
+
+/// Converts `duration` to a raw value in a unit that is `NUM / DEN` seconds long.
+#[cfg(feature = "embassy-time")]
+#[inline]
+pub const fn from_duration<const NUM: u64, const DEN: u64>(
+    duration: embassy_time::Duration,
+) -> f32 {
+    let (mul, div) = const { tick_ratio(NUM, DEN) };
+    let scaled = duration.as_ticks() as u128 * div;
+    (scaled / mul) as f32 + (scaled % mul) as f32 / mul as f32
+}
