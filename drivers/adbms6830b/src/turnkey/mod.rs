@@ -10,3 +10,5 @@ pub mod api;
 pub mod diagnostics;
 pub mod service;
 mod accumulator;
+
+pub use accumulator::State;
