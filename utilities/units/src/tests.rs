@@ -170,6 +170,25 @@ fn helpers() {
 }
 
 #[test]
+fn float_consts() {
+    assert_eq!(Volts::MIN.as_f32(), f32::MIN);
+    assert_eq!(Volts::MAX.as_f32(), f32::MAX);
+    const IS_NAN: bool = Volts::NAN.is_nan();
+    assert!(IS_NAN);
+    assert!(!Volts::ZERO.is_nan());
+    assert!(!Volts::MIN.is_nan());
+}
+
+#[test]
+fn inner_mut() {
+    let mut v = Volts::new(1.5);
+    v.inner_mut(|v| *v += 1.0);
+    assert_eq!(v, Volts::new(2.5));
+    v.inner_mut(|v| *v = f32::NAN);
+    assert!(v.is_nan());
+}
+
+#[test]
 fn names_and_symbols() {
     assert_eq!(Kiloohms::SYMBOL, "kΩ");
     assert_eq!(Microamps::SYMBOL, "µA");

@@ -672,6 +672,9 @@ fn unit_tokens(m: &Model, u: &Unit, siblings: &[usize]) -> TokenStream {
     let raw_doc = format!(
         "Gets the raw `f32` value (in {plural}).\n\nThis does not perform any conversions. It is a zero-cost operation."
     );
+    let inner_mut_doc = format!(
+        "Calls `f` with a mutable reference to the raw `f32` value.\n\nThis is basically meant to be an \"escape hatch\" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.\n\nThis isn't `const` because closures can't be called in `const` on stable yet :("
+    );
 
     let others: Vec<&Unit> = siblings
         .iter()
@@ -780,6 +783,12 @@ fn unit_tokens(m: &Model, u: &Unit, siblings: &[usize]) -> TokenStream {
             #[must_use]
             pub const fn into_f32(self) -> f32 {
                 self.0
+            }
+
+            #[doc = #inner_mut_doc]
+            #[inline]
+            pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+                f(&mut self.0);
             }
         }
 
@@ -896,6 +905,13 @@ fn unit_tokens(m: &Model, u: &Unit, siblings: &[usize]) -> TokenStream {
                 self.0 >= min.0 && self.0 <= max.0
             }
 
+            /// Returns true if this value is NaN. See [f32::is_nan].
+            #[inline]
+            #[must_use]
+            pub const fn is_nan(self) -> bool {
+                self.0.is_nan()
+            }
+
             /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
             ///
             /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -910,6 +926,15 @@ fn unit_tokens(m: &Model, u: &Unit, siblings: &[usize]) -> TokenStream {
         impl #name {
             #[doc = #zero_doc]
             pub const ZERO: Self = Self(0.0_f32);
+
+            /// Smallest finite value. See [f32::MIN].
+            pub const MIN: Self = Self(f32::MIN);
+
+            /// Largest finite value. See [f32::MAX].
+            pub const MAX: Self = Self(f32::MAX);
+
+            /// Not a Number (NaN). See [f32::NAN].
+            pub const NAN: Self = Self(f32::NAN);
 
             /// The unit symbol.
             pub const SYMBOL: &'static str = #symbol;
