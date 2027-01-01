@@ -2,7 +2,7 @@
 
 Command-line tool for flashing application firmware onto an ECU over CAN.
 
-The CLI uploads the application ELF to the CAN flashing server, which transfers it
+The CLI uploads the application firmware to the CAN flashing server, which transfers it
 over CAN to the ECU's custom bootloader and reports firmware update progress.
 
 ## Setup
