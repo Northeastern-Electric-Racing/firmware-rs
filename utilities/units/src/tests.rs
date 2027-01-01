@@ -170,6 +170,25 @@ fn helpers() {
 }
 
 #[test]
+fn float_consts() {
+    assert_eq!(Volts::MIN.as_f32(), f32::MIN);
+    assert_eq!(Volts::MAX.as_f32(), f32::MAX);
+    const IS_NAN: bool = Volts::NAN.is_nan();
+    assert!(IS_NAN);
+    assert!(!Volts::ZERO.is_nan());
+    assert!(!Volts::MIN.is_nan());
+}
+
+#[test]
+fn inner_mut() {
+    let mut v = Volts::new(1.5);
+    v.inner_mut(|v| *v += 1.0);
+    assert_eq!(v, Volts::new(2.5));
+    v.inner_mut(|v| *v = f32::NAN);
+    assert!(v.is_nan());
+}
+
+#[test]
 fn names_and_symbols() {
     assert_eq!(Kiloohms::SYMBOL, "kΩ");
     assert_eq!(Microamps::SYMBOL, "µA");
@@ -736,6 +755,11 @@ mod embassy_time_conversions {
         const T: Milliseconds = Milliseconds::from_duration(D);
         assert_eq!(D, Duration::from_millis(250));
         assert_eq!(T, Milliseconds::new(250.0));
+
+        const D_PRECISE: Duration = Milliseconds::new(250.0).into_duration_precise();
+        const T_PRECISE: Milliseconds = Milliseconds::from_duration_precise(D_PRECISE);
+        assert_eq!(D_PRECISE, D);
+        assert_eq!(T_PRECISE, T);
     }
 
     #[test]
@@ -766,20 +790,50 @@ mod embassy_time_conversions {
     #[test]
     fn rounds_to_nearest_tick() {
         for ms in 1..=1000_u16 {
-            let expected = Duration::from_millis(u64::from(ms));
+            // (`Duration::from_millis()` rounds up so it isn't always the nearest tick).
+            let expected = Duration::from_ticks((u64::from(ms) * TICK_HZ * 2 + 1000) / 2000);
             let t = Milliseconds::new(f32::from(ms));
             assert_eq!(t.into_duration(), expected);
+            assert_eq!(t.into_duration_precise(), expected);
             assert_eq!(t.into_seconds().into_duration(), expected);
+            assert_eq!(t.into_seconds().into_duration_precise(), expected);
         }
         let tick = 1.0 / TICK_HZ as f32;
-        assert_eq!(
-            Seconds::new(0.4 * tick).into_duration(),
-            Duration::from_ticks(0)
-        );
-        assert_eq!(
-            Seconds::new(0.6 * tick).into_duration(),
-            Duration::from_ticks(1)
-        );
+        for (ticks, expected) in [(0.4, 0), (0.6, 1)] {
+            let t = Seconds::new(ticks * tick);
+            assert_eq!(t.into_duration(), Duration::from_ticks(expected));
+            assert_eq!(t.into_duration_precise(), Duration::from_ticks(expected));
+        }
+    }
+
+    #[test]
+    fn odd_ticks_do_not_round_up() {
+        // `ticks + 0.5` isn't representable for these so adding exactly `0.5` would give `ticks + 1`.
+        let t = Seconds::new(8_388_609.0 / TICK_HZ as f32);
+        assert_eq!(t.into_duration(), t.into_duration_precise());
+    }
+
+    #[test]
+    fn fast_is_close_to_precise() {
+        fn check(fast: Duration, precise: Duration) {
+            let (fast, precise) = (fast.as_ticks(), precise.as_ticks());
+            assert!(
+                fast.abs_diff(precise) <= 1 + (precise >> 23),
+                "{fast} {precise}"
+            );
+        }
+        // Covers every exponent.
+        for bits in (0..f32::INFINITY.to_bits()).step_by(4099) {
+            let x = f32::from_bits(bits);
+            let t = Nanoseconds::new(x);
+            check(t.into_duration(), t.into_duration_precise());
+            let t = Milliseconds::new(x);
+            check(t.into_duration(), t.into_duration_precise());
+            let t = Seconds::new(x);
+            check(t.into_duration(), t.into_duration_precise());
+            let t = Hours::new(x);
+            check(t.into_duration(), t.into_duration_precise());
+        }
     }
 
     #[test]
@@ -787,26 +841,32 @@ mod embassy_time_conversions {
         for s in 1..=u16::MAX {
             let d = Duration::from_secs(u64::from(s));
             let t = Seconds::new(f32::from(s));
-            assert_eq!(t.into_duration(), d);
-            assert_eq!(Seconds::from_duration(d), t);
+            assert_eq!(t.into_duration_precise(), d);
+            assert_eq!(Seconds::from_duration_precise(d), t);
         }
     }
 
     #[test]
     fn whole_milliseconds_round_to_nearest_tick() {
-        // `Duration::from_millis()` rounds up so it isn't always the nearest tick.
         for ms in 1..=1_000_000_u32 {
             let expected = (u64::from(ms) * TICK_HZ * 2 + 1000) / 2000;
             let t = Milliseconds::new(ms as f32);
-            assert_eq!(t.into_duration(), Duration::from_ticks(expected));
+            assert_eq!(t.into_duration_precise(), Duration::from_ticks(expected));
         }
     }
 
     #[test]
     fn saturates() {
-        assert_eq!(Seconds::new(-1.0).into_duration(), Duration::MIN);
-        assert_eq!(Seconds::new(f32::NAN).into_duration(), Duration::MIN);
-        assert_eq!(Seconds::new(f32::INFINITY).into_duration(), Duration::MAX);
+        for (t, expected) in [
+            (Seconds::new(-1.0), Duration::MIN),
+            (Seconds::new(f32::NAN), Duration::MIN),
+            (Seconds::new(f32::INFINITY), Duration::MAX),
+            (Exaseconds::new(1.0).into_seconds(), Duration::MAX),
+        ] {
+            assert_eq!(t.into_duration(), expected);
+            assert_eq!(t.into_duration_precise(), expected);
+        }
         assert_eq!(Exaseconds::new(1.0).into_duration(), Duration::MAX);
+        assert_eq!(Exaseconds::new(1.0).into_duration_precise(), Duration::MAX);
     }
 }

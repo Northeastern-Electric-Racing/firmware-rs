@@ -165,6 +165,15 @@ impl Volts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Volts {
@@ -535,6 +544,12 @@ impl Volts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -548,6 +563,12 @@ impl Volts {
 impl Volts {
     /// Zero volts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "V";
 }
@@ -1002,6 +1023,15 @@ impl Exavolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Exavolts {
@@ -1372,6 +1402,12 @@ impl Exavolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -1385,6 +1421,12 @@ impl Exavolts {
 impl Exavolts {
     /// Zero exavolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "EV";
 }
@@ -1839,6 +1881,15 @@ impl Petavolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Petavolts {
@@ -2209,6 +2260,12 @@ impl Petavolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -2222,6 +2279,12 @@ impl Petavolts {
 impl Petavolts {
     /// Zero petavolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "PV";
 }
@@ -2676,6 +2739,15 @@ impl Teravolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Teravolts {
@@ -3046,6 +3118,12 @@ impl Teravolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -3059,6 +3137,12 @@ impl Teravolts {
 impl Teravolts {
     /// Zero teravolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "TV";
 }
@@ -3513,6 +3597,15 @@ impl Gigavolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Gigavolts {
@@ -3883,6 +3976,12 @@ impl Gigavolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -3896,6 +3995,12 @@ impl Gigavolts {
 impl Gigavolts {
     /// Zero gigavolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "GV";
 }
@@ -4350,6 +4455,15 @@ impl Megavolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Megavolts {
@@ -4720,6 +4834,12 @@ impl Megavolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -4733,6 +4853,12 @@ impl Megavolts {
 impl Megavolts {
     /// Zero megavolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "MV";
 }
@@ -5187,6 +5313,15 @@ impl Kilovolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Kilovolts {
@@ -5557,6 +5692,12 @@ impl Kilovolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -5570,6 +5711,12 @@ impl Kilovolts {
 impl Kilovolts {
     /// Zero kilovolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "kV";
 }
@@ -6024,6 +6171,15 @@ impl Hectovolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Hectovolts {
@@ -6394,6 +6550,12 @@ impl Hectovolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -6407,6 +6569,12 @@ impl Hectovolts {
 impl Hectovolts {
     /// Zero hectovolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "hV";
 }
@@ -6861,6 +7029,15 @@ impl Decavolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Decavolts {
@@ -7231,6 +7408,12 @@ impl Decavolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -7244,6 +7427,12 @@ impl Decavolts {
 impl Decavolts {
     /// Zero decavolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "daV";
 }
@@ -7698,6 +7887,15 @@ impl Decivolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Decivolts {
@@ -8068,6 +8266,12 @@ impl Decivolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -8081,6 +8285,12 @@ impl Decivolts {
 impl Decivolts {
     /// Zero decivolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "dV";
 }
@@ -8535,6 +8745,15 @@ impl Centivolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Centivolts {
@@ -8905,6 +9124,12 @@ impl Centivolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -8918,6 +9143,12 @@ impl Centivolts {
 impl Centivolts {
     /// Zero centivolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "cV";
 }
@@ -9372,6 +9603,15 @@ impl Millivolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Millivolts {
@@ -9742,6 +9982,12 @@ impl Millivolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -9755,6 +10001,12 @@ impl Millivolts {
 impl Millivolts {
     /// Zero millivolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "mV";
 }
@@ -10209,6 +10461,15 @@ impl Microvolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Microvolts {
@@ -10579,6 +10840,12 @@ impl Microvolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -10592,6 +10859,12 @@ impl Microvolts {
 impl Microvolts {
     /// Zero microvolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "µV";
 }
@@ -11046,6 +11319,15 @@ impl Nanovolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Nanovolts {
@@ -11416,6 +11698,12 @@ impl Nanovolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -11429,6 +11717,12 @@ impl Nanovolts {
 impl Nanovolts {
     /// Zero nanovolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "nV";
 }
@@ -11883,6 +12177,15 @@ impl Picovolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Picovolts {
@@ -12253,6 +12556,12 @@ impl Picovolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -12266,6 +12575,12 @@ impl Picovolts {
 impl Picovolts {
     /// Zero picovolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "pV";
 }
@@ -12720,6 +13035,15 @@ impl Femtovolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Femtovolts {
@@ -13090,6 +13414,12 @@ impl Femtovolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -13103,6 +13433,12 @@ impl Femtovolts {
 impl Femtovolts {
     /// Zero femtovolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "fV";
 }
@@ -13557,6 +13893,15 @@ impl Attovolts {
     pub const fn into_f32(self) -> f32 {
         self.0
     }
+    /// Calls `f` with a mutable reference to the raw `f32` value.
+    ///
+    /// This is basically meant to be an "escape hatch" if you really need access to the inner f32 or its methods. It is up to you to not mess up your units if you are mutating the value in this closure.
+    ///
+    /// This isn't `const` because closures can't be called in `const` on stable yet :(
+    #[inline]
+    pub fn inner_mut(&mut self, f: impl FnOnce(&mut f32)) {
+        f(&mut self.0);
+    }
 }
 /// Non-consuming scalers.
 impl Attovolts {
@@ -13927,6 +14272,12 @@ impl Attovolts {
     pub const fn is_in_range(self, min: Self, max: Self) -> bool {
         self.0 >= min.0 && self.0 <= max.0
     }
+    /// Returns true if this value is NaN. See [f32::is_nan].
+    #[inline]
+    #[must_use]
+    pub const fn is_nan(self) -> bool {
+        self.0.is_nan()
+    }
     /// Returns the ordering between `self` and `other`. See [f32::total_cmp].
     ///
     /// This isn't `const` because `f32::total_cmp` isn't const-stable yet :(
@@ -13940,6 +14291,12 @@ impl Attovolts {
 impl Attovolts {
     /// Zero attovolts.
     pub const ZERO: Self = Self(0.0_f32);
+    /// Smallest finite value. See [f32::MIN].
+    pub const MIN: Self = Self(f32::MIN);
+    /// Largest finite value. See [f32::MAX].
+    pub const MAX: Self = Self(f32::MAX);
+    /// Not a Number (NaN). See [f32::NAN].
+    pub const NAN: Self = Self(f32::NAN);
     /// The unit symbol.
     pub const SYMBOL: &'static str = "aV";
 }
